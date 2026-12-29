@@ -8,7 +8,7 @@ E-commerce platform in an Nx 24 monorepo.
 | `apps/admin`        | Admin portal, Angular 22 (standalone, zoneless)  | http://localhost:4200      |
 | `apps/api`          | Backend API, FastAPI                             | http://localhost:8000/docs |
 | `libs/shared-types` | TypeScript types generated from the API's schema |                            |
-| `libs/ui-tokens`    | Design tokens shared by both frontends           |                            |
+| `libs/ui-tokens`    | Design tokens and Tailwind preset for both apps  |                            |
 | `libs/utils`        | Small shared helpers, such as price formatting   |                            |
 | `infra`             | Docker Compose services for local development    |                            |
 

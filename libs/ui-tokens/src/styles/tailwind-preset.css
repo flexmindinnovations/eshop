@@ -1,0 +1,125 @@
+/*
+ * The Tailwind preset shared by the storefront and the admin portal.
+ *
+ * An app imports this file and adds one @source line for its own templates.
+ */
+@import 'tailwindcss' source(none);
+@import '@fontsource-variable/inter/wght.css';
+@import '@fontsource-variable/plus-jakarta-sans/wght.css';
+@import './tokens.css';
+@import './base.css';
+@import './utilities.css';
+
+/* dark: follows data-theme="dark", not the system setting. */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+/*
+ * `inline` makes each utility read the token itself, for example
+ * `background-color: var(--es-surface)`. That is what lets a section with
+ * data-theme="dark" change colour.
+ */
+@theme inline {
+  /* Colour scales: bg-brand-700, text-accent-600 */
+  --color-brand-50: var(--es-brand-50);
+  --color-brand-100: var(--es-brand-100);
+  --color-brand-200: var(--es-brand-200);
+  --color-brand-300: var(--es-brand-300);
+  --color-brand-400: var(--es-brand-400);
+  --color-brand-500: var(--es-brand-500);
+  --color-brand-600: var(--es-brand-600);
+  --color-brand-700: var(--es-brand-700);
+  --color-brand-800: var(--es-brand-800);
+  --color-brand-900: var(--es-brand-900);
+  --color-brand-950: var(--es-brand-950);
+  --color-accent-50: var(--es-accent-50);
+  --color-accent-100: var(--es-accent-100);
+  --color-accent-200: var(--es-accent-200);
+  --color-accent-300: var(--es-accent-300);
+  --color-accent-400: var(--es-accent-400);
+  --color-accent-500: var(--es-accent-500);
+  --color-accent-600: var(--es-accent-600);
+  --color-accent-700: var(--es-accent-700);
+  --color-accent-800: var(--es-accent-800);
+  --color-accent-900: var(--es-accent-900);
+  --color-accent-950: var(--es-accent-950);
+
+  /* Theme colours: bg-surface, text-foreground-muted, border-border-strong */
+  --color-surface: var(--es-surface);
+  --color-surface-raised: var(--es-surface-raised);
+  --color-surface-sunken: var(--es-surface-sunken);
+  --color-foreground: var(--es-foreground);
+  --color-foreground-muted: var(--es-foreground-muted);
+  --color-link: var(--es-link);
+  --color-border: var(--es-border);
+  --color-border-strong: var(--es-border-strong);
+  --color-primary: var(--es-primary);
+  --color-primary-hover: var(--es-primary-hover);
+  --color-on-primary: var(--es-on-primary);
+  --color-primary-subtle: var(--es-primary-subtle);
+  --color-on-primary-subtle: var(--es-on-primary-subtle);
+  --color-accent: var(--es-accent);
+  --color-accent-hover: var(--es-accent-hover);
+  --color-on-accent: var(--es-on-accent);
+  --color-accent-subtle: var(--es-accent-subtle);
+  --color-on-accent-subtle: var(--es-on-accent-subtle);
+  --color-success: var(--es-success);
+  --color-success-subtle: var(--es-success-subtle);
+  --color-warning: var(--es-warning);
+  --color-warning-subtle: var(--es-warning-subtle);
+  --color-info: var(--es-info);
+  --color-info-subtle: var(--es-info-subtle);
+  --color-danger: var(--es-danger);
+  --color-danger-subtle: var(--es-danger-subtle);
+  --color-danger-hover: var(--es-danger-hover);
+  --color-on-danger: var(--es-on-danger);
+  --color-on-mesh: var(--es-on-mesh);
+  --color-on-mesh-muted: var(--es-on-mesh-muted);
+  --color-focus: var(--es-focus);
+
+  /* Fonts: font-heading, font-sans */
+  --font-heading: var(--es-font-heading);
+  --font-sans: var(--es-font-body);
+
+  /* Type scale: text-xs to text-6xl, each with its line height */
+  --text-xs: var(--es-text-xs);
+  --text-xs--line-height: var(--es-leading-normal);
+  --text-sm: var(--es-text-sm);
+  --text-sm--line-height: var(--es-leading-normal);
+  --text-base: var(--es-text-base);
+  --text-base--line-height: var(--es-leading-normal);
+  --text-lg: var(--es-text-lg);
+  --text-lg--line-height: var(--es-leading-normal);
+  --text-xl: var(--es-text-xl);
+  --text-xl--line-height: var(--es-leading-snug);
+  --text-2xl: var(--es-text-2xl);
+  --text-2xl--line-height: var(--es-leading-snug);
+  --text-3xl: var(--es-text-3xl);
+  --text-3xl--line-height: var(--es-leading-snug);
+  --text-4xl: var(--es-text-4xl);
+  --text-4xl--line-height: var(--es-leading-tight);
+  --text-4xl--letter-spacing: var(--es-tracking-heading);
+  --text-5xl: var(--es-text-5xl);
+  --text-5xl--line-height: var(--es-leading-tight);
+  --text-5xl--letter-spacing: var(--es-tracking-heading);
+  --text-6xl: var(--es-text-6xl);
+  --text-6xl--line-height: var(--es-leading-tight);
+  --text-6xl--letter-spacing: var(--es-tracking-heading);
+
+  /* Spacing: p-4, gap-6, px-gutter, py-section */
+  --spacing: var(--es-space-unit);
+  --spacing-gutter: var(--es-space-gutter);
+  --spacing-section: var(--es-space-section);
+
+  /* Motion: duration-fast, ease-standard */
+  --transition-duration-fast: var(--es-duration-fast);
+  --transition-duration-base: var(--es-duration-base);
+  --transition-duration-slow: var(--es-duration-slow);
+  --ease-standard: var(--es-ease-standard);
+  --ease-enter: var(--es-ease-enter);
+  --ease-exit: var(--es-ease-exit);
+  --default-transition-duration: var(--es-duration-fast);
+  --default-transition-timing-function: var(--es-ease-standard);
+
+  /* focus-visible:ring-2 uses the focus colour */
+  --default-ring-color: var(--es-focus);
+}

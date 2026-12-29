@@ -1,0 +1,301 @@
+/*
+ * Design tokens: the single source of truth for colours, type, spacing and motion.
+ *
+ * Plain CSS with no Tailwind in it, so Angular component styles and Angular Material
+ * themes can read the same values with var(--es-...).
+ *
+ * Every text and control pairing here is checked by src/lib/contrast.spec.ts.
+ */
+
+/* Values that are the same in every theme. */
+:root {
+  /* Brand: petrol teal */
+  --es-brand-50: #f0fbfc;
+  --es-brand-100: #d9f5f9;
+  --es-brand-200: #b1ecf3;
+  --es-brand-300: #79dde8;
+  --es-brand-400: #2ec5d4;
+  --es-brand-500: #05a5b3;
+  --es-brand-600: #038691;
+  --es-brand-700: #046a73;
+  --es-brand-800: #03535a;
+  --es-brand-900: #003f45;
+  --es-brand-950: #00272c;
+
+  /* Accent: raspberry, for offers and highlights */
+  --es-accent-50: #fff5fa;
+  --es-accent-100: #ffe8f4;
+  --es-accent-200: #fed0e9;
+  --es-accent-300: #fab0d9;
+  --es-accent-400: #f186c5;
+  --es-accent-500: #df58ac;
+  --es-accent-600: #c13290;
+  --es-accent-700: #9c2374;
+  --es-accent-800: #7b1b5b;
+  --es-accent-900: #5d1544;
+  --es-accent-950: #3a0d2a;
+
+  /* Neutral: the same values as Tailwind's slate */
+  --es-neutral-0: #ffffff;
+  --es-neutral-50: #f8fafc;
+  --es-neutral-100: #f1f5f9;
+  --es-neutral-200: #e2e8f0;
+  --es-neutral-300: #cbd5e1;
+  --es-neutral-400: #94a3b8;
+  --es-neutral-500: #64748b;
+  --es-neutral-600: #475569;
+  --es-neutral-700: #334155;
+  --es-neutral-800: #1e293b;
+  --es-neutral-900: #0f172a;
+  --es-neutral-950: #020617;
+
+  /* Font families */
+  --es-font-heading: 'Plus Jakarta Sans Variable', system-ui, sans-serif;
+  --es-font-body: 'Inter Variable', system-ui, sans-serif;
+
+  /*
+   * Font sizes, in rem so they follow the browser's text size setting.
+   * Sizes from 2xl up grow with the viewport. The rem part keeps them zoomable.
+   */
+  --es-text-xs: 0.75rem;
+  --es-text-sm: 0.875rem;
+  --es-text-base: 1rem;
+  --es-text-lg: 1.125rem;
+  --es-text-xl: 1.25rem;
+  --es-text-2xl: clamp(1.375rem, 1.3rem + 0.4vw, 1.5rem);
+  --es-text-3xl: clamp(1.625rem, 1.5rem + 0.6vw, 1.875rem);
+  --es-text-4xl: clamp(1.875rem, 1.65rem + 1vw, 2.25rem);
+  --es-text-5xl: clamp(2.25rem, 1.8rem + 2vw, 3rem);
+  --es-text-6xl: clamp(2.5rem, 1.75rem + 3.25vw, 3.75rem);
+
+  /* Line heights */
+  --es-leading-tight: 1.15;
+  --es-leading-snug: 1.3;
+  --es-leading-normal: 1.5;
+
+  /* Font weights */
+  --es-weight-regular: 400;
+  --es-weight-medium: 500;
+  --es-weight-semibold: 600;
+  --es-weight-bold: 700;
+
+  /* Letter spacing for large headings */
+  --es-tracking-heading: -0.02em;
+
+  /* Spacing on a 4px grid. The number is the multiple of 4px. */
+  --es-space-unit: 0.25rem;
+  --es-space-1: 0.25rem;
+  --es-space-2: 0.5rem;
+  --es-space-3: 0.75rem;
+  --es-space-4: 1rem;
+  --es-space-5: 1.25rem;
+  --es-space-6: 1.5rem;
+  --es-space-8: 2rem;
+  --es-space-10: 2.5rem;
+  --es-space-12: 3rem;
+  --es-space-16: 4rem;
+  --es-space-20: 5rem;
+  --es-space-24: 6rem;
+
+  /* Page side padding and the gap between page sections */
+  --es-space-gutter: clamp(1rem, 0.5rem + 2.5vw, 2rem);
+  --es-space-section: clamp(3rem, 2rem + 5vw, 6rem);
+
+  /* Smallest touch target: 44px */
+  --es-target-min: 2.75rem;
+
+  /* Focus ring */
+  --es-focus-width: 2px;
+  --es-focus-offset: 2px;
+
+  /* Glass blur: the same value as Tailwind's backdrop-blur-md */
+  --es-glass-blur: 12px;
+
+  /* Motion */
+  --es-duration-fast: 150ms;
+  --es-duration-base: 250ms;
+  --es-duration-slow: 400ms;
+  --es-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --es-ease-enter: cubic-bezier(0, 0, 0, 1);
+  --es-ease-exit: cubic-bezier(0.3, 0, 1, 1);
+
+  /*
+   * Bold mesh gradients. They are dark in both themes and always carry
+   * --es-on-mesh or --es-on-mesh-muted text.
+   */
+  --es-on-mesh: var(--es-neutral-0);
+  --es-on-mesh-muted: var(--es-brand-100);
+
+  --es-mesh-brand-base: var(--es-brand-800);
+  --es-mesh-brand-1: var(--es-brand-700);
+  --es-mesh-brand-2: var(--es-accent-900);
+  --es-mesh-brand-3: var(--es-brand-950);
+  --es-mesh-brand:
+    radial-gradient(at 15% 15%, var(--es-mesh-brand-1) 0, transparent 55%),
+    radial-gradient(at 90% 10%, var(--es-mesh-brand-2) 0, transparent 50%),
+    radial-gradient(at 70% 95%, var(--es-mesh-brand-3) 0, transparent 60%);
+
+  --es-mesh-accent-base: var(--es-accent-800);
+  --es-mesh-accent-1: var(--es-accent-700);
+  --es-mesh-accent-2: var(--es-brand-800);
+  --es-mesh-accent-3: var(--es-accent-950);
+  --es-mesh-accent:
+    radial-gradient(at 15% 15%, var(--es-mesh-accent-1) 0, transparent 55%),
+    radial-gradient(at 90% 10%, var(--es-mesh-accent-2) 0, transparent 50%),
+    radial-gradient(at 70% 95%, var(--es-mesh-accent-3) 0, transparent 60%);
+}
+
+/* Light theme. This is the default. */
+:root,
+[data-theme='light'] {
+  color-scheme: light;
+
+  /* Surfaces */
+  --es-surface: var(--es-neutral-50);
+  --es-surface-raised: var(--es-neutral-0);
+  --es-surface-sunken: var(--es-neutral-100);
+
+  /* Text */
+  --es-foreground: var(--es-neutral-900);
+  --es-foreground-muted: var(--es-neutral-600);
+  --es-link: var(--es-brand-700);
+
+  /* Borders: `border` is decorative, `border-strong` outlines inputs and controls */
+  --es-border: var(--es-neutral-200);
+  --es-border-strong: var(--es-neutral-500);
+
+  /* Actions */
+  --es-primary: var(--es-brand-700);
+  --es-primary-hover: var(--es-brand-800);
+  --es-on-primary: var(--es-neutral-0);
+  --es-primary-subtle: var(--es-brand-100);
+  --es-on-primary-subtle: var(--es-brand-800);
+  --es-accent: var(--es-accent-600);
+  --es-accent-hover: var(--es-accent-700);
+  --es-on-accent: var(--es-neutral-0);
+  --es-accent-subtle: var(--es-accent-100);
+  --es-on-accent-subtle: var(--es-accent-800);
+
+  /* Status: text or icon colour, and the tinted background it sits on */
+  --es-success: #166534;
+  --es-success-subtle: #f0fdf4;
+  --es-warning: #92400e;
+  --es-warning-subtle: #fffbeb;
+  --es-info: #1e40af;
+  --es-info-subtle: #eff6ff;
+  --es-danger: #b91c1c;
+  --es-danger-subtle: #fef2f2;
+  --es-danger-hover: #991b1b;
+  --es-on-danger: var(--es-neutral-0);
+
+  /* Focus ring: the ring, and the gap between it and the element */
+  --es-focus: var(--es-brand-800);
+  --es-focus-gap: var(--es-neutral-0);
+
+  /*
+   * Frosted glass. The text colours are stronger than the normal ones, because
+   * they have to stay readable over any photo or gradient behind the glass.
+   */
+  --es-glass-surface: rgb(255 255 255 / 0.75);
+  --es-glass-surface-strong: rgb(255 255 255 / 0.85);
+  --es-glass-surface-opaque: var(--es-neutral-0);
+  --es-glass-border: rgb(255 255 255 / 0.9);
+  --es-glass-shadow: 0 8px 24px rgb(15 23 42 / 0.12);
+  --es-glass-foreground: var(--es-neutral-900);
+  --es-glass-foreground-muted: var(--es-neutral-700);
+  --es-glass-link: var(--es-brand-900);
+  --es-glass-border-strong: var(--es-neutral-600);
+
+  /* Soft mesh gradient, for page backgrounds with normal text on top */
+  --es-mesh-soft-base: var(--es-neutral-50);
+  --es-mesh-soft-1: var(--es-brand-100);
+  --es-mesh-soft-2: var(--es-accent-100);
+  --es-mesh-soft-3: var(--es-brand-50);
+}
+
+/* Dark theme. Set data-theme="dark" on <html>, or on one section of a page. */
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --es-surface: var(--es-neutral-900);
+  --es-surface-raised: var(--es-neutral-800);
+  --es-surface-sunken: var(--es-neutral-950);
+
+  --es-foreground: var(--es-neutral-50);
+  --es-foreground-muted: var(--es-neutral-300);
+  --es-link: var(--es-brand-300);
+
+  --es-border: var(--es-neutral-700);
+  --es-border-strong: var(--es-neutral-400);
+
+  --es-primary: var(--es-brand-400);
+  --es-primary-hover: var(--es-brand-300);
+  --es-on-primary: var(--es-brand-950);
+  --es-primary-subtle: var(--es-brand-900);
+  --es-on-primary-subtle: var(--es-brand-100);
+  --es-accent: var(--es-accent-400);
+  --es-accent-hover: var(--es-accent-300);
+  --es-on-accent: var(--es-accent-950);
+  --es-accent-subtle: var(--es-accent-900);
+  --es-on-accent-subtle: var(--es-accent-100);
+
+  --es-success: #86efac;
+  --es-success-subtle: #052e16;
+  --es-warning: #fcd34d;
+  --es-warning-subtle: #451a03;
+  --es-info: #93c5fd;
+  --es-info-subtle: #172554;
+  --es-danger: #fca5a5;
+  --es-danger-subtle: #450a0a;
+  --es-danger-hover: #fecaca;
+  --es-on-danger: #450a0a;
+
+  --es-focus: var(--es-brand-300);
+  --es-focus-gap: var(--es-neutral-950);
+
+  --es-glass-surface: rgb(15 23 42 / 0.75);
+  --es-glass-surface-strong: rgb(15 23 42 / 0.85);
+  --es-glass-surface-opaque: var(--es-neutral-900);
+  --es-glass-border: rgb(255 255 255 / 0.16);
+  --es-glass-shadow: 0 8px 24px rgb(2 6 23 / 0.4);
+  --es-glass-foreground: var(--es-neutral-50);
+  --es-glass-foreground-muted: var(--es-neutral-200);
+  --es-glass-link: var(--es-brand-200);
+  --es-glass-border-strong: var(--es-neutral-300);
+
+  --es-mesh-soft-base: var(--es-neutral-900);
+  --es-mesh-soft-1: var(--es-brand-900);
+  --es-mesh-soft-2: var(--es-accent-950);
+  --es-mesh-soft-3: var(--es-neutral-800);
+}
+
+/*
+ * Built from the theme's own colours, so it has to be declared again wherever a
+ * theme starts. Otherwise a dark section would inherit the light gradient.
+ */
+:root,
+[data-theme] {
+  --es-mesh-soft:
+    radial-gradient(at 10% 10%, var(--es-mesh-soft-1) 0, transparent 50%),
+    radial-gradient(at 90% 5%, var(--es-mesh-soft-2) 0, transparent 50%),
+    radial-gradient(at 60% 95%, var(--es-mesh-soft-3) 0, transparent 55%);
+}
+
+/* No movement for people who ask their system for less of it. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --es-duration-fast: 0.01ms;
+    --es-duration-base: 0.01ms;
+    --es-duration-slow: 0.01ms;
+  }
+}
+
+/* Solid panels for people who ask their system for less transparency. */
+@media (prefers-reduced-transparency: reduce) {
+  :root,
+  [data-theme] {
+    --es-glass-surface: var(--es-glass-surface-opaque);
+    --es-glass-surface-strong: var(--es-glass-surface-opaque);
+    --es-glass-blur: 0px;
+  }
+}

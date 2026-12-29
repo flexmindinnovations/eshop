@@ -1,0 +1,59 @@
+/* Accessible defaults for every page. Any Tailwind utility can override these. */
+@layer base {
+  *,
+  ::before,
+  ::after,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--es-border);
+    /* Set at rest too, so transition-colors never fades the focus ring in. */
+    outline-color: var(--es-focus);
+  }
+
+  body,
+  [data-theme] {
+    background-color: var(--es-surface);
+    color: var(--es-foreground);
+  }
+
+  body {
+    font-family: var(--es-font-body);
+    font-size: var(--es-text-base);
+    line-height: var(--es-leading-normal);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--es-font-heading);
+    font-weight: var(--es-weight-bold);
+    line-height: var(--es-leading-snug);
+    text-wrap: balance;
+  }
+
+  /*
+   * The ring and the gap have opposite brightness, so one of them stands out on
+   * any background. Forced-colors mode replaces the outline with a system colour.
+   */
+  :focus-visible {
+    outline: var(--es-focus-width) solid var(--es-focus);
+    outline-offset: var(--es-focus-offset);
+    box-shadow: 0 0 0 var(--es-focus-offset) var(--es-focus-gap);
+  }
+
+  /* !important, so that it also stops animations set by utilities and libraries. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after,
+    ::backdrop {
+      animation-delay: 0s !important;
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-delay: 0s !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}

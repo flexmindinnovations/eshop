@@ -1,7 +1,7 @@
 export default function HomePage() {
   return (
-    <main>
-      <h1>eShop storefront</h1>
+    <main className="px-gutter py-section">
+      <h1 className="text-4xl">eShop storefront</h1>
     </main>
   );
 }

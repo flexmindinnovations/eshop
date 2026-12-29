@@ -5,6 +5,7 @@
   "prefix": "admin",
   "sourceRoot": "apps/admin/src",
   "tags": ["scope:admin", "type:app"],
+  "implicitDependencies": ["ui-tokens"],
   "targets": {
     "build": {
       "executor": "@angular/build:application",

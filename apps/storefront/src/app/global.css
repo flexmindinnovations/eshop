@@ -1,1 +1,4 @@
-/* Global storefront styles. */
+@import '../../../../libs/ui-tokens/src/styles/tailwind-preset.css';
+
+/* Folder that Tailwind scans for class names: apps/storefront/src */
+@source '..';
