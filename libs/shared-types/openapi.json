@@ -380,6 +380,168 @@
           }
         }
       }
+    },
+    "/checkout": {
+      "post": {
+        "tags": [
+          "checkout"
+        ],
+        "summary": "Start Checkout",
+        "description": "Create an unpaid order, reserve its stock, and create the matching Razorpay order.",
+        "operationId": "startCheckout",
+        "parameters": [
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 16,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9_-]+$",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CheckoutRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckoutResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckoutProblemResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "502": {
+            "description": "Razorpay did not answer. Repeat with the same Idempotency-Key"
+          },
+          "503": {
+            "description": "Razorpay keys are not configured"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/checkout/orders/{order_id}": {
+      "get": {
+        "tags": [
+          "checkout"
+        ],
+        "summary": "Get Order Payment Status",
+        "description": "Poll this after Razorpay Checkout closes, until the webhook has marked the order as PAID.\n\nGuests can check out, so there is no login here. The order id is random and cannot be\nguessed, and the answer holds no personal details.",
+        "operationId": "getOrderPaymentStatus",
+        "parameters": [
+          {
+            "name": "order_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Order Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderPaymentStatus"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No order has this id"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/payments/razorpay/webhook": {
+      "post": {
+        "tags": [
+          "payments"
+        ],
+        "summary": "Receive Razorpay Webhook",
+        "description": "Called by Razorpay, not by our frontends.\n\nIt must answer within 5 seconds, so it only updates the database. Emails and refunds go\nthrough the outbox. Razorpay repeats every request that does not get a 2xx answer.",
+        "operationId": "receiveRazorpayWebhook",
+        "parameters": [
+          {
+            "name": "x-razorpay-signature",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "X-Razorpay-Signature"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "400": {
+            "description": "Wrong signature or unreadable body"
+          },
+          "503": {
+            "description": "No webhook secret is configured"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -524,6 +686,167 @@
         ],
         "title": "CategorySummary"
       },
+      "CheckoutItem": {
+        "properties": {
+          "variant_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Variant Id"
+          },
+          "quantity": {
+            "type": "integer",
+            "maximum": 10.0,
+            "minimum": 1.0,
+            "title": "Quantity"
+          }
+        },
+        "type": "object",
+        "required": [
+          "variant_id",
+          "quantity"
+        ],
+        "title": "CheckoutItem"
+      },
+      "CheckoutProblem": {
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/CheckoutProblemCode"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "variant_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "title": "Variant Ids",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "CheckoutProblem"
+      },
+      "CheckoutProblemCode": {
+        "type": "string",
+        "enum": [
+          "OUT_OF_STOCK",
+          "NOT_ON_SALE",
+          "TOTAL_CHANGED",
+          "NOT_DELIVERABLE",
+          "CHECKOUT_EXPIRED",
+          "IDEMPOTENCY_KEY_REUSED"
+        ],
+        "title": "CheckoutProblemCode"
+      },
+      "CheckoutProblemResponse": {
+        "properties": {
+          "detail": {
+            "$ref": "#/components/schemas/CheckoutProblem"
+          }
+        },
+        "type": "object",
+        "required": [
+          "detail"
+        ],
+        "title": "CheckoutProblemResponse"
+      },
+      "CheckoutRequest": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CheckoutItem"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "minItems": 1,
+            "title": "Items"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "title": "Email"
+          },
+          "phone": {
+            "type": "string",
+            "pattern": "^(\\+91)?[6-9][0-9]{9}$",
+            "title": "Phone"
+          },
+          "shipping_address": {
+            "$ref": "#/components/schemas/ShippingAddress"
+          },
+          "expected_total_paise": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Expected Total Paise"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "email",
+          "phone",
+          "shipping_address",
+          "expected_total_paise"
+        ],
+        "title": "CheckoutRequest"
+      },
+      "CheckoutResponse": {
+        "properties": {
+          "order_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Order Id"
+          },
+          "order_number": {
+            "type": "integer",
+            "title": "Order Number"
+          },
+          "status": {
+            "$ref": "#/components/schemas/OrderStatus"
+          },
+          "razorpay_key_id": {
+            "type": "string",
+            "title": "Razorpay Key Id"
+          },
+          "razorpay_order_id": {
+            "type": "string",
+            "title": "Razorpay Order Id"
+          },
+          "amount_paise": {
+            "type": "integer",
+            "title": "Amount Paise"
+          },
+          "currency": {
+            "type": "string",
+            "title": "Currency"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Expires At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "order_id",
+          "order_number",
+          "status",
+          "razorpay_key_id",
+          "razorpay_order_id",
+          "amount_paise",
+          "currency",
+          "expires_at"
+        ],
+        "title": "CheckoutResponse",
+        "description": "What the browser needs to open Razorpay Checkout."
+      },
       "FacetValue": {
         "properties": {
           "value": {
@@ -589,6 +912,45 @@
           "values"
         ],
         "title": "OptionFacet"
+      },
+      "OrderPaymentStatus": {
+        "properties": {
+          "order_number": {
+            "type": "integer",
+            "title": "Order Number"
+          },
+          "status": {
+            "$ref": "#/components/schemas/OrderStatus"
+          },
+          "total_paise": {
+            "type": "integer",
+            "title": "Total Paise"
+          },
+          "currency": {
+            "type": "string",
+            "title": "Currency"
+          }
+        },
+        "type": "object",
+        "required": [
+          "order_number",
+          "status",
+          "total_paise",
+          "currency"
+        ],
+        "title": "OrderPaymentStatus"
+      },
+      "OrderStatus": {
+        "type": "string",
+        "enum": [
+          "PENDING_PAYMENT",
+          "PAID",
+          "SHIPPED",
+          "DELIVERED",
+          "CANCELLED",
+          "REFUNDED"
+        ],
+        "title": "OrderStatus"
       },
       "PincodeDelivery": {
         "properties": {
@@ -851,6 +1213,59 @@
           "name"
         ],
         "title": "ProductSort"
+      },
+      "ShippingAddress": {
+        "properties": {
+          "full_name": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f\\x7f]*$",
+            "title": "Full Name"
+          },
+          "line1": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f\\x7f]*$",
+            "title": "Line1"
+          },
+          "line2": {
+            "type": "string",
+            "maxLength": 200,
+            "pattern": "^[^\\x00-\\x1f\\x7f]*$",
+            "title": "Line2",
+            "default": ""
+          },
+          "city": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f\\x7f]*$",
+            "title": "City"
+          },
+          "state": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f\\x7f]*$",
+            "title": "State"
+          },
+          "pincode": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{5}$",
+            "title": "Pincode"
+          }
+        },
+        "type": "object",
+        "required": [
+          "full_name",
+          "line1",
+          "city",
+          "state",
+          "pincode"
+        ],
+        "title": "ShippingAddress"
       },
       "ValidationError": {
         "properties": {

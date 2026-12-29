@@ -18,3 +18,10 @@ export type CartVariant = components['schemas']['CartVariant'];
 
 // Delivery
 export type PincodeDelivery = components['schemas']['PincodeDelivery'];
+
+// Checkout
+export type CheckoutRequest = components['schemas']['CheckoutRequest'];
+export type CheckoutResponse = components['schemas']['CheckoutResponse'];
+export type CheckoutProblem = components['schemas']['CheckoutProblem'];
+export type CheckoutProblemCode = components['schemas']['CheckoutProblemCode'];
+export type OrderPaymentStatus = components['schemas']['OrderPaymentStatus'];

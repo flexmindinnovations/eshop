@@ -121,6 +121,72 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/checkout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start Checkout
+         * @description Create an unpaid order, reserve its stock, and create the matching Razorpay order.
+         */
+        post: operations["startCheckout"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/checkout/orders/{order_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Order Payment Status
+         * @description Poll this after Razorpay Checkout closes, until the webhook has marked the order as PAID.
+         *
+         *     Guests can check out, so there is no login here. The order id is random and cannot be
+         *     guessed, and the answer holds no personal details.
+         */
+        get: operations["getOrderPaymentStatus"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/payments/razorpay/webhook": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Receive Razorpay Webhook
+         * @description Called by Razorpay, not by our frontends.
+         *
+         *     It must answer within 5 seconds, so it only updates the database. Emails and refunds go
+         *     through the outbox. Razorpay repeats every request that does not get a 2xx answer.
+         */
+        post: operations["receiveRazorpayWebhook"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -178,6 +244,78 @@ export interface components {
             /** Parent Slug */
             parent_slug: string | null;
         };
+        /** CheckoutItem */
+        CheckoutItem: {
+            /**
+             * Variant Id
+             * Format: uuid
+             */
+            variant_id: string;
+            /** Quantity */
+            quantity: number;
+        };
+        /** CheckoutProblem */
+        CheckoutProblem: {
+            code: components["schemas"]["CheckoutProblemCode"];
+            /** Message */
+            message: string;
+            /**
+             * Variant Ids
+             * @default []
+             */
+            variant_ids: string[];
+        };
+        /**
+         * CheckoutProblemCode
+         * @enum {string}
+         */
+        CheckoutProblemCode: "OUT_OF_STOCK" | "NOT_ON_SALE" | "TOTAL_CHANGED" | "NOT_DELIVERABLE" | "CHECKOUT_EXPIRED" | "IDEMPOTENCY_KEY_REUSED";
+        /** CheckoutProblemResponse */
+        CheckoutProblemResponse: {
+            detail: components["schemas"]["CheckoutProblem"];
+        };
+        /** CheckoutRequest */
+        CheckoutRequest: {
+            /** Items */
+            items: components["schemas"]["CheckoutItem"][];
+            /**
+             * Email
+             * Format: email
+             */
+            email: string;
+            /** Phone */
+            phone: string;
+            shipping_address: components["schemas"]["ShippingAddress"];
+            /** Expected Total Paise */
+            expected_total_paise: number;
+        };
+        /**
+         * CheckoutResponse
+         * @description What the browser needs to open Razorpay Checkout.
+         */
+        CheckoutResponse: {
+            /**
+             * Order Id
+             * Format: uuid
+             */
+            order_id: string;
+            /** Order Number */
+            order_number: number;
+            status: components["schemas"]["OrderStatus"];
+            /** Razorpay Key Id */
+            razorpay_key_id: string;
+            /** Razorpay Order Id */
+            razorpay_order_id: string;
+            /** Amount Paise */
+            amount_paise: number;
+            /** Currency */
+            currency: string;
+            /**
+             * Expires At
+             * Format: date-time
+             */
+            expires_at: string;
+        };
         /** FacetValue */
         FacetValue: {
             /** Value */
@@ -205,6 +343,21 @@ export interface components {
             /** Values */
             values: components["schemas"]["FacetValue"][];
         };
+        /** OrderPaymentStatus */
+        OrderPaymentStatus: {
+            /** Order Number */
+            order_number: number;
+            status: components["schemas"]["OrderStatus"];
+            /** Total Paise */
+            total_paise: number;
+            /** Currency */
+            currency: string;
+        };
+        /**
+         * OrderStatus
+         * @enum {string}
+         */
+        OrderStatus: "PENDING_PAYMENT" | "PAID" | "SHIPPED" | "DELIVERED" | "CANCELLED" | "REFUNDED";
         /** PincodeDelivery */
         PincodeDelivery: {
             /** Pincode */
@@ -290,6 +443,24 @@ export interface components {
          * @enum {string}
          */
         ProductSort: "newest" | "price_asc" | "price_desc" | "name";
+        /** ShippingAddress */
+        ShippingAddress: {
+            /** Full Name */
+            full_name: string;
+            /** Line1 */
+            line1: string;
+            /**
+             * Line2
+             * @default
+             */
+            line2: string;
+            /** City */
+            city: string;
+            /** State */
+            state: string;
+            /** Pincode */
+            pincode: string;
+        };
         /** ValidationError */
         ValidationError: {
             /** Location */
@@ -509,6 +680,145 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
+            };
+        };
+    };
+    startCheckout: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CheckoutRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CheckoutResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CheckoutProblemResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Razorpay did not answer. Repeat with the same Idempotency-Key */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Razorpay keys are not configured */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getOrderPaymentStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                order_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderPaymentStatus"];
+                };
+            };
+            /** @description No order has this id */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    receiveRazorpayWebhook: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-razorpay-signature"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Wrong signature or unreadable body */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description No webhook secret is configured */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
