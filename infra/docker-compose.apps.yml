@@ -1,0 +1,91 @@
+# Runs the whole shop in containers. It adds the apps to docker-compose.yml:
+#   pnpm docker:up
+# Paths are relative to this folder. For daily work, `pnpm dev` is faster: it reloads on save.
+
+# The API, the worker and the migrations share one image and these settings.
+x-api: &api
+  image: eshop-api
+  build:
+    context: ..
+    dockerfile: apps/api/Dockerfile
+  environment:
+    # Inside Docker the services find each other by name, not at localhost.
+    DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+    MEILI_URL: http://meilisearch:7700
+    MEILI_MASTER_KEY: ${MEILI_MASTER_KEY}
+    SMTP_HOST: mailpit
+    SMTP_PORT: 1025
+    SMTP_FROM: ${SMTP_FROM:-eShop <no-reply@eshop.local>}
+    RAZORPAY_KEY_ID: ${RAZORPAY_KEY_ID:-}
+    RAZORPAY_KEY_SECRET: ${RAZORPAY_KEY_SECRET:-}
+    RAZORPAY_WEBHOOK_SECRET: ${RAZORPAY_WEBHOOK_SECRET:-}
+    CHECKOUT_EXPIRY_MINUTES: ${CHECKOUT_EXPIRY_MINUTES:-30}
+    API_CORS_ORIGINS: '["http://localhost:3000","http://localhost:4200"]'
+    ADMIN_DEV_TOKEN: ${ADMIN_DEV_TOKEN:-}
+
+services:
+  # Brings the tables up to date, then exits. The API and worker wait for it.
+  migrate:
+    <<: *api
+    command: ['alembic', 'upgrade', 'head']
+    restart: 'no'
+    healthcheck:
+      disable: true
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  api:
+    <<: *api
+    restart: unless-stopped
+    ports:
+      - '127.0.0.1:8000:8000'
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  worker:
+    <<: *api
+    command: ['python', '-m', 'app.outbox.worker']
+    restart: unless-stopped
+    # The worker treats SIGINT (Ctrl+C) as a clean stop.
+    stop_signal: SIGINT
+    healthcheck:
+      disable: true
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      meilisearch:
+        condition: service_healthy
+
+  storefront:
+    image: eshop-storefront
+    build:
+      context: ..
+      dockerfile: apps/storefront/Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:8000
+        NEXT_PUBLIC_RAZORPAY_KEY_ID: ${NEXT_PUBLIC_RAZORPAY_KEY_ID:-}
+    restart: unless-stopped
+    environment:
+      # The browser uses localhost:8000, but the storefront's own server must use the service name.
+      API_INTERNAL_URL: http://api:8000
+    ports:
+      - '127.0.0.1:3000:3000'
+    depends_on:
+      api:
+        condition: service_healthy
+
+  admin:
+    image: eshop-admin
+    build:
+      context: ..
+      dockerfile: apps/admin/Dockerfile
+    restart: unless-stopped
+    environment:
+      API_URL: http://localhost:8000
+    ports:
+      - '127.0.0.1:4200:8080'
+    depends_on:
+      api:
+        condition: service_healthy

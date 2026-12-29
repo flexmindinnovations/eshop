@@ -1,0 +1,27 @@
+server {
+  listen 8080;
+  server_tokens off;
+  root /usr/share/nginx/html;
+
+  add_header X-Content-Type-Options nosniff always;
+  add_header X-Frame-Options DENY always;
+  add_header Referrer-Policy strict-origin-when-cross-origin always;
+
+  gzip on;
+  gzip_types text/css application/javascript image/svg+xml;
+
+  # Puts the API's address into the api-url tag of index.html.
+  sub_filter 'name="api-url" content="http://localhost:8000"' 'name="api-url" content="${API_URL}"';
+
+  # These names contain a hash of the content, so browsers can keep them.
+  location ~* \.(js|css|woff2)$ {
+    expires 1y;
+    try_files $uri =404;
+  }
+
+  # Every other address is a page of the Angular app. Browsers check it for a new release.
+  location / {
+    expires -1;
+    try_files $uri /index.html;
+  }
+}

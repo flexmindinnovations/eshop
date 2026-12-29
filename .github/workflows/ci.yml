@@ -1,0 +1,129 @@
+# Checks every pull request. After a merge to main it runs the same checks, then publishes the images.
+# Actions are pinned to a commit, because a tag can be moved to other code. Dependabot updates them.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  # A new push to a pull request replaces the older run. Runs on main always finish.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  quality:
+    name: Lint and format
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: pnpm format:check
+      - run: pnpm lint
+      - name: Check that the TypeScript types match the API
+        run: |
+          pnpm openapi-types
+          if ! git diff --exit-code -- libs/shared-types; then
+            echo "::error::Run 'pnpm openapi-types' and commit the changes in libs/shared-types."
+            exit 1
+          fi
+
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      # The same image and login as infra/docker-compose.yml and .env.example.
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: eshop
+          POSTGRES_PASSWORD: eshop_local_password
+          POSTGRES_DB: eshop
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U eshop -d eshop"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: pnpm test
+
+  docker:
+    name: Build and start in Docker
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      COMPOSE: >-
+        docker compose --env-file .env
+        -f infra/docker-compose.yml -f infra/docker-compose.apps.yml
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: cp .env.example .env
+      - name: Build the images and start the shop
+        run: $COMPOSE up -d --build --wait --wait-timeout 180
+      - name: Add the sample products
+        run: $COMPOSE exec -T api python -m scripts.seed --allow-remote
+      - name: Check that each app answers
+        run: |
+          curl --fail --silent --show-error http://localhost:8000/health
+          # A product link proves that the storefront reached the API and the database.
+          curl --fail --silent --show-error http://localhost:3000/products | grep --count 'href="/products/'
+          curl --fail --silent --show-error http://localhost:4200/orders | grep --count '<admin-root>'
+      - name: Show the logs
+        if: failure()
+        run: $COMPOSE logs --no-color
+
+  publish:
+    name: Publish ${{ matrix.app }} image
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [quality, test, docker]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      matrix:
+        app: [api, storefront, admin]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Warn when the storefront has no public API address
+        if: matrix.app == 'storefront' && vars.NEXT_PUBLIC_API_URL == ''
+        run: echo "::warning::The repository variable NEXT_PUBLIC_API_URL is not set. This storefront image only works on a computer that runs the API at localhost:8000."
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: apps/${{ matrix.app }}/Dockerfile
+          push: true
+          # Deploy the commit tag, so that you can go back to an earlier one.
+          tags: |
+            ghcr.io/${{ github.repository }}/${{ matrix.app }}:${{ github.sha }}
+            ghcr.io/${{ github.repository }}/${{ matrix.app }}:latest
+          labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
+          # Only the storefront's Dockerfile uses these. An empty key id is fine.
+          build-args: |
+            NEXT_PUBLIC_API_URL=${{ vars.NEXT_PUBLIC_API_URL || 'http://localhost:8000' }}
+            NEXT_PUBLIC_RAZORPAY_KEY_ID=${{ vars.NEXT_PUBLIC_RAZORPAY_KEY_ID }}

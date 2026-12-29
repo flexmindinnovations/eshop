@@ -1,4 +1,12 @@
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8000';
+const PUBLIC_API_URL =
+  process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8000';
+
+// In Docker the storefront's server reaches the API at a different address than the browser does.
+// API_INTERNAL_URL is read when the server starts. It never reaches the browser.
+const API_URL =
+  typeof window === 'undefined'
+    ? (process.env.API_INTERNAL_URL ?? PUBLIC_API_URL)
+    : PUBLIC_API_URL;
 
 const REQUEST_TIMEOUT_MS = 10_000;
 
