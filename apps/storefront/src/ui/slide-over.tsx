@@ -28,6 +28,9 @@ interface SlideOverProps {
  *
  * It is a native modal <dialog>, so the browser keeps focus inside, makes the page
  * behind it inert, closes it on Escape and returns focus to the button that opened it.
+ *
+ * The panel is solid, not glass: the browser would have to blur the page behind a moving
+ * glass panel again for every frame, which makes the slide stutter.
  */
 export function SlideOver({
   isOpen,
@@ -51,7 +54,9 @@ export function SlideOver({
       dialogRef.current.showModal();
     }
     // Start at the title, so a screen reader reads what opened.
-    headingRef.current?.focus();
+    // preventScroll, because the panel is still off screen. Scrolling to the title would
+    // make the panel jump into place instead of sliding in.
+    headingRef.current?.focus({ preventScroll: true });
   }, [isOpen, headingRef]);
 
   // Closing waits for the slide-out animation. The dialog has to stay open until then.
@@ -65,7 +70,7 @@ export function SlideOver({
     <dialog
       ref={dialogRef}
       aria-labelledby={titleId}
-      className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-hidden bg-transparent p-0 backdrop:bg-transparent"
+      className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-clip bg-transparent p-0 backdrop:bg-transparent"
       onCancel={(event) => {
         // Escape was pressed. Animate out instead of vanishing.
         event.preventDefault();
@@ -89,7 +94,7 @@ export function SlideOver({
         {isOpen && (
           <motion.div
             key="panel"
-            className={`glass-strong absolute inset-y-0 flex w-full max-w-md flex-col ${
+            className={`absolute inset-y-0 flex w-full max-w-md flex-col bg-surface-raised text-foreground shadow-2xl ${
               side === 'right'
                 ? 'right-0 sm:rounded-l-3xl'
                 : 'left-0 sm:rounded-r-3xl'

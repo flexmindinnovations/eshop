@@ -135,8 +135,9 @@ function CartRowContent({
   const { setQuantity } = useCart();
 
   if (row.status === 'loading') {
+    // As tall as a loaded row, so nothing jumps when the details arrive.
     return (
-      <div className="flex min-h-20 items-center justify-between gap-4">
+      <div className="flex min-h-30 items-center justify-between gap-4">
         <p className="text-foreground-muted">
           {hasFailed ? 'Details not loaded' : 'Loading item…'}
         </p>

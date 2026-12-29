@@ -31,7 +31,7 @@ export function ProductVisual({
           backgroundImage: `radial-gradient(circle at 50% 105%, ${tint}, transparent 70%)`,
         }}
       />
-      <div className="glass relative flex aspect-square w-2/5 min-w-10 items-center justify-center rounded-[28%]">
+      <div className="glass-flat relative flex aspect-square w-2/5 min-w-10 items-center justify-center rounded-[28%]">
         <CategoryIcon
           categorySlug={categorySlug}
           strokeWidth={1.25}

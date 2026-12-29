@@ -56,7 +56,7 @@ export function Hero({ departments }: { departments: CategorySummary[] }) {
                 <li key={department.slug}>
                   <Link
                     href={buildProductsHref({ category: department.slug })}
-                    className="glass focus-ring flex h-full flex-col gap-3 rounded-2xl p-4 transition-transform hover:-translate-y-1 sm:p-6"
+                    className="glass-flat focus-ring flex h-full flex-col gap-3 rounded-2xl p-4 transition-transform hover:-translate-y-1 sm:p-6"
                   >
                     <CategoryIcon
                       categorySlug={department.slug}

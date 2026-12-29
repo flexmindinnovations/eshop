@@ -166,6 +166,17 @@ describe('CartDrawer', () => {
     );
   });
 
+  it('does not scroll to the title, which would skip the slide-in', () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => Response.json([])),
+    );
+    const focus = vi.spyOn(HTMLHeadingElement.prototype, 'focus');
+    openDrawer();
+
+    expect(focus).toHaveBeenCalledWith({ preventScroll: true });
+  });
+
   it('offers a retry when the API fails', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
     const fetchMock = vi

@@ -31,6 +31,23 @@
   backdrop-filter: blur(var(--es-glass-blur));
 }
 
+/*
+ * The look of glass without the blur. Use it for anything that moves or repeats, such as
+ * cards, and over plain gradients, where a blur cannot be seen. Blur is costly: the browser
+ * works it out again for each frame in which something behind it changes.
+ */
+@utility glass-flat {
+  --es-foreground: var(--es-glass-foreground);
+  --es-foreground-muted: var(--es-glass-foreground-muted);
+  --es-link: var(--es-glass-link);
+  --es-border-strong: var(--es-glass-border-strong);
+
+  color: var(--es-glass-foreground);
+  background-color: var(--es-glass-surface);
+  border: 1px solid var(--es-glass-border);
+  box-shadow: var(--es-glass-shadow);
+}
+
 /* Soft page background. Use the normal text colours on it. */
 @utility mesh-soft {
   background-color: var(--es-mesh-soft-base);
