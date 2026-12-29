@@ -1,4 +1,5 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { deliveryPincodeStore } from './delivery-pincode';
 import { PincodeCheck } from './pincode-check';
 
 function check(pincode: string) {
@@ -10,6 +11,7 @@ function check(pincode: string) {
 
 afterEach(() => {
   cleanup();
+  deliveryPincodeStore.set(null);
   vi.unstubAllGlobals();
 });
 
@@ -50,6 +52,24 @@ describe('PincodeCheck', () => {
       target: { value: '56000' },
     });
     expect(screen.queryByText(/working days/)).toBeNull();
+  });
+
+  it('remembers the pincode for the next product', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () =>
+        Response.json({
+          pincode: '560001',
+          is_serviceable: true,
+          min_days: 2,
+          max_days: 3,
+        }),
+      ),
+    );
+    deliveryPincodeStore.set('560001');
+    render(<PincodeCheck />);
+
+    expect(await screen.findByText(/2 to 3 working days/)).toBeTruthy();
   });
 
   it('says when the check itself failed', async () => {

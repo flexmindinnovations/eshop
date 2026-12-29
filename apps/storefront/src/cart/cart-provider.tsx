@@ -1,19 +1,12 @@
 'use client';
 
-import {
-  createContext,
-  useContext,
-  useState,
-  useSyncExternalStore,
-  type ReactNode,
-} from 'react';
+import { createContext, useContext, useState, type ReactNode } from 'react';
+import { useBrowserStore } from '../core/browser-store';
 import {
   addCartLine,
-  getCartLines,
-  getServerCartLines,
+  cartStore,
   removeCartLine,
   setCartQuantity,
-  subscribeToCart,
   type CartLine,
 } from './cart-storage';
 
@@ -32,11 +25,7 @@ interface CartContextValue {
 const CartContext = createContext<CartContextValue | null>(null);
 
 export function CartProvider({ children }: { children: ReactNode }) {
-  const lines = useSyncExternalStore(
-    subscribeToCart,
-    getCartLines,
-    getServerCartLines,
-  );
+  const lines = useBrowserStore(cartStore);
   const [isOpen, setIsOpen] = useState(false);
 
   const value: CartContextValue = {

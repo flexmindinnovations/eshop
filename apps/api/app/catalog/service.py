@@ -92,9 +92,9 @@ def visible_to_shoppers() -> list[ColumnElement[bool]]:
 def matching_variants(query: ProductListQuery, *, ignore: str | None = None) -> Subquery:
     """Every visible variant that matches the filters.
 
-    `ignore` leaves out one filter: "category", "brand", "price", "in_stock" or an option as
-    "option:<name>". A facet ignores its own filter, so that after picking one brand the
-    shopper still sees the others.
+    `ignore` leaves out one filter: "category", "brand", "price", "in_stock", "on_sale"
+    or an option as "option:<name>". A facet ignores its own filter, so that after picking one
+    brand the shopper still sees the others.
     """
     conditions = visible_to_shoppers()
 
@@ -132,12 +132,19 @@ def matching_variants(query: ProductListQuery, *, ignore: str | None = None) -> 
     if query.in_stock and ignore != "in_stock":
         conditions.append(AVAILABLE_STOCK > 0)
 
+    if query.on_sale and ignore != "on_sale":
+        conditions.append(ProductVariant.compare_at_price_paise.is_not(None))
+
+    if query.slug:
+        conditions.append(Product.slug.in_(query.slug))
+
     return (
         select(
             ProductVariant.id.label("variant_id"),
             ProductVariant.product_id,
             ProductVariant.options,
             ProductVariant.price_paise,
+            ProductVariant.compare_at_price_paise,
             Product.brand,
             Product.category_id,
             func.coalesce(AVAILABLE_STOCK, 0).label("available"),
@@ -280,6 +287,16 @@ async def count_in_stock(session: AsyncSession, query: ProductListQuery) -> int:
     return count or 0
 
 
+async def count_on_sale(session: AsyncSession, query: ProductListQuery) -> int:
+    matches = matching_variants(query, ignore="on_sale")
+    count = await session.scalar(
+        select(func.count(matches.c.product_id.distinct())).where(
+            matches.c.compare_at_price_paise.is_not(None)
+        )
+    )
+    return count or 0
+
+
 def build_product_card(product: Product, matching_ids: set[uuid.UUID]) -> ProductCard:
     active_variants = sorted(
         (variant for variant in product.variants if variant.is_active), key=variant_order
@@ -360,6 +377,7 @@ async def list_products(session: AsyncSession, query: ProductListQuery) -> Produ
             options=await load_option_facets(session, query),
             price=await load_price_range(session, query),
             in_stock_count=await count_in_stock(session, query),
+            on_sale_count=await count_on_sale(session, query),
         ),
     )
 

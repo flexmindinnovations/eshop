@@ -1,43 +1,42 @@
-import { CategoryIcon } from './category-icon';
+import { Package } from 'lucide-react';
+import { cn } from '../core/cn';
+import { drawProduct } from './product-illustrations';
 import { getSwatchColour } from './swatch-colours';
 
 interface ProductVisualProps {
-  categorySlug: string;
-  /** Tints the panel, so choosing a swatch changes the picture. */
+  productSlug: string;
+  /** The chosen colour, for products that come in several. */
   colour?: string;
   className?: string;
 }
 
 /**
- * Stands in for the product photo until the API has images. It is decorative,
- * because the product name is always next to it.
+ * Stands in for the product photo until the API has images. It is decorative, because
+ * the product name is always next to it.
  */
 export function ProductVisual({
-  categorySlug,
+  productSlug,
   colour,
-  className = '',
+  className,
 }: ProductVisualProps) {
-  const tint =
-    colour === undefined ? 'var(--es-brand-300)' : getSwatchColour(colour);
+  const drawing = drawProduct(productSlug, getSwatchColour(colour ?? 'Grey'));
 
   return (
     <div
       aria-hidden="true"
-      className={`mesh-soft relative flex items-center justify-center overflow-hidden ${className}`}
+      className={cn(
+        // Always light, also in the dark theme, as product photos would be.
+        'flex items-center justify-center overflow-hidden bg-linear-to-b from-slate-50 to-slate-200/70',
+        className,
+      )}
     >
-      <div
-        className="absolute inset-0 opacity-60"
-        style={{
-          backgroundImage: `radial-gradient(circle at 50% 105%, ${tint}, transparent 70%)`,
-        }}
-      />
-      <div className="glass relative flex aspect-square w-2/5 min-w-10 items-center justify-center rounded-[28%]">
-        <CategoryIcon
-          categorySlug={categorySlug}
-          strokeWidth={1.25}
-          className="size-1/2"
-        />
-      </div>
+      {drawing === null ? (
+        <Package className="size-1/3 text-slate-500" strokeWidth={1.25} />
+      ) : (
+        <svg viewBox="0 0 200 200" className="size-[84%]">
+          {drawing}
+        </svg>
+      )}
     </div>
   );
 }

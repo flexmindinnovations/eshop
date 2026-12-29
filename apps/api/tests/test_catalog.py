@@ -100,6 +100,24 @@ async def test_price_filter_sets_the_card_price(client: AsyncClient) -> None:
     assert body["facets"]["price"] == {"min_paise": 199900, "max_paise": 249900}
 
 
+async def test_on_sale_filter_and_count(client: AsyncClient) -> None:
+    everything = await get_list(client, [("page_size", "48")])
+    on_sale = await get_list(client, [("on_sale", "true"), ("page_size", "48")])
+
+    assert 0 < on_sale["total"] < everything["total"]
+    assert everything["facets"]["on_sale_count"] == on_sale["total"]
+    assert all(item["compare_at_price_paise"] is not None for item in on_sale["items"])
+
+
+async def test_slug_filter_finds_saved_products(client: AsyncClient) -> None:
+    body = await get_list(
+        client,
+        [("slug", "cast-iron-dosa-tawa"), ("slug", "relaxed-rayon-top"), ("slug", "gone")],
+    )
+
+    assert slugs(body) == {"cast-iron-dosa-tawa", "relaxed-rayon-top"}
+
+
 async def test_sizes_sort_in_wearing_order(client: AsyncClient) -> None:
     body = await get_list(client, [("category", "clothing")])
 

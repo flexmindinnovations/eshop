@@ -9,10 +9,10 @@ import type { CartVariant } from '@eshop/shared-types';
 import { CartButton } from './cart-button';
 import { CartDrawer } from './cart-drawer';
 import { CartProvider } from './cart-provider';
-import { buildCartRows, getSubtotalPaise } from './cart-rows';
+import { buildCartRows, getCartTotals } from './cart-rows';
 import {
   addCartLine,
-  getCartLines,
+  cartStore,
   removeCartLine,
   setCartQuantity,
 } from './cart-storage';
@@ -22,7 +22,7 @@ const kurta: CartVariant = {
   sku: 'KURTA',
   options: { Colour: 'Indigo', Size: 'M' },
   price_paise: 129900,
-  compare_at_price_paise: null,
+  compare_at_price_paise: 149900,
   available_quantity: 4,
   product_slug: 'handloom-cotton-kurta',
   product_name: 'Handloom Cotton Kurta',
@@ -36,25 +36,9 @@ const soldOutShirt: CartVariant = {
   available_quantity: 0,
 };
 
-function clearCart() {
-  for (const line of getCartLines()) {
-    removeCartLine(line.variantId);
-  }
-}
-
-beforeAll(() => {
-  // jsdom does not implement modal dialogs.
-  HTMLDialogElement.prototype.showModal = function showModal() {
-    this.open = true;
-  };
-  HTMLDialogElement.prototype.close = function close() {
-    this.open = false;
-  };
-});
-
 afterEach(() => {
   cleanup();
-  clearCart();
+  cartStore.set([]);
   vi.unstubAllGlobals();
 });
 
@@ -63,9 +47,9 @@ describe('cart storage', () => {
     addCartLine('kurta', 2, 4);
     addCartLine('kurta', 3, 4);
 
-    expect(getCartLines()).toEqual([{ variantId: 'kurta', quantity: 4 }]);
+    expect(cartStore.get()).toEqual([{ variantId: 'kurta', quantity: 4 }]);
     expect(JSON.parse(localStorage.getItem('eshop.cart.v1') ?? '')).toEqual(
-      getCartLines(),
+      cartStore.get(),
     );
   });
 
@@ -93,10 +77,10 @@ describe('cart storage', () => {
   it('changes and removes a line', () => {
     addCartLine('kurta', 1, 4);
     setCartQuantity('kurta', 3);
-    expect(getCartLines()[0].quantity).toBe(3);
+    expect(cartStore.get()[0].quantity).toBe(3);
 
     removeCartLine('kurta');
-    expect(getCartLines()).toEqual([]);
+    expect(cartStore.get()).toEqual([]);
   });
 });
 
@@ -118,7 +102,11 @@ describe('cart rows', () => {
       'unavailable',
     ]);
     expect(rows[0]).toMatchObject({ quantity: 4, wasLowered: true });
-    expect(getSubtotalPaise(rows)).toBe(4 * 129900);
+    expect(getCartTotals(rows)).toEqual({
+      itemCount: 4,
+      fullPricePaise: 4 * 149900,
+      subtotalPaise: 4 * 129900,
+    });
   });
 
   it('waits for the API before calling an item unavailable', () => {
@@ -164,6 +152,17 @@ describe('CartDrawer', () => {
     expect(document.activeElement).toBe(
       screen.getByRole('heading', { name: 'Your cart' }),
     );
+  });
+
+  it('does not scroll to the title, which would skip the slide-in', () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => Response.json([])),
+    );
+    const focus = vi.spyOn(HTMLHeadingElement.prototype, 'focus');
+    openDrawer();
+
+    expect(focus).toHaveBeenCalledWith({ preventScroll: true });
   });
 
   it('offers a retry when the API fails', async () => {

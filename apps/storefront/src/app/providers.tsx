@@ -2,6 +2,7 @@
 
 import { MotionConfig } from 'motion/react';
 import type { ReactNode } from 'react';
+import { Toaster } from 'sonner';
 import { CartDrawer } from '../cart/cart-drawer';
 import { CartProvider } from '../cart/cart-provider';
 
@@ -12,6 +13,14 @@ export function Providers({ children }: { children: ReactNode }) {
       <CartProvider>
         {children}
         <CartDrawer />
+        <Toaster
+          position="bottom-center"
+          toastOptions={{
+            className:
+              'border-border! bg-surface-raised! font-sans! text-foreground! shadow-xl!',
+            descriptionClassName: 'text-foreground-muted!',
+          }}
+        />
       </CartProvider>
     </MotionConfig>
   );

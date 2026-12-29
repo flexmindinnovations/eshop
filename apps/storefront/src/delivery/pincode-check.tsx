@@ -1,142 +1,141 @@
 'use client';
 
-import { Truck } from 'lucide-react';
-import { useId, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import type { PincodeDelivery } from '@eshop/shared-types';
 import { getJson } from '../core/api-client';
-import { secondaryButton } from '../ui/button-styles';
+import { useBrowserStore } from '../core/browser-store';
+import { Alert } from '../ui/alert';
+import { Button } from '../ui/button';
+import { Input } from '../ui/input';
+import { deliveryPincodeStore, isPincode } from './delivery-pincode';
 
-type CheckState =
-  | { status: 'idle' }
-  | { status: 'checking' }
-  | { status: 'invalid' }
-  | { status: 'failed' }
-  | { status: 'done'; delivery: PincodeDelivery };
-
-// Indian pincodes have six digits and never start with 0.
-const PINCODE_PATTERN = /^[1-9][0-9]{5}$/;
-
+/**
+ * Asks for a pincode, remembers it for the whole shop, and shows how long delivery takes.
+ */
 export function PincodeCheck() {
   const inputId = useId();
   const errorId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
-  const requestRef = useRef<AbortController | null>(null);
-  const [pincode, setPincode] = useState('');
-  const [check, setCheck] = useState<CheckState>({ status: 'idle' });
+  const savedPincode = useBrowserStore(deliveryPincodeStore);
+  // Null until the shopper types, so the saved pincode shows first.
+  const [typedText, setTypedText] = useState<string | null>(null);
+  const [isInvalid, setIsInvalid] = useState(false);
+  // Counts the submissions, so checking the same pincode again asks the API again.
+  const [attempt, setAttempt] = useState(0);
 
-  function handleChange(text: string) {
-    // The answer belongs to the old pincode, so drop it, even if it is still loading.
-    requestRef.current?.abort();
-    setPincode(text.replace(/\D/g, '').slice(0, 6));
-    setCheck({ status: 'idle' });
-  }
+  const text = typedText ?? savedPincode ?? '';
 
-  async function handleSubmit(event: FormEvent) {
+  function handleSubmit(event: FormEvent) {
     event.preventDefault();
-    if (!PINCODE_PATTERN.test(pincode)) {
-      setCheck({ status: 'invalid' });
+    if (!isPincode(text)) {
+      setIsInvalid(true);
       inputRef.current?.focus();
       return;
     }
-
-    requestRef.current?.abort();
-    const request = new AbortController();
-    requestRef.current = request;
-    setCheck({ status: 'checking' });
-
-    try {
-      const delivery = await getJson<PincodeDelivery>(
-        `/delivery/pincodes/${pincode}`,
-        request.signal,
-      );
-      setCheck({ status: 'done', delivery });
-    } catch {
-      if (!request.signal.aborted) {
-        setCheck({ status: 'failed' });
-      }
-    }
+    deliveryPincodeStore.set(text);
+    setTypedText(null);
+    setAttempt(attempt + 1);
   }
 
-  const isInvalid = check.status === 'invalid';
-
   return (
-    <section
-      aria-labelledby={`${inputId}-heading`}
-      className="rounded-2xl border border-border bg-surface-raised p-5"
-    >
-      <h2
-        id={`${inputId}-heading`}
-        className="mb-3 flex items-center gap-2 text-lg font-semibold"
-      >
-        <Truck aria-hidden="true" className="size-5" />
-        Check delivery
-      </h2>
+    <div>
       <form noValidate onSubmit={handleSubmit}>
         <label htmlFor={inputId} className="mb-1 block text-sm">
           Pincode
         </label>
         <div className="flex gap-2">
-          <input
+          <Input
             ref={inputRef}
             id={inputId}
-            type="text"
             inputMode="numeric"
             autoComplete="postal-code"
-            className="price tap-target w-full max-w-48 rounded-xl border border-border-strong bg-surface-raised px-3"
-            value={pincode}
+            placeholder="560001"
+            className="price max-w-48 min-w-0"
+            value={text}
             aria-invalid={isInvalid}
             aria-describedby={isInvalid ? errorId : undefined}
-            onChange={(event) => handleChange(event.target.value)}
+            onChange={(event) => {
+              setTypedText(event.target.value.replace(/\D/g, '').slice(0, 6));
+              setIsInvalid(false);
+            }}
           />
-          <button type="submit" className={secondaryButton}>
+          <Button type="submit" variant="outline">
             Check
-          </button>
+          </Button>
         </div>
         {isInvalid && (
-          <p
-            id={errorId}
-            className="mt-3 rounded-lg bg-danger-subtle px-3 py-2 text-sm text-danger"
-          >
+          <Alert id={errorId} variant="danger" className="mt-3">
             Enter a 6-digit pincode, such as 560001.
-          </p>
+          </Alert>
         )}
       </form>
-      <div role="status" className="text-sm">
-        <PincodeResult check={check} />
+      <div role="status">
+        {/* While the shopper types another pincode, the old answer would mislead. */}
+        {savedPincode !== null && text === savedPincode && (
+          <DeliveryEstimate
+            key={`${savedPincode}-${attempt}`}
+            pincode={savedPincode}
+          />
+        )}
       </div>
-    </section>
+    </div>
   );
 }
 
-function PincodeResult({ check }: { check: CheckState }) {
-  const box = 'mt-3 rounded-lg px-3 py-2';
+type EstimateState =
+  | { status: 'loading' }
+  | { status: 'failed' }
+  | { status: 'ready'; delivery: PincodeDelivery };
 
-  if (check.status === 'checking') {
-    return <p className="mt-3 text-foreground-muted">Checking…</p>;
+function DeliveryEstimate({ pincode }: { pincode: string }) {
+  const [estimate, setEstimate] = useState<EstimateState>({
+    status: 'loading',
+  });
+
+  useEffect(() => {
+    const request = new AbortController();
+
+    async function load() {
+      try {
+        const delivery = await getJson<PincodeDelivery>(
+          `/delivery/pincodes/${pincode}`,
+          request.signal,
+        );
+        setEstimate({ status: 'ready', delivery });
+      } catch {
+        if (!request.signal.aborted) {
+          setEstimate({ status: 'failed' });
+        }
+      }
+    }
+
+    void load();
+    return () => request.abort();
+  }, [pincode]);
+
+  if (estimate.status === 'loading') {
+    return <p className="mt-3 py-2 text-sm text-foreground-muted">Checking…</p>;
   }
-  if (check.status === 'failed') {
+  if (estimate.status === 'failed') {
     return (
-      <p className={`${box} bg-danger-subtle text-danger`}>
+      <Alert variant="danger" className="mt-3">
         We could not check this pincode. Please try again.
-      </p>
+      </Alert>
     );
   }
-  if (check.status !== 'done') {
-    return null;
-  }
 
-  const { delivery } = check;
+  const { delivery } = estimate;
   if (!delivery.is_serviceable) {
     return (
-      <p className={`${box} bg-warning-subtle text-warning`}>
-        We do not deliver to {delivery.pincode} yet.
-      </p>
+      <Alert variant="warning" className="mt-3">
+        We do not deliver to {pincode} yet.
+      </Alert>
     );
   }
   return (
-    <p className={`${box} bg-success-subtle text-success`}>
-      Delivery to {delivery.pincode} in {delivery.min_days} to{' '}
-      {delivery.max_days} working days.
-    </p>
+    <Alert variant="success" className="mt-3">
+      Delivery to {pincode} in {delivery.min_days} to {delivery.max_days}{' '}
+      working days.
+    </Alert>
   );
 }

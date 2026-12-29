@@ -6,7 +6,7 @@ Design tokens and the Tailwind 4 preset shared by the storefront and the admin p
 | --------------------- | ---------------------------------------------------------------------- |
 | `tokens.css`          | Every value, as `--es-*` CSS custom properties. Change values here.    |
 | `base.css`            | Page defaults: body text, headings, focus ring, reduced motion         |
-| `utilities.css`       | `glass`, `mesh-*`, `focus-ring`, `tap-target` and `price`              |
+| `utilities.css`       | `glass*`, `mesh-*`, `focus-ring`, `tap-target` and `price`             |
 | `tailwind-preset.css` | Loads Tailwind, the fonts and the files above, and names the utilities |
 
 ## Use it in an app
@@ -28,7 +28,8 @@ Nx cannot see CSS imports, so the app's `project.json` also needs
 - **Borders:** `border-border` for decoration, `border-border-strong` for inputs and controls
 - **Actions:** `bg-primary text-on-primary hover:bg-primary-hover`, and the same for `accent` and `danger`
 - **Status badges:** `bg-success-subtle text-success`, and the same for `warning`, `info` and `danger`
-- **Glass:** `glass` (75% opaque) or `glass-strong` (85%)
+- **Glass:** `glass` (75% opaque) or `glass-strong` (85%). Use `glass-flat` (75%, no blur) for
+  anything that moves or repeats, because blur makes animations stutter
 - **Gradients:** `mesh-soft` with normal text. `mesh-brand` and `mesh-accent` with `text-on-mesh` or `text-on-mesh-muted`
 - **Spacing:** `p-4` and so on, on a 4px grid, plus `px-gutter` and `py-section`
 - **Motion:** `duration-fast`, `duration-base`, `duration-slow`, `ease-standard`, `ease-enter`, `ease-exit`

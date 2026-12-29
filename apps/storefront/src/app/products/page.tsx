@@ -12,9 +12,10 @@ import {
   type ProductFilters,
   type SearchParams,
 } from '../../catalog/product-filters';
-import { ProductGrid } from '../../catalog/product-grid';
-import { primaryButton } from '../../ui/button-styles';
+import { ProductGrid } from '../../catalog/product-card';
+import { Button } from '../../ui/button';
 
+// Fills whole rows with two, three or four cards.
 const PAGE_SIZE = 12;
 
 interface ProductsPageProps {
@@ -38,7 +39,10 @@ function getHeading(
   if (filters.search !== null) {
     return `Results for “${filters.search}”`;
   }
-  return category?.name ?? 'All products';
+  if (category !== undefined) {
+    return category.name;
+  }
+  return filters.onSale ? 'Offers' : 'All products';
 }
 
 export async function generateMetadata({
@@ -69,31 +73,34 @@ export default async function ProductsPage({
   const pageCount = Math.ceil(listing.total / PAGE_SIZE);
 
   return (
-    <div className="mx-auto max-w-7xl px-gutter pt-6 pb-section">
+    <div className="page-width pt-2 pb-6">
       <Breadcrumbs trail={getCategoryTrail(categories, filters.category)} />
-      <h1 className="mt-2 text-4xl break-words">
-        {getHeading(filters, category)}
-      </h1>
-      {category !== undefined && (
-        <p className="mt-2 text-foreground-muted">{category.description}</p>
-      )}
-
-      <div className="mt-8">
-        <ProductBrowser
-          filters={filters}
-          facets={listing.facets}
-          total={listing.total}
-        >
-          {listing.items.length > 0 ? (
-            <ProductGrid products={listing.items} headingLevel="h2" />
-          ) : (
-            <NoProducts filters={filters} total={listing.total} />
-          )}
-          {filters.page <= pageCount && (
-            <Pagination filters={filters} pageCount={pageCount} />
-          )}
-        </ProductBrowser>
+      <div className="mt-1 mb-4">
+        <h1 className="text-3xl break-words">
+          {getHeading(filters, category)}
+        </h1>
+        {category !== undefined && (
+          <p className="mt-1 text-foreground-muted">{category.description}</p>
+        )}
       </div>
+      <ProductBrowser
+        filters={filters}
+        facets={listing.facets}
+        total={listing.total}
+      >
+        {listing.items.length > 0 ? (
+          <>
+            {/* The product cards below use h3 headings. */}
+            <h2 className="sr-only">Products</h2>
+            <ProductGrid products={listing.items} />
+          </>
+        ) : (
+          <NoProducts filters={filters} total={listing.total} />
+        )}
+        {filters.page <= pageCount && (
+          <Pagination filters={filters} pageCount={pageCount} />
+        )}
+      </ProductBrowser>
     </div>
   );
 }
@@ -109,7 +116,7 @@ function NoProducts({
   const isPastLastPage = total > 0;
 
   return (
-    <div className="rounded-2xl border border-border bg-surface-raised px-6 py-16 text-center">
+    <div className="px-6 py-16 text-center">
       <h2 className="text-xl">
         {isPastLastPage
           ? 'There are no products on this page'
@@ -120,16 +127,17 @@ function NoProducts({
           ? 'The list is shorter than it was.'
           : 'Try removing a filter or searching for something else.'}
       </p>
-      <Link
-        href={
-          isPastLastPage
-            ? buildProductsHref({ ...filters, page: 1 })
-            : '/products'
-        }
-        className={primaryButton}
-      >
-        {isPastLastPage ? 'Go to the first page' : 'See all products'}
-      </Link>
+      <Button asChild>
+        <Link
+          href={
+            isPastLastPage
+              ? buildProductsHref({ ...filters, page: 1 })
+              : '/products'
+          }
+        >
+          {isPastLastPage ? 'Go to the first page' : 'See all products'}
+        </Link>
+      </Button>
     </div>
   );
 }

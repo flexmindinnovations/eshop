@@ -180,6 +180,33 @@
             }
           },
           {
+            "name": "on_sale",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "On Sale"
+            }
+          },
+          {
+            "name": "slug",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200,
+                "pattern": "^[^\\x00]+$"
+              },
+              "maxItems": 50,
+              "default": [],
+              "title": "Slug"
+            }
+          },
+          {
             "name": "sort",
             "in": "query",
             "required": false,
@@ -2824,6 +2851,10 @@
           "in_stock_count": {
             "type": "integer",
             "title": "In Stock Count"
+          },
+          "on_sale_count": {
+            "type": "integer",
+            "title": "On Sale Count"
           }
         },
         "type": "object",
@@ -2832,7 +2863,8 @@
           "brands",
           "options",
           "price",
-          "in_stock_count"
+          "in_stock_count",
+          "on_sale_count"
         ],
         "title": "ProductFacets"
       },
