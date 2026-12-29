@@ -2,3 +2,20 @@
 
 /* Folder that Tailwind scans for class names: apps/storefront/src */
 @source '..';
+
+@layer base {
+  html {
+    /* Keeps anchors and focused elements clear of the sticky navbar. */
+    scroll-padding-top: 6rem;
+  }
+
+  /*
+   * On touch screens the page behind an open drawer does not scroll. With a mouse,
+   * hiding the scrollbar would make the whole page jump sideways.
+   */
+  @media (pointer: coarse) {
+    html:has(dialog[open]) {
+      overflow: hidden;
+    }
+  }
+}

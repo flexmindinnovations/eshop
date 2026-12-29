@@ -46,6 +46,17 @@ pnpm dev
 
 `pnpm infra:down` keeps your data, which lives in named Docker volumes.
 
+## Storefront
+
+Code is grouped by domain under `apps/storefront/src`: `catalog/`, `cart/` and `delivery/`, plus
+`layout/`, `ui/` and `core/`. The files in `app/` only fetch data and put the pieces together.
+
+- The storefront reads everything from the API, so run `pnpm dev`, not `pnpm dev:storefront` alone.
+- The product filters live in the page address, for example `/products?category=clothing&option=Colour:Navy`.
+- The cart is saved in the browser. It holds variant ids and quantities, and the API supplies the prices.
+- **Placeholders to replace:** delivery estimates in `apps/api/app/delivery/service.py` are made up, and
+  `product-visual.tsx` draws an icon until products have photos.
+
 ## Changing the API
 
 The Pydantic models in `apps/api` are the source of truth. After changing one, run

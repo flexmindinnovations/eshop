@@ -32,6 +32,8 @@
     "@angular/router": "~22.3.0",
     "@fontsource-variable/inter": "^6.0.1",
     "@fontsource-variable/plus-jakarta-sans": "^6.0.1",
+    "lucide-react": "^1.96.0",
+    "motion": "^15.0.3",
     "next": "~16.5.2",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",

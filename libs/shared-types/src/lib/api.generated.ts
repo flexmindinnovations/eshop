@@ -24,10 +24,172 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/catalog/categories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Categories
+         * @description All active categories, in display order.
+         */
+        get: operations["listCategories"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/catalog/products": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Products
+         * @description One page of products, with the filters that can narrow it further.
+         */
+        get: operations["listProducts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/catalog/products/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Product */
+        get: operations["getProduct"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/catalog/variants": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Cart Variants
+         * @description Current price and stock for cart lines. Variants no longer on sale are left out.
+         */
+        get: operations["listCartVariants"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/delivery/pincodes/{pincode}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Check Pincode
+         * @description Whether we deliver to an Indian pincode, and how long it takes.
+         */
+        get: operations["checkPincode"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * CartVariant
+         * @description A variant with enough about its product to show a cart line.
+         */
+        CartVariant: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Sku */
+            sku: string;
+            /** Options */
+            options: {
+                [key: string]: string;
+            };
+            /** Price Paise */
+            price_paise: number;
+            /** Compare At Price Paise */
+            compare_at_price_paise: number | null;
+            /** Available Quantity */
+            available_quantity: number;
+            /** Product Slug */
+            product_slug: string;
+            /** Product Name */
+            product_name: string;
+            /** Brand */
+            brand: string;
+            /** Category Slug */
+            category_slug: string;
+        };
+        /** CategoryFacet */
+        CategoryFacet: {
+            /** Slug */
+            slug: string;
+            /** Name */
+            name: string;
+            /** Parent Slug */
+            parent_slug: string | null;
+            /** Count */
+            count: number;
+        };
+        /** CategorySummary */
+        CategorySummary: {
+            /** Slug */
+            slug: string;
+            /** Name */
+            name: string;
+            /** Description */
+            description: string;
+            /** Parent Slug */
+            parent_slug: string | null;
+        };
+        /** FacetValue */
+        FacetValue: {
+            /** Value */
+            value: string;
+            /** Count */
+            count: number;
+        };
+        /** HTTPValidationError */
+        HTTPValidationError: {
+            /** Detail */
+            detail?: components["schemas"]["ValidationError"][];
+        };
         /** HealthResponse */
         HealthResponse: {
             /**
@@ -35,6 +197,131 @@ export interface components {
              * @constant
              */
             status: "ok";
+        };
+        /** OptionFacet */
+        OptionFacet: {
+            /** Name */
+            name: string;
+            /** Values */
+            values: components["schemas"]["FacetValue"][];
+        };
+        /** PincodeDelivery */
+        PincodeDelivery: {
+            /** Pincode */
+            pincode: string;
+            /** Is Serviceable */
+            is_serviceable: boolean;
+            /** Min Days */
+            min_days: number | null;
+            /** Max Days */
+            max_days: number | null;
+        };
+        /** PriceRange */
+        PriceRange: {
+            /** Min Paise */
+            min_paise: number;
+            /** Max Paise */
+            max_paise: number;
+        };
+        /** ProductCard */
+        ProductCard: {
+            /** Slug */
+            slug: string;
+            /** Name */
+            name: string;
+            /** Brand */
+            brand: string;
+            /** Category Slug */
+            category_slug: string;
+            /** Price Paise */
+            price_paise: number;
+            /** Compare At Price Paise */
+            compare_at_price_paise: number | null;
+            /** Has Price Range */
+            has_price_range: boolean;
+            /** In Stock */
+            in_stock: boolean;
+            /** Colours */
+            colours: string[];
+        };
+        /** ProductDetail */
+        ProductDetail: {
+            /** Slug */
+            slug: string;
+            /** Name */
+            name: string;
+            /** Brand */
+            brand: string;
+            /** Description */
+            description: string;
+            /** Category Slug */
+            category_slug: string;
+            /** Category Name */
+            category_name: string;
+            /** Variants */
+            variants: components["schemas"]["VariantDetail"][];
+        };
+        /** ProductFacets */
+        ProductFacets: {
+            /** Categories */
+            categories: components["schemas"]["CategoryFacet"][];
+            /** Brands */
+            brands: components["schemas"]["FacetValue"][];
+            /** Options */
+            options: components["schemas"]["OptionFacet"][];
+            price: components["schemas"]["PriceRange"] | null;
+            /** In Stock Count */
+            in_stock_count: number;
+        };
+        /** ProductListResponse */
+        ProductListResponse: {
+            /** Items */
+            items: components["schemas"]["ProductCard"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+            facets: components["schemas"]["ProductFacets"];
+        };
+        /**
+         * ProductSort
+         * @enum {string}
+         */
+        ProductSort: "newest" | "price_asc" | "price_desc" | "name";
+        /** ValidationError */
+        ValidationError: {
+            /** Location */
+            loc: (string | number)[];
+            /** Message */
+            msg: string;
+            /** Error Type */
+            type: string;
+            /** Input */
+            input?: unknown;
+            /** Context */
+            ctx?: Record<string, never>;
+        };
+        /** VariantDetail */
+        VariantDetail: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Sku */
+            sku: string;
+            /** Options */
+            options: {
+                [key: string]: string;
+            };
+            /** Price Paise */
+            price_paise: number;
+            /** Compare At Price Paise */
+            compare_at_price_paise: number | null;
+            /** Available Quantity */
+            available_quantity: number;
         };
     };
     responses: never;
@@ -61,6 +348,166 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HealthResponse"];
+                };
+            };
+        };
+    };
+    listCategories: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CategorySummary"][];
+                };
+            };
+        };
+    };
+    listProducts: {
+        parameters: {
+            query?: {
+                q?: string | null;
+                category?: string | null;
+                brand?: string[];
+                option?: string[];
+                min_price_paise?: number | null;
+                max_price_paise?: number | null;
+                in_stock?: boolean;
+                sort?: components["schemas"]["ProductSort"];
+                page?: number;
+                page_size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getProduct: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductDetail"];
+                };
+            };
+            /** @description No product on sale has this slug */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listCartVariants: {
+        parameters: {
+            query: {
+                id: string[];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CartVariant"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    checkPincode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pincode: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PincodeDelivery"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

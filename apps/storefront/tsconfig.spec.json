@@ -32,5 +32,6 @@
     "specs/**/*.spec.js",
     "specs/**/*.test.jsx",
     "specs/**/*.spec.jsx"
-  ]
+  ],
+  "exclude": ["node_modules"]
 }
