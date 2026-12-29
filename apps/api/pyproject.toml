@@ -8,6 +8,7 @@ dependencies = [
   "asyncpg>=0.32.0",
   "fastapi",
   "httpx2>=2.18.4",
+  "pillow>=13.0.0",
   "pydantic[email]",
   "pydantic-settings",
   "sqlalchemy[asyncio]>=2.0.40,<2.1",

@@ -1,0 +1,187 @@
+<section
+  aria-labelledby="media-heading"
+  class="rounded-xl border border-border bg-surface-raised p-6"
+>
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <h2 id="media-heading" class="text-xl">Photos and videos</h2>
+    <p class="text-foreground-muted">{{ items().length }} of {{ maxItems }}</p>
+  </div>
+
+  @if (auth.isAdmin()) {
+  <!-- Dropping files is a shortcut. The button does the same from the keyboard. -->
+  <div
+    class="mt-4 flex flex-col items-center gap-2 rounded-lg border-2 border-dashed p-6 text-center"
+    [class]="isDraggingFiles() ? 'border-primary bg-surface-sunken' : 'border-border-strong'"
+    (dragover)="dragOver($event)"
+    (dragleave)="isDraggingFiles.set(false)"
+    (drop)="dropFiles($event)"
+  >
+    <input
+      #picker
+      type="file"
+      multiple
+      hidden
+      [accept]="acceptedTypes"
+      (change)="chooseFiles(picker)"
+    />
+    <button
+      matButton="filled"
+      type="button"
+      aria-describedby="media-help"
+      [disabled]="isFull()"
+      (click)="picker.click()"
+    >
+      <svg lucideUpload aria-hidden="true" class="mr-2 inline size-5"></svg>
+      Upload photos or videos
+    </button>
+    <p id="media-help" class="text-foreground-muted">
+      @if (isFull()) { This product is full. Delete something to make room. }
+      @else { Or drop them here, several at once. Photos up to 20 MB: JPEG, PNG,
+      WebP or AVIF. Videos up to 200 MB: MP4 or WebM. }
+    </p>
+  </div>
+  } @if (error(); as message) {
+  <admin-error-notice class="mt-4 block" [message]="message" />
+  } @if (uploads().length > 0) {
+  <ul aria-label="Uploads" class="mt-4 grid gap-2">
+    @for (upload of uploads(); track upload.id) {
+    <li class="rounded-lg border border-border px-4 py-2">
+      <div class="flex min-h-11 items-center gap-4">
+        <span class="min-w-0 flex-1 truncate">{{ upload.file.name }}</span>
+        @if (upload.status === 'failed') {
+        <button
+          matIconButton
+          type="button"
+          [attr.aria-label]="'Dismiss ' + upload.file.name"
+          (click)="dismissUpload(upload.id)"
+        >
+          <svg lucideX aria-hidden="true" class="size-5"></svg>
+        </button>
+        } @else {
+        <span class="text-foreground-muted">
+          @if (upload.status === 'waiting') { Waiting } @else if
+          (upload.progress === 100) { Processing } @else { {{ upload.progress
+          }}% }
+        </span>
+        }
+      </div>
+      @if (upload.status === 'failed') {
+      <p role="alert" class="pb-2 text-danger">{{ upload.error }}</p>
+      } @else if (upload.status === 'uploading') {
+      <mat-progress-bar
+        mode="determinate"
+        [value]="upload.progress"
+        [attr.aria-label]="'Uploading ' + upload.file.name"
+      />
+      }
+    </li>
+    }
+  </ul>
+  } @if (items().length > 0) {
+  <ol
+    cdkDropList
+    cdkDropListOrientation="mixed"
+    [cdkDropListDisabled]="!auth.isAdmin() || !canReorder()"
+    (cdkDropListDropped)="dropItem($event)"
+    class="mt-6 grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-4"
+  >
+    @for (item of items(); track item.id; let index = $index, isFirst = $first,
+    isLast = $last) { @let name = (item.kind === 'IMAGE' ? 'photo ' : 'video ')
+    + (index + 1);
+    <li
+      cdkDrag
+      class="overflow-hidden rounded-lg border border-border bg-surface-raised"
+    >
+      <div
+        cdkDragHandle
+        class="relative aspect-square bg-white"
+        [class.cursor-move]="auth.isAdmin()"
+      >
+        @if (item.thumbnail_url) {
+        <img
+          [src]="item.thumbnail_url"
+          [alt]="item.alt_text || productName() + ', ' + name"
+          loading="lazy"
+          draggable="false"
+          class="size-full object-contain"
+        />
+        } @else {
+        <span
+          class="flex size-full items-center justify-center bg-surface-sunken"
+        >
+          <svg lucideFilm aria-hidden="true" class="size-12"></svg>
+          <span class="sr-only">Video without a preview</span>
+        </span>
+        }
+        <div class="absolute top-2 left-2 flex gap-2">
+          @if (isFirst) {
+          <admin-status-badge label="Main" tone="success" />
+          } @if (item.kind === 'VIDEO') {
+          <admin-status-badge label="Video" tone="info" />
+          }
+        </div>
+      </div>
+
+      <div class="p-3">
+        @if (auth.isAdmin()) {
+        <mat-form-field class="w-full" subscriptSizing="dynamic">
+          <mat-label>Description</mat-label>
+          <input
+            #altText
+            matInput
+            autocomplete="off"
+            maxlength="300"
+            [attr.aria-label]="'Description of ' + name"
+            [value]="item.alt_text"
+            (change)="saveAltText(item, altText.value)"
+          />
+          <mat-hint>For shoppers who cannot see it</mat-hint>
+        </mat-form-field>
+        <div class="mt-2 flex items-center justify-between">
+          <div>
+            <!-- disabledInteractive keeps the focus on a button that reaches the end. -->
+            <button
+              matIconButton
+              type="button"
+              disabledInteractive
+              [disabled]="isFirst || !canReorder()"
+              [attr.aria-label]="'Move ' + name + ' earlier'"
+              (click)="move(index, index - 1)"
+            >
+              <svg lucideArrowLeft aria-hidden="true" class="size-5"></svg>
+            </button>
+            <button
+              matIconButton
+              type="button"
+              disabledInteractive
+              [disabled]="isLast || !canReorder()"
+              [attr.aria-label]="'Move ' + name + ' later'"
+              (click)="move(index, index + 1)"
+            >
+              <svg lucideArrowRight aria-hidden="true" class="size-5"></svg>
+            </button>
+          </div>
+          <button
+            matIconButton
+            type="button"
+            [attr.aria-label]="'Delete ' + name"
+            (click)="remove(item)"
+          >
+            <svg lucideTrash2 aria-hidden="true" class="size-5"></svg>
+          </button>
+        </div>
+        } @else {
+        <p class="text-foreground-muted">
+          {{ item.alt_text || 'No description' }}
+        </p>
+        }
+      </div>
+    </li>
+    }
+  </ol>
+  } @else if (uploads().length === 0) {
+  <p class="mt-4 text-foreground-muted">
+    No photos or videos yet. The first one becomes the main picture in the shop.
+  </p>
+  }
+</section>

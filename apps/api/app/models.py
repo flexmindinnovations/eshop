@@ -1,7 +1,7 @@
 """Imports every model, so that Base.metadata knows all tables. Add new models here."""
 
 from app.cart.models import Cart, CartItem
-from app.catalog.models import Category, InventoryItem, Product, ProductVariant
+from app.catalog.models import Category, InventoryItem, Product, ProductMedia, ProductVariant
 from app.core.base import Base
 from app.orders.models import Order, OrderItem
 from app.outbox.models import OutboxEvent
@@ -19,6 +19,7 @@ __all__ = [
     "OutboxEvent",
     "Payment",
     "Product",
+    "ProductMedia",
     "ProductVariant",
     "User",
 ]

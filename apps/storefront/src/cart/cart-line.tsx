@@ -75,6 +75,7 @@ function CartLineContent({
     <div className="flex gap-4">
       <ProductVisual
         productSlug={variant.product_slug}
+        imageUrl={variant.image_url}
         colour={variant.options.Colour}
         className="size-24 shrink-0 rounded-lg"
       />

@@ -175,6 +175,7 @@ export function SearchBox({ departments }: { departments: Department[] }) {
           >
             <ProductVisual
               productSlug={product.slug}
+              imageUrl={product.image_url}
               colour={product.colours[0]}
               className="size-11 shrink-0 rounded-md"
             />

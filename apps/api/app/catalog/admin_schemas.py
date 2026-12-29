@@ -6,7 +6,7 @@ from typing import Annotated, Self
 from pydantic import BaseModel, Field, StringConstraints, model_validator
 
 from app.catalog.models import ProductStatus
-from app.catalog.schemas import QueryText
+from app.catalog.schemas import ProductMediaItem, QueryText
 
 # PostgreSQL rejects the NUL character in text, so every free text field refuses it.
 NO_NUL = r"^[^\x00]*$"
@@ -29,6 +29,7 @@ Brand = text_type(120)
 Sku = text_type(64)
 OptionText = text_type(60)
 Description = Annotated[str, StringConstraints(max_length=10_000, pattern=NO_NUL)]
+AltText = Annotated[str, StringConstraints(strip_whitespace=True, max_length=300, pattern=NO_NUL)]
 Slug = Annotated[str, StringConstraints(max_length=220, pattern=r"^[a-z0-9]+(-[a-z0-9]+)*$")]
 PositivePaise = Annotated[int, Field(gt=0, le=10_000_000_000)]
 
@@ -65,6 +66,7 @@ class AdminProductRow(BaseModel):
     min_price_paise: int | None
     max_price_paise: int | None
     available_quantity: int
+    image_url: str | None
     updated_at: datetime
 
 
@@ -125,6 +127,17 @@ class AdminProduct(BaseModel):
     created_at: datetime
     updated_at: datetime
     variants: list[AdminVariant]
+    media: list[ProductMediaItem]
+
+
+class MediaInput(BaseModel):
+    alt_text: AltText
+
+
+class MediaOrder(BaseModel):
+    """Every photo and video of the product, in the new order."""
+
+    ids: list[uuid.UUID] = Field(max_length=100)
 
 
 class InventoryQuery(BaseModel):

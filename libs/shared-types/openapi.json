@@ -1237,6 +1237,430 @@
         }
       }
     },
+    "/admin/products/{product_id}/images": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Upload Image",
+        "description": "Add a JPEG, PNG, WebP or AVIF photo of up to 20 MB, after the existing ones.",
+        "operationId": "adminUploadImage",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "product_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Product Id"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductMediaItem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "The role does not allow this"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "The change does not fit the current data"
+          },
+          "413": {
+            "description": "The file is too large"
+          },
+          "415": {
+            "description": "Not a supported file"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/products/{product_id}/videos": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Upload Video",
+        "description": "Add an MP4 or WebM video of up to 200 MB, after the existing ones.",
+        "operationId": "adminUploadVideo",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "product_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Product Id"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductMediaItem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "The role does not allow this"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "The change does not fit the current data"
+          },
+          "413": {
+            "description": "The file is too large"
+          },
+          "415": {
+            "description": "Not a supported file"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/products/{product_id}/media/order": {
+      "put": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Reorder Media",
+        "description": "The first one becomes the product's main picture.",
+        "operationId": "adminReorderMedia",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "product_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Product Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MediaOrder"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ProductMediaItem"
+                  },
+                  "title": "Response Adminreordermedia"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "The role does not allow this"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "The change does not fit the current data"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/media/{media_id}/poster": {
+      "put": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Set Poster",
+        "description": "Set the still picture of a video. The admin portal takes it from the video itself.",
+        "operationId": "adminSetVideoPoster",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "media_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Media Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductMediaItem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "The role does not allow this"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "The change does not fit the current data"
+          },
+          "413": {
+            "description": "The file is too large"
+          },
+          "415": {
+            "description": "Not a supported file"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/media/{media_id}": {
+      "put": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Update Media",
+        "operationId": "adminUpdateMedia",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "media_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Media Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MediaInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductMediaItem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "The role does not allow this"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Delete Media",
+        "operationId": "adminDeleteMedia",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "media_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Media Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "The role does not allow this"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/admin/orders": {
       "get": {
         "tags": [
@@ -1947,6 +2371,13 @@
             },
             "type": "array",
             "title": "Variants"
+          },
+          "media": {
+            "items": {
+              "$ref": "#/components/schemas/ProductMediaItem"
+            },
+            "type": "array",
+            "title": "Media"
           }
         },
         "type": "object",
@@ -1960,7 +2391,8 @@
           "status",
           "created_at",
           "updated_at",
-          "variants"
+          "variants",
+          "media"
         ],
         "title": "AdminProduct"
       },
@@ -2051,6 +2483,17 @@
             "type": "integer",
             "title": "Available Quantity"
           },
+          "image_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Image Url"
+          },
           "updated_at": {
             "type": "string",
             "format": "date-time",
@@ -2069,6 +2512,7 @@
           "min_price_paise",
           "max_price_paise",
           "available_quantity",
+          "image_url",
           "updated_at"
         ],
         "title": "AdminProductRow"
@@ -2189,6 +2633,17 @@
           "category_slug": {
             "type": "string",
             "title": "Category Slug"
+          },
+          "image_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Image Url"
           }
         },
         "type": "object",
@@ -2202,7 +2657,8 @@
           "product_slug",
           "product_name",
           "brand",
-          "category_slug"
+          "category_slug",
+          "image_url"
         ],
         "title": "CartVariant",
         "description": "A variant with enough about its product to show a cart line."
@@ -2575,6 +3031,48 @@
         ],
         "title": "InventoryRow"
       },
+      "MediaInput": {
+        "properties": {
+          "alt_text": {
+            "type": "string",
+            "maxLength": 300,
+            "pattern": "^[^\\x00]*$",
+            "title": "Alt Text"
+          }
+        },
+        "type": "object",
+        "required": [
+          "alt_text"
+        ],
+        "title": "MediaInput"
+      },
+      "MediaKind": {
+        "type": "string",
+        "enum": [
+          "IMAGE",
+          "VIDEO"
+        ],
+        "title": "MediaKind"
+      },
+      "MediaOrder": {
+        "properties": {
+          "ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "title": "Ids"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ids"
+        ],
+        "title": "MediaOrder",
+        "description": "Every photo and video of the product, in the new order."
+      },
       "OptionFacet": {
         "properties": {
           "name": {
@@ -2753,6 +3251,17 @@
             },
             "type": "array",
             "title": "Colours"
+          },
+          "image_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Image Url"
           }
         },
         "type": "object",
@@ -2765,7 +3274,8 @@
           "compare_at_price_paise",
           "has_price_range",
           "in_stock",
-          "colours"
+          "colours",
+          "image_url"
         ],
         "title": "ProductCard"
       },
@@ -2795,6 +3305,13 @@
             "type": "string",
             "title": "Category Name"
           },
+          "media": {
+            "items": {
+              "$ref": "#/components/schemas/ProductMediaItem"
+            },
+            "type": "array",
+            "title": "Media"
+          },
           "variants": {
             "items": {
               "$ref": "#/components/schemas/VariantDetail"
@@ -2811,6 +3328,7 @@
           "description",
           "category_slug",
           "category_name",
+          "media",
           "variants"
         ],
         "title": "ProductDetail"
@@ -2950,6 +3468,46 @@
           "facets"
         ],
         "title": "ProductListResponse"
+      },
+      "ProductMediaItem": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/MediaKind"
+          },
+          "alt_text": {
+            "type": "string",
+            "title": "Alt Text"
+          },
+          "url": {
+            "type": "string",
+            "title": "Url"
+          },
+          "thumbnail_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Thumbnail Url"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "alt_text",
+          "url",
+          "thumbnail_url"
+        ],
+        "title": "ProductMediaItem"
       },
       "ProductSort": {
         "type": "string",

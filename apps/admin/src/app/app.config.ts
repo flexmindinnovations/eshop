@@ -1,5 +1,9 @@
 import { registerLocaleData } from '@angular/common';
-import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import {
+  provideHttpClient,
+  withInterceptors,
+  withXhr,
+} from '@angular/common/http';
 import localeEnIn from '@angular/common/locales/en-IN';
 import {
   ApplicationConfig,
@@ -20,7 +24,8 @@ registerLocaleData(localeEnIn);
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
-    provideHttpClient(withInterceptors([authInterceptor])),
+    // XHR, because Angular's default (fetch) cannot report the progress of an upload.
+    provideHttpClient(withXhr(), withInterceptors([authInterceptor])),
     provideRouter(
       appRoutes,
       // Route and query parameters arrive as component inputs.

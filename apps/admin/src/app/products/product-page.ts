@@ -10,6 +10,7 @@ import type {
   AdminProduct,
   AdminVariant,
   ProductInput,
+  ProductMediaItem,
 } from '@eshop/shared-types';
 import { firstValueFrom } from 'rxjs';
 import { AuthService } from '../auth/auth.service';
@@ -19,6 +20,7 @@ import { PricePipe } from '../core/price-pipe';
 import { ErrorNotice } from '../ui/error-notice';
 import { StatusBadge } from '../ui/status-badge';
 import { ProductForm } from './product-form';
+import { ProductMedia } from './product-media';
 import { PRODUCT_STATUSES } from './product-status';
 import { VariantDialog, VariantDialogData } from './variant-dialog';
 
@@ -31,6 +33,7 @@ import { VariantDialog, VariantDialogData } from './variant-dialog';
     MatTableModule,
     PricePipe,
     ProductForm,
+    ProductMedia,
     RouterLink,
     StatusBadge,
   ],
@@ -79,6 +82,11 @@ export class ProductPage {
     this.product.set(product);
     this.snackBar.open('Product saved', undefined, { duration: 4000 });
   };
+
+  protected updateMedia(media: ProductMediaItem[]): void {
+    // Only the media, so that unsaved changes in the product form are kept.
+    this.product.update((current) => current && { ...current, media });
+  }
 
   protected async editVariant(variant: AdminVariant | null): Promise<void> {
     const dialogRef = this.dialog.open<

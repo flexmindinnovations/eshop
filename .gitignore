@@ -59,6 +59,9 @@ vitest.config.*.timestamp*
 .env.*
 !.env.example
 
+# Product photos and videos uploaded in the admin portal
+/uploads
+
 # Python
 .venv
 __pycache__

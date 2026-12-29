@@ -14,6 +14,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from app.catalog.search_index import SearchClient, index_product
+from app.core.storage import storage
 from app.notifications.mailer import Mailer
 from app.notifications.order_emails import (
     order_delivered_email,
@@ -81,10 +82,18 @@ async def on_product_changed(
     await index_product(session, services.search, event.aggregate_id)
 
 
+async def on_media_deleted(
+    session: AsyncSession, services: WorkerServices, event: OutboxEvent
+) -> None:
+    for key in event.payload["keys"]:
+        await storage.delete(key)
+
+
 HANDLERS: dict[str, Handler] = {
     "order.paid": on_order_paid,
     "order.shipped": on_order_shipped,
     "order.delivered": on_order_delivered,
     "payment.refund_requested": on_refund_requested,
     "product.changed": on_product_changed,
+    "media.deleted": on_media_deleted,
 }
