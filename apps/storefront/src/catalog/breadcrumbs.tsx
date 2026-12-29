@@ -41,18 +41,18 @@ export function getCategoryTrail(
 export function Breadcrumbs({ trail }: { trail: Breadcrumb[] }) {
   return (
     <nav aria-label="Breadcrumb">
-      <ol className="flex flex-wrap items-center gap-x-1 text-sm text-foreground-muted">
+      <ol className="-ml-2 flex flex-wrap items-center text-sm text-foreground-muted">
         {trail.map((breadcrumb, index) => {
           const isCurrent = index === trail.length - 1;
           return (
-            <li key={breadcrumb.href} className="flex items-center gap-1">
+            <li key={breadcrumb.href} className="flex items-center">
               {index > 0 && (
                 <ChevronRight aria-hidden="true" className="size-4" />
               )}
               <Link
                 href={breadcrumb.href}
                 aria-current={isCurrent ? 'page' : undefined}
-                className="tap-target inline-flex items-center rounded-md hover:text-link hover:underline aria-[current=page]:text-foreground"
+                className="inline-flex min-h-11 items-center rounded-md px-2 hover:text-link hover:underline aria-[current=page]:text-foreground"
               >
                 {breadcrumb.label}
               </Link>

@@ -92,3 +92,19 @@
     background-color: var(--es-surface-sunken);
   }
 }
+
+/*
+ * Opening a drawer or dialog makes Radix change two inherited values on <body>, and the
+ * browser then restyles every element on the page before the drawer can move. These two
+ * rules stop both values at <body>. The overlay still blocks clicks on the page.
+ */
+@property --removed-body-scroll-bar-size {
+  syntax: '*';
+  inherits: false;
+}
+
+/* Not while a select list is open: it has no overlay, so the page must ignore clicks. */
+body:not(:has(> [data-radix-popper-content-wrapper]))
+  > :is(header, main, footer) {
+  pointer-events: auto;
+}
