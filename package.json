@@ -17,6 +17,8 @@
     "openapi-types": "nx run shared-types:openapi-types",
     "format": "nx format:write --all",
     "format:check": "nx format:check --all",
+    "db:migrate": "nx db-migrate api",
+    "db:seed": "nx db-seed api",
     "infra:up": "docker compose --env-file .env -f infra/docker-compose.yml up -d --wait",
     "infra:down": "docker compose --env-file .env -f infra/docker-compose.yml down",
     "infra:logs": "docker compose --env-file .env -f infra/docker-compose.yml logs -f"
