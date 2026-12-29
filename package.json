@@ -7,10 +7,11 @@
     "node": "^22.22.3 || ^24.15.0 || >=26.0.0"
   },
   "scripts": {
-    "dev": "nx run-many -t dev serve",
+    "dev": "nx run-many -t dev serve worker --parallel=5",
     "dev:storefront": "nx dev storefront",
     "dev:admin": "nx serve admin",
     "dev:api": "nx dev api",
+    "dev:worker": "nx worker api",
     "build": "nx run-many -t build",
     "lint": "nx run-many -t lint",
     "test": "nx run-many -t test",

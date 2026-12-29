@@ -1,0 +1,87 @@
+import logging
+import uuid
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, Header, HTTPException, status
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.checkout import service
+from app.checkout.schemas import (
+    CheckoutProblem,
+    CheckoutProblemResponse,
+    CheckoutRequest,
+    CheckoutResponse,
+    OrderPaymentStatus,
+)
+from app.core.database import get_session
+from app.orders.models import Order
+from app.payments.razorpay_client import RazorpayClient, RazorpayError, get_razorpay_client
+
+logger = logging.getLogger(__name__)
+
+router = APIRouter(prefix="/checkout", tags=["checkout"])
+
+SessionDependency = Annotated[AsyncSession, Depends(get_session)]
+
+
+@router.post(
+    "",
+    operation_id="startCheckout",
+    responses={
+        status.HTTP_409_CONFLICT: {"model": CheckoutProblemResponse},
+        status.HTTP_502_BAD_GATEWAY: {
+            "description": "Razorpay did not answer. Repeat with the same Idempotency-Key"
+        },
+        status.HTTP_503_SERVICE_UNAVAILABLE: {"description": "Razorpay keys are not configured"},
+    },
+)
+async def start_checkout(
+    body: CheckoutRequest,
+    # A new UUID for each checkout. Send the same one again when repeating a request.
+    idempotency_key: Annotated[
+        str, Header(min_length=16, max_length=128, pattern=r"^[A-Za-z0-9_-]+$")
+    ],
+    session: SessionDependency,
+    razorpay: Annotated[RazorpayClient, Depends(get_razorpay_client)],
+) -> CheckoutResponse:
+    """Create an unpaid order, reserve its stock, and create the matching Razorpay order."""
+    # Check this first, so that no stock is held for an order nobody can pay.
+    if not razorpay.is_configured:
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "Payments are not configured")
+
+    try:
+        return await service.start_checkout(session, razorpay, idempotency_key, body)
+    except service.CheckoutError as error:
+        problem = CheckoutProblem(
+            code=error.code, message=error.message, variant_ids=error.variant_ids
+        )
+        raise HTTPException(status.HTTP_409_CONFLICT, problem.model_dump(mode="json")) from error
+    except RazorpayError as error:
+        logger.error("Could not create a Razorpay order: %s", error)
+        raise HTTPException(
+            status.HTTP_502_BAD_GATEWAY, "The payment provider did not answer. Try again"
+        ) from error
+
+
+@router.get(
+    "/orders/{order_id}",
+    operation_id="getOrderPaymentStatus",
+    responses={status.HTTP_404_NOT_FOUND: {"description": "No order has this id"}},
+)
+async def get_order_payment_status(
+    order_id: uuid.UUID, session: SessionDependency
+) -> OrderPaymentStatus:
+    """Poll this after Razorpay Checkout closes, until the webhook has marked the order as PAID.
+
+    Guests can check out, so there is no login here. The order id is random and cannot be
+    guessed, and the answer holds no personal details.
+    """
+    order = await session.get(Order, order_id)
+    if order is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Order not found")
+    return OrderPaymentStatus(
+        order_number=order.order_number,
+        status=order.status,
+        total_paise=order.total_paise,
+        currency=order.currency,
+    )

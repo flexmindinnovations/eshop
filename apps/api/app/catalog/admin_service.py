@@ -25,7 +25,7 @@ from app.catalog.admin_schemas import (
 from app.catalog.models import Category, InventoryItem, Product, ProductVariant
 from app.catalog.service import variant_order
 from app.core.errors import ConflictError, NotFoundError
-from app.outbox.models import OutboxEvent
+from app.outbox.service import add_event
 
 # Available units at or below this count as low stock.
 LOW_STOCK_THRESHOLD = 5
@@ -162,14 +162,7 @@ async def get_product(session: AsyncSession, product_id: uuid.UUID) -> AdminProd
 
 def add_product_changed_event(session: AsyncSession, product_id: uuid.UUID) -> None:
     """Record that the search index needs this product again. Saved with the change itself."""
-    session.add(
-        OutboxEvent(
-            event_type="product.changed",
-            aggregate_type="product",
-            aggregate_id=product_id,
-            payload={"product_id": str(product_id)},
-        )
-    )
+    add_event(session, "product.changed", "product", product_id)
 
 
 async def commit_catalog_change(session: AsyncSession) -> None:

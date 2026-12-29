@@ -17,6 +17,7 @@ from app.core.database import get_session
 from app.main import app
 from app.orders.models import Order, OrderItem, OrderStatus
 from app.outbox.models import OutboxEvent
+from app.payments.models import Payment, PaymentStatus
 from app.users.models import UserRole
 
 pytestmark = pytest.mark.anyio
@@ -399,6 +400,70 @@ async def test_order_does_not_ship_when_its_stock_is_missing(
     response = await client.post(f"/admin/orders/{order.id}/ship")
 
     assert response.status_code == 409
+    # In the running API the request's session closes here, which rolls back.
+    await session.rollback()
     assert await stock_of(session, variant) == (5, 1)
     unchanged = await client.get(f"/admin/orders/{order.id}")
     assert unchanged.json()["status"] == "PAID"
+
+
+async def test_cancelling_an_unpaid_order_releases_its_stock(
+    client: AsyncClient, session: AsyncSession, variant: ProductVariant
+) -> None:
+    order = await add_order(session, variant, OrderStatus.PENDING_PAYMENT)
+
+    cancelled = await client.post(f"/admin/orders/{order.id}/cancel")
+    again = await client.post(f"/admin/orders/{order.id}/cancel")
+
+    assert cancelled.json()["status"] == "CANCELLED"
+    assert again.status_code == 409
+    assert await stock_of(session, variant) == (5, 0)
+    assert await event_types(session) == []
+
+
+async def test_cancelling_a_paid_order_requests_one_refund(
+    client: AsyncClient, session: AsyncSession, variant: ProductVariant
+) -> None:
+    order = await add_order(session, variant, OrderStatus.PAID)
+    payment = Payment(
+        order_id=order.id,
+        idempotency_key="pay-1",
+        status=PaymentStatus.CAPTURED,
+        amount_paise=order.total_paise,
+    )
+    session.add(payment)
+    await session.commit()
+
+    cancelled = await client.post(f"/admin/orders/{order.id}/cancel")
+    again = await client.post(f"/admin/orders/{order.id}/cancel")
+
+    assert cancelled.json()["status"] == "CANCELLED"
+    assert again.status_code == 409
+    assert await stock_of(session, variant) == (5, 0)
+    event = (await session.scalars(select(OutboxEvent))).one()
+    assert (event.event_type, event.aggregate_id) == ("payment.refund_requested", payment.id)
+
+
+async def test_paid_order_without_a_payment_is_not_cancelled(
+    client: AsyncClient, session: AsyncSession, variant: ProductVariant
+) -> None:
+    order = await add_order(session, variant, OrderStatus.PAID)
+    response = await client.post(f"/admin/orders/{order.id}/cancel")
+    assert response.status_code == 409
+    assert await stock_of(session, variant) == (5, 2)
+
+
+@pytest.mark.parametrize("status", [OrderStatus.SHIPPED, OrderStatus.DELIVERED])
+async def test_shipped_orders_cannot_be_cancelled(
+    client: AsyncClient, session: AsyncSession, variant: ProductVariant, status: OrderStatus
+) -> None:
+    order = await add_order(session, variant, status)
+    assert (await client.post(f"/admin/orders/{order.id}/cancel")).status_code == 409
+
+
+async def test_only_an_admin_can_cancel(
+    anonymous_client: AsyncClient, session: AsyncSession, variant: ProductVariant
+) -> None:
+    order = await add_order(session, variant, OrderStatus.PENDING_PAYMENT)
+    sign_in(UserRole.STAFF)
+    assert (await anonymous_client.post(f"/admin/orders/{order.id}/cancel")).status_code == 403

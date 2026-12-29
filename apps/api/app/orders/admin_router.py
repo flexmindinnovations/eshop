@@ -6,6 +6,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.auth.dependencies import require_admin
 from app.core.database import get_session
 from app.orders import admin_service
 from app.orders.admin_schemas import AdminOrder, AdminOrderList, AdminOrderQuery
@@ -43,3 +44,14 @@ async def ship_order(order_id: uuid.UUID, session: SessionDependency) -> AdminOr
 async def deliver_order(order_id: uuid.UUID, session: SessionDependency) -> AdminOrder:
     """Mark a shipped order as delivered."""
     return await admin_service.deliver_order(session, order_id)
+
+
+@router.post(
+    "/{order_id}/cancel",
+    operation_id="adminCancelOrder",
+    dependencies=[Depends(require_admin)],
+    responses=NOT_FOUND | WRONG_STATUS,
+)
+async def cancel_order(order_id: uuid.UUID, session: SessionDependency) -> AdminOrder:
+    """Cancel an order that has not shipped. A paid order is refunded in full."""
+    return await admin_service.cancel_order(session, order_id)

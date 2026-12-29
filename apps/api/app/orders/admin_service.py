@@ -21,8 +21,9 @@ from app.orders.admin_schemas import (
     AdminPayment,
 )
 from app.orders.models import Order, OrderItem, OrderStatus
-from app.outbox.models import OutboxEvent
-from app.payments.models import Payment
+from app.orders.service import cancel_unpaid_order, lock_order, release_order_stock
+from app.outbox.service import add_event
+from app.payments.models import Payment, PaymentStatus
 
 # The largest order number the database column can hold.
 MAX_BIGINT = 9_223_372_036_854_775_807
@@ -128,36 +129,17 @@ async def get_order(session: AsyncSession, order_id: uuid.UUID) -> AdminOrder:
     )
 
 
-async def lock_order(
-    session: AsyncSession, order_id: uuid.UUID, required_status: OrderStatus
+async def lock_order_in_status(
+    session: AsyncSession, order_id: uuid.UUID, allowed: list[OrderStatus]
 ) -> Order:
     """Lock the order until the transaction ends, so two people cannot process it at once."""
-    order = await session.scalar(
-        select(Order)
-        .where(Order.id == order_id)
-        .with_for_update()
-        # Read the values as they are now that the lock is held.
-        .execution_options(populate_existing=True)
-    )
+    order = await lock_order(session, order_id)
     if order is None:
         raise NotFoundError("Order not found")
-    if order.status != required_status:
+    if order.status not in allowed:
         current = order.status.replace("_", " ").lower()
-        await session.rollback()
         raise ConflictError(f"This order is {current}, so it cannot be changed this way")
     return order
-
-
-def add_order_event(session: AsyncSession, order: Order, event_type: str) -> None:
-    """Record an event for the outbox worker. It is saved together with the status change."""
-    session.add(
-        OutboxEvent(
-            event_type=event_type,
-            aggregate_type="order",
-            aggregate_id=order.id,
-            payload={"order_id": str(order.id), "order_number": order.order_number},
-        )
-    )
 
 
 async def take_reserved_stock(session: AsyncSession, order_id: uuid.UUID) -> None:
@@ -184,22 +166,46 @@ async def take_reserved_stock(session: AsyncSession, order_id: uuid.UUID) -> Non
             .execution_options(synchronize_session=False)
         )
         if changed_id is None:
-            await session.rollback()
             raise ConflictError("The stock held for this order is missing. Check the inventory.")
 
 
 async def ship_order(session: AsyncSession, order_id: uuid.UUID) -> AdminOrder:
-    order = await lock_order(session, order_id, OrderStatus.PAID)
+    order = await lock_order_in_status(session, order_id, [OrderStatus.PAID])
     await take_reserved_stock(session, order_id)
     order.status = OrderStatus.SHIPPED
-    add_order_event(session, order, "order.shipped")
+    add_event(session, "order.shipped", "order", order.id, {"order_number": order.order_number})
     await session.commit()
     return await get_order(session, order_id)
 
 
 async def deliver_order(session: AsyncSession, order_id: uuid.UUID) -> AdminOrder:
-    order = await lock_order(session, order_id, OrderStatus.SHIPPED)
+    order = await lock_order_in_status(session, order_id, [OrderStatus.SHIPPED])
     order.status = OrderStatus.DELIVERED
-    add_order_event(session, order, "order.delivered")
+    add_event(session, "order.delivered", "order", order.id, {"order_number": order.order_number})
+    await session.commit()
+    return await get_order(session, order_id)
+
+
+async def cancel_order(session: AsyncSession, order_id: uuid.UUID) -> AdminOrder:
+    """Cancel an order that has not shipped. A paid one is also refunded in full.
+
+    The worker asks Razorpay for the refund. Razorpay's webhook then sets the order to REFUNDED.
+    """
+    order = await lock_order_in_status(
+        session, order_id, [OrderStatus.PENDING_PAYMENT, OrderStatus.PAID]
+    )
+    if order.status == OrderStatus.PENDING_PAYMENT:
+        await cancel_unpaid_order(session, order)
+    else:
+        payment = await session.scalar(
+            select(Payment)
+            .where(Payment.order_id == order_id, Payment.status == PaymentStatus.CAPTURED)
+            .with_for_update()
+        )
+        if payment is None:
+            raise ConflictError("No captured payment was found, so there is nothing to refund")
+        await release_order_stock(session, order)
+        order.status = OrderStatus.CANCELLED
+        add_event(session, "payment.refund_requested", "payment", payment.id)
     await session.commit()
     return await get_order(session, order_id)

@@ -44,7 +44,11 @@
       aria-label="Variants table"
       tabindex="0"
     >
-      <table mat-table [dataSource]="details.variants" class="w-full min-w-3xl!">
+      <table
+        mat-table
+        [dataSource]="details.variants"
+        class="w-full min-w-3xl!"
+      >
         <ng-container matColumnDef="name">
           <th mat-header-cell *matHeaderCellDef>Variant</th>
           <td mat-cell *matCellDef="let variant">{{ variant.name }}</td>

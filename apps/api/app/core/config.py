@@ -36,5 +36,39 @@ class Settings(BaseSettings):
             raise ValueError("ADMIN_DEV_TOKEN must be empty or at least 32 characters")
         return value
 
+    # Checkout answers 503 until both keys are set.
+    razorpay_key_id: str | None = None
+    razorpay_key_secret: SecretStr | None = None
+    # Webhooks are refused until this is set.
+    razorpay_webhook_secret: SecretStr | None = None
+
+    # How long an unpaid order holds its stock.
+    checkout_expiry_minutes: int = 30
+
+    meili_url: str = "http://localhost:7700"
+    meili_master_key: SecretStr = SecretStr("eshop_local_meili_master_key")
+
+    smtp_host: str = "localhost"
+    smtp_port: int = 1025
+    smtp_from: str = "eShop <no-reply@eshop.local>"
+    # Mailpit needs none of these three. A real mail provider usually needs all of them.
+    smtp_username: str | None = None
+    smtp_password: SecretStr | None = None
+    smtp_starttls: bool = False
+
+    @field_validator(
+        "razorpay_key_id", "razorpay_key_secret", "razorpay_webhook_secret", mode="before"
+    )
+    @classmethod
+    def ignore_placeholders(cls, value: object) -> object:
+        """Treat the values in .env.example as missing.
+
+        They are public. If "replace_me" worked as the webhook secret, anyone could sign a
+        fake payment.
+        """
+        if value in ("", "replace_me", "rzp_test_replace_me"):
+            return None
+        return value
+
 
 settings = Settings()

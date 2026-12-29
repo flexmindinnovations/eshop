@@ -9,11 +9,18 @@ import asyncpg
 import pytest
 from alembic import command
 from alembic.config import Config
-from sqlalchemy import URL, make_url
-from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
+from httpx2 import ASGITransport, AsyncClient
+from pydantic import SecretStr
+from sqlalchemy import URL, make_url, text
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.pool import NullPool
 
 from app.core.config import settings
+from app.core.database import get_session
+from app.main import app
+from app.models import Base
+from app.payments.razorpay_client import get_razorpay_client
+from tests.shop import WEBHOOK_SECRET, FakeRazorpay
 
 ALEMBIC_INI = Path(__file__).resolve().parents[1] / "alembic.ini"
 
@@ -76,3 +83,44 @@ async def session(migrated_database_url: str) -> AsyncIterator[AsyncSession]:
             yield test_session
         await transaction.rollback()
     await engine.dispose()
+
+
+@pytest.fixture
+async def session_factory(
+    migrated_database_url: str,
+) -> AsyncIterator[async_sessionmaker[AsyncSession]]:
+    """Separate sessions with real commits, for tests about locks and parallel requests.
+
+    All tables are emptied after the test.
+    """
+    engine = create_async_engine(migrated_database_url, poolclass=NullPool)
+    yield async_sessionmaker(engine, expire_on_commit=False)
+    table_names = ", ".join(table.name for table in Base.metadata.sorted_tables)
+    async with engine.begin() as connection:
+        await connection.execute(text(f"TRUNCATE {table_names}"))
+    await engine.dispose()
+
+
+@pytest.fixture
+def razorpay() -> FakeRazorpay:
+    return FakeRazorpay()
+
+
+@pytest.fixture
+async def shop_client(
+    session_factory: async_sessionmaker[AsyncSession],
+    razorpay: FakeRazorpay,
+    monkeypatch: pytest.MonkeyPatch,
+) -> AsyncIterator[AsyncClient]:
+    """A client for the API with the fake Razorpay. Each request has its own session."""
+
+    async def new_session() -> AsyncIterator[AsyncSession]:
+        async with session_factory() as session:
+            yield session
+
+    monkeypatch.setattr(settings, "razorpay_webhook_secret", SecretStr(WEBHOOK_SECRET))
+    app.dependency_overrides[get_session] = new_session
+    app.dependency_overrides[get_razorpay_client] = razorpay.client
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+        yield client
+    app.dependency_overrides.clear()
