@@ -1,0 +1,18 @@
+# Install missing peer dependencies automatically.
+autoInstallPeers: true
+
+# Only install versions published at least 2 days (2880 minutes) ago.
+# This avoids broken or malicious releases that are quickly withdrawn.
+minimumReleaseAge: 2880
+
+# Packages allowed to run install scripts.
+onlyBuiltDependencies:
+  - nx
+
+# These ship prebuilt binaries, so their install scripts are not needed.
+ignoredBuiltDependencies:
+  - '@parcel/watcher'
+  - '@swc/core'
+  - esbuild
+  - lmdb
+  - msgpackr-extract

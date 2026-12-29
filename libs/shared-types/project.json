@@ -1,0 +1,24 @@
+{
+  "name": "shared-types",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/shared-types/src",
+  "projectType": "library",
+  "tags": ["scope:shared", "type:lib"],
+  "targets": {
+    "openapi-types": {
+      "executor": "nx:run-commands",
+      "cache": true,
+      "dependsOn": ["api:openapi"],
+      "inputs": [
+        "{projectRoot}/project.json",
+        { "dependentTasksOutputFiles": "**/openapi.json" },
+        { "externalDependencies": ["openapi-typescript"] }
+      ],
+      "outputs": ["{projectRoot}/src/lib/api.generated.ts"],
+      "options": {
+        "cwd": "libs/shared-types",
+        "command": "openapi-typescript openapi.json --output src/lib/api.generated.ts"
+      }
+    }
+  }
+}

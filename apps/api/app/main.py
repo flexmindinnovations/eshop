@@ -1,0 +1,19 @@
+"""FastAPI entry point. Each domain folder adds its own router here."""
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from app.core.config import settings
+from app.health.router import router as health_router
+
+app = FastAPI(title="eShop API", version="0.0.0")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=settings.api_cors_origins,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+app.include_router(health_router)

@@ -1,0 +1,46 @@
+{
+  "name": "api",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "application",
+  "sourceRoot": "apps/api/app",
+  "tags": ["scope:api", "type:app"],
+  "targets": {
+    "dev": {
+      "executor": "nx:run-commands",
+      "continuous": true,
+      "options": {
+        "cwd": "apps/api",
+        "command": "uv run uvicorn app.main:app --reload --host 127.0.0.1 --port 8000"
+      }
+    },
+    "lint": {
+      "executor": "nx:run-commands",
+      "cache": true,
+      "inputs": ["default"],
+      "options": {
+        "cwd": "apps/api",
+        "parallel": false,
+        "commands": ["uv run ruff check .", "uv run ruff format --check ."]
+      }
+    },
+    "test": {
+      "executor": "nx:run-commands",
+      "cache": true,
+      "inputs": ["default"],
+      "options": {
+        "cwd": "apps/api",
+        "command": "uv run pytest"
+      }
+    },
+    "openapi": {
+      "executor": "nx:run-commands",
+      "cache": true,
+      "inputs": ["default"],
+      "outputs": ["{workspaceRoot}/libs/shared-types/openapi.json"],
+      "options": {
+        "cwd": "apps/api",
+        "command": "uv run python -m scripts.export_openapi"
+      }
+    }
+  }
+}
