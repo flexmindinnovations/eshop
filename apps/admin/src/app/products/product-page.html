@@ -1,0 +1,142 @@
+<a
+  routerLink="/products"
+  class="tap-target inline-flex items-center text-link underline"
+  >All products</a
+>
+
+@if (product.error(); as error) {
+<h1 class="mb-4 text-3xl">Product</h1>
+<admin-error-notice [message]="errorMessage(error)" />
+} @else if (product.hasValue()) { @let details = product.value();
+
+<div class="mb-6 flex flex-wrap items-center gap-4">
+  <h1 class="text-3xl">{{ details.name }}</h1>
+  <admin-status-badge
+    [label]="statuses[details.status].label"
+    [tone]="statuses[details.status].tone"
+  />
+</div>
+
+@if (isHiddenFromStore()) {
+<p
+  class="mb-6 rounded-lg border border-current bg-warning-subtle px-4 py-3 text-warning"
+>
+  Shoppers cannot see this product yet, because it has no active variant.
+</p>
+}
+
+<div class="grid gap-6">
+  <section
+    aria-labelledby="variants-heading"
+    class="overflow-hidden rounded-xl border border-border bg-surface-raised"
+  >
+    <div class="flex flex-wrap items-center justify-between gap-4 p-6">
+      <h2 id="variants-heading" class="text-xl">Variants</h2>
+      @if (auth.isAdmin()) {
+      <button matButton="outlined" type="button" (click)="editVariant(null)">
+        Add variant
+      </button>
+      }
+    </div>
+    <div
+      class="overflow-x-auto"
+      role="region"
+      aria-label="Variants table"
+      tabindex="0"
+    >
+      <table mat-table [dataSource]="details.variants" class="w-full min-w-3xl!">
+        <ng-container matColumnDef="name">
+          <th mat-header-cell *matHeaderCellDef>Variant</th>
+          <td mat-cell *matCellDef="let variant">{{ variant.name }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="sku">
+          <th mat-header-cell *matHeaderCellDef>SKU</th>
+          <td mat-cell *matCellDef="let variant">{{ variant.sku }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="price">
+          <th mat-header-cell *matHeaderCellDef class="text-right!">Price</th>
+          <td mat-cell *matCellDef="let variant" class="text-right!">
+            {{ variant.price_paise | price }} @if
+            (variant.compare_at_price_paise !== null) {
+            <span class="block text-foreground-muted">
+              was {{ variant.compare_at_price_paise | price }}
+            </span>
+            }
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="available">
+          <th mat-header-cell *matHeaderCellDef class="text-right!">
+            Available
+          </th>
+          <td mat-cell *matCellDef="let variant" class="text-right!">
+            <a
+              routerLink="/inventory"
+              [queryParams]="{ q: variant.sku }"
+              class="tap-target inline-flex items-center justify-end text-link underline"
+              [attr.aria-label]="
+                  variant.quantity_on_hand -
+                  variant.quantity_reserved +
+                  ' available, adjust stock of ' +
+                  variant.sku
+                "
+              >{{ variant.quantity_on_hand - variant.quantity_reserved }}</a
+            >
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="status">
+          <th mat-header-cell *matHeaderCellDef>Status</th>
+          <td mat-cell *matCellDef="let variant">
+            <admin-status-badge
+              [label]="variant.is_active ? 'Active' : 'Hidden'"
+              [tone]="variant.is_active ? 'success' : 'neutral'"
+            />
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef>
+            <span class="sr-only">Actions</span>
+          </th>
+          <td mat-cell *matCellDef="let variant" class="text-right!">
+            <button
+              matButton
+              type="button"
+              [attr.aria-label]="'Edit variant ' + variant.sku"
+              (click)="editVariant(variant)"
+            >
+              Edit
+            </button>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="columns()"></tr>
+        <tr mat-row *matRowDef="let variant; columns: columns()"></tr>
+        <tr *matNoDataRow>
+          <td [attr.colspan]="columns().length" class="p-8 text-center">
+            No variants yet. Add one to set a price.
+          </td>
+        </tr>
+      </table>
+    </div>
+  </section>
+
+  <section
+    aria-labelledby="details-heading"
+    class="rounded-xl border border-border bg-surface-raised p-6"
+  >
+    <h2 id="details-heading" class="mb-6 text-xl">Details</h2>
+    <admin-product-form
+      class="block max-w-3xl"
+      [product]="details"
+      [save]="update"
+    />
+  </section>
+</div>
+} @else {
+<h1 class="mb-4 text-3xl">Product</h1>
+<mat-progress-bar mode="indeterminate" aria-label="Loading the product" />
+}

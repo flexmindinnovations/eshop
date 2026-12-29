@@ -1,0 +1,81 @@
+// Angular Material, coloured by the shared design tokens. Change colours in
+// libs/ui-tokens, not here: light and dark both follow from the --es-* variables.
+@use '@angular/material' as mat;
+
+html {
+  @include mat.theme(
+    (
+      color: mat.$cyan-palette,
+      typography: (
+        plain-family: var(--es-font-body),
+        brand-family: var(--es-font-heading),
+      ),
+      density: 0,
+    )
+  );
+
+  --mat-sys-primary: var(--es-primary);
+  --mat-sys-on-primary: var(--es-on-primary);
+  --mat-sys-primary-container: var(--es-primary-subtle);
+  --mat-sys-on-primary-container: var(--es-on-primary-subtle);
+  --mat-sys-secondary: var(--es-foreground-muted);
+  --mat-sys-on-secondary: var(--es-surface-raised);
+  --mat-sys-secondary-container: var(--es-primary-subtle);
+  --mat-sys-on-secondary-container: var(--es-on-primary-subtle);
+  --mat-sys-error: var(--es-danger);
+  --mat-sys-on-error: var(--es-on-danger);
+  --mat-sys-error-container: var(--es-danger-subtle);
+  --mat-sys-on-error-container: var(--es-danger);
+
+  --mat-sys-background: var(--es-surface);
+  --mat-sys-on-background: var(--es-foreground);
+  --mat-sys-surface: var(--es-surface-raised);
+  --mat-sys-surface-bright: var(--es-surface-raised);
+  --mat-sys-surface-dim: var(--es-surface-sunken);
+  --mat-sys-surface-variant: var(--es-surface-sunken);
+  --mat-sys-surface-container-lowest: var(--es-surface-raised);
+  --mat-sys-surface-container-low: var(--es-surface-raised);
+  --mat-sys-surface-container: var(--es-surface-raised);
+  --mat-sys-surface-container-high: var(--es-surface-raised);
+  --mat-sys-surface-container-highest: var(--es-surface-sunken);
+  --mat-sys-on-surface: var(--es-foreground);
+  --mat-sys-on-surface-variant: var(--es-foreground-muted);
+  --mat-sys-inverse-surface: var(--es-foreground);
+  --mat-sys-inverse-on-surface: var(--es-surface-raised);
+  --mat-sys-outline: var(--es-border-strong);
+  --mat-sys-outline-variant: var(--es-border);
+
+  // A clearly visible ring when a control is reached with the keyboard.
+  @include mat.strong-focus-indicators(
+    (
+      border-color: var(--es-focus),
+      border-width: var(--es-focus-width),
+    )
+  );
+
+  // Row lines only separate, so they use the quiet border colour.
+  @include mat.table-overrides(
+    (
+      row-item-outline-color: var(--es-border),
+    )
+  );
+
+  // 44px touch targets. Material's own buttons are 40px tall.
+  @include mat.button-overrides(
+    (
+      filled-container-height: var(--es-target-min),
+      outlined-container-height: var(--es-target-min),
+      text-container-height: var(--es-target-min),
+    )
+  );
+}
+
+.mat-mdc-cell,
+.mat-mdc-header-cell {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+// Material's snack bar button is brand-coloured, which is too dark on the inverted surface.
+.mat-mdc-snack-bar-container {
+  --mat-button-text-label-text-color: var(--es-surface-raised);
+}

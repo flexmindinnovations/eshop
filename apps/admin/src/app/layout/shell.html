@@ -1,0 +1,73 @@
+<a
+  href="#main"
+  class="sr-only z-50 rounded-lg bg-primary px-4 py-3 text-on-primary focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
+  (click)="skipToContent($event, main)"
+  >Skip to content</a
+>
+
+<header
+  class="glass-strong sticky top-0 z-10 flex flex-wrap items-center gap-x-6 gap-y-1 px-gutter py-2"
+>
+  <span class="font-heading text-lg font-bold">eShop admin</span>
+
+  <nav aria-label="Main" class="order-last w-full sm:order-none sm:w-auto">
+    <ul class="flex flex-wrap gap-1">
+      <li>
+        <a
+          routerLink="/orders"
+          routerLinkActive="bg-primary-subtle text-on-primary-subtle"
+          ariaCurrentWhenActive="page"
+          class="tap-target flex items-center gap-2 rounded-lg px-2 sm:px-3 font-medium hover:underline"
+        >
+          <svg lucideReceiptIndianRupee size="18" aria-hidden="true"></svg>
+          Orders
+        </a>
+      </li>
+      <li>
+        <a
+          routerLink="/products"
+          routerLinkActive="bg-primary-subtle text-on-primary-subtle"
+          ariaCurrentWhenActive="page"
+          class="tap-target flex items-center gap-2 rounded-lg px-2 sm:px-3 font-medium hover:underline"
+        >
+          <svg lucidePackage size="18" aria-hidden="true"></svg>
+          Products
+        </a>
+      </li>
+      <li>
+        <a
+          routerLink="/inventory"
+          routerLinkActive="bg-primary-subtle text-on-primary-subtle"
+          ariaCurrentWhenActive="page"
+          class="tap-target flex items-center gap-2 rounded-lg px-2 sm:px-3 font-medium hover:underline"
+        >
+          <svg lucideWarehouse size="18" aria-hidden="true"></svg>
+          Inventory
+        </a>
+      </li>
+    </ul>
+  </nav>
+
+  <div class="ml-auto flex items-center gap-2">
+    @if (auth.user(); as user) {
+    <span class="hidden text-sm text-foreground-muted md:inline"
+      >{{ user.name }}</span
+    >
+    }
+    <button matButton type="button" (click)="signOut()">
+      <span class="flex items-center gap-2">
+        <svg lucideLogOut size="18" aria-hidden="true"></svg>
+        Sign out
+      </span>
+    </button>
+  </div>
+</header>
+
+<main
+  id="main"
+  tabindex="-1"
+  class="mx-auto max-w-7xl px-gutter py-8 outline-none"
+  #main
+>
+  <router-outlet />
+</main>

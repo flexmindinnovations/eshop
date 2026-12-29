@@ -21,7 +21,10 @@
             "input": "apps/admin/public"
           }
         ],
-        "styles": ["apps/admin/src/styles.css"]
+        "styles": [
+          "apps/admin/src/material-theme.scss",
+          "apps/admin/src/styles.css"
+        ]
       },
       "configurations": {
         "production": {

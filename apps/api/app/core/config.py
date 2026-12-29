@@ -2,6 +2,7 @@
 
 from pathlib import Path
 
+from pydantic import SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # apps/api/app/core/config.py -> repository root
@@ -22,6 +23,18 @@ class Settings(BaseSettings):
 
     # Browser origins allowed to call the API. Set as a JSON list in the environment.
     api_cors_origins: list[str] = ["http://localhost:3000", "http://localhost:4200"]
+
+    # Opens the admin endpoints for local development, until a login provider is chosen.
+    # Empty means closed. Never set it on a public server.
+    admin_dev_token: SecretStr = SecretStr("")
+
+    @field_validator("admin_dev_token")
+    @classmethod
+    def check_admin_dev_token(cls, value: SecretStr) -> SecretStr:
+        length = len(value.get_secret_value())
+        if 0 < length < 32:
+            raise ValueError("ADMIN_DEV_TOKEN must be empty or at least 32 characters")
+        return value
 
 
 settings = Settings()

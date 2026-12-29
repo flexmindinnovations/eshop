@@ -1,0 +1,91 @@
+<h2 mat-dialog-title>{{ data.variant ? 'Edit variant' : 'Add variant' }}</h2>
+<form [formRoot]="variantForm">
+  <mat-dialog-content>
+    <div class="grid gap-2">
+      <mat-form-field class="mt-2">
+        <mat-label>SKU</mat-label>
+        <input matInput autocomplete="off" [formField]="variantForm.sku" />
+        <mat-error>Enter a SKU of up to 64 characters</mat-error>
+      </mat-form-field>
+
+      <div class="grid gap-x-4 gap-y-2 sm:grid-cols-2">
+        <mat-form-field>
+          <mat-label>Price with GST</mat-label>
+          <span matTextPrefix>₹&nbsp;</span>
+          <input
+            matInput
+            inputmode="decimal"
+            autocomplete="off"
+            [formField]="variantForm.price"
+          />
+          <mat-error>Enter an amount, such as 1499 or 1499.50</mat-error>
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>Earlier price</mat-label>
+          <span matTextPrefix>₹&nbsp;</span>
+          <input
+            matInput
+            inputmode="decimal"
+            autocomplete="off"
+            [formField]="variantForm.earlierPrice"
+          />
+          <mat-hint>Shown struck through. Optional.</mat-hint>
+          <mat-error>Must be higher than the price</mat-error>
+        </mat-form-field>
+      </div>
+
+      <fieldset class="mt-2">
+        <legend class="font-semibold">Options</legend>
+        <p class="mb-3 text-sm text-foreground-muted">
+          What sets this variant apart, such as Size: M. Leave empty if the
+          product has only one variant.
+        </p>
+        @for (option of variantForm.options; track option) {
+        <div class="flex flex-wrap items-start gap-x-3">
+          <mat-form-field class="min-w-32 flex-1">
+            <mat-label>Option {{ $index + 1 }} name</mat-label>
+            <input matInput autocomplete="off" [formField]="option.name" />
+            <mat-error>Up to 60 characters</mat-error>
+          </mat-form-field>
+          <mat-form-field class="min-w-32 flex-1">
+            <mat-label>Option {{ $index + 1 }} value</mat-label>
+            <input matInput autocomplete="off" [formField]="option.value" />
+            <mat-error>Up to 60 characters</mat-error>
+          </mat-form-field>
+          <button
+            matButton
+            type="button"
+            class="mt-1.5!"
+            [attr.aria-label]="'Remove option ' + ($index + 1)"
+            (click)="removeOption($index)"
+          >
+            Remove
+          </button>
+        </div>
+        } @if (values().options.length < maxOptions) {
+        <button matButton type="button" (click)="addOption()">
+          Add option
+        </button>
+        }
+      </fieldset>
+
+      <mat-slide-toggle class="my-2" [formField]="variantForm.isActive">
+        Shoppers can buy this variant
+      </mat-slide-toggle>
+
+      @if (error(); as message) {
+      <admin-error-notice [message]="message" />
+      }
+    </div>
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button matButton type="button" mat-dialog-close>Cancel</button>
+    <button
+      matButton="filled"
+      type="submit"
+      [disabled]="variantForm().submitting()"
+    >
+      Save
+    </button>
+  </mat-dialog-actions>
+</form>

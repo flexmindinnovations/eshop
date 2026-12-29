@@ -1,0 +1,164 @@
+<a
+  routerLink="/orders"
+  class="tap-target inline-flex items-center text-link underline"
+  >All orders</a
+>
+
+@if (order.error(); as error) {
+<h1 class="mb-4 text-3xl">Order</h1>
+<admin-error-notice [message]="errorMessage(error)" />
+} @else if (order.hasValue()) { @let details = order.value();
+
+<div class="mb-6 flex flex-wrap items-center gap-4">
+  <h1 class="text-3xl">Order #{{ details.order_number }}</h1>
+  <admin-status-badge
+    [label]="statuses[details.status].label"
+    [tone]="statuses[details.status].tone"
+  />
+
+  <div class="ml-auto flex flex-wrap gap-3">
+    @if ( auth.isAdmin() && (details.status === 'PENDING_PAYMENT' ||
+    details.status === 'PAID') ) {
+    <button
+      matButton="outlined"
+      type="button"
+      [disabled]="isSaving()"
+      (click)="cancel(details.status === 'PAID')"
+    >
+      {{ details.status === 'PAID' ? 'Cancel and refund' : 'Cancel order' }}
+    </button>
+    } @if (details.status === 'PAID') {
+    <button
+      matButton="filled"
+      type="button"
+      [disabled]="isSaving()"
+      (click)="ship()"
+    >
+      Mark as shipped
+    </button>
+    } @if (details.status === 'SHIPPED') {
+    <button
+      matButton="filled"
+      type="button"
+      [disabled]="isSaving()"
+      (click)="deliver()"
+    >
+      Mark as delivered
+    </button>
+    }
+  </div>
+</div>
+
+@if (actionError(); as message) {
+<admin-error-notice class="mb-6 block" [message]="message" />
+}
+
+<div class="grid gap-6 lg:grid-cols-3">
+  <section
+    aria-labelledby="items-heading"
+    class="rounded-xl border border-border bg-surface-raised p-6 lg:col-span-2"
+  >
+    <h2 id="items-heading" class="mb-4 text-xl">Items</h2>
+    <ul class="divide-y divide-border">
+      @for (item of details.items; track item.id) {
+      <li class="flex flex-wrap justify-between gap-x-6 py-3">
+        <div>
+          <p class="font-medium">{{ item.product_name }}</p>
+          <p class="text-sm text-foreground-muted">
+            {{ item.variant_name }} · {{ item.sku }}
+          </p>
+        </div>
+        <div class="price ml-auto text-right">
+          <p class="font-medium">{{ item.line_total_paise | price }}</p>
+          <p class="text-sm text-foreground-muted">
+            {{ item.quantity }} × {{ item.unit_price_paise | price }}
+          </p>
+        </div>
+      </li>
+      }
+    </ul>
+
+    <dl class="price mt-4 grid gap-2 border-t border-border pt-4">
+      <div class="flex justify-between">
+        <dt>Subtotal</dt>
+        <dd>{{ details.subtotal_paise | price }}</dd>
+      </div>
+      @if (details.discount_paise > 0) {
+      <div class="flex justify-between">
+        <dt>Discount</dt>
+        <dd>−{{ details.discount_paise | price }}</dd>
+      </div>
+      }
+      <div class="flex justify-between">
+        <dt>Shipping</dt>
+        <dd>{{ details.shipping_paise | price }}</dd>
+      </div>
+      <div class="flex justify-between text-lg font-bold">
+        <dt>Total</dt>
+        <dd>{{ details.total_paise | price }}</dd>
+      </div>
+      <div class="flex justify-between text-sm text-foreground-muted">
+        <dt>GST included in the total</dt>
+        <dd>{{ details.tax_paise | price }}</dd>
+      </div>
+    </dl>
+  </section>
+
+  <div class="grid content-start gap-6">
+    <section
+      aria-labelledby="customer-heading"
+      class="rounded-xl border border-border bg-surface-raised p-6"
+    >
+      <h2 id="customer-heading" class="mb-4 text-xl">Customer</h2>
+      <p class="break-words">{{ details.customer_email }}</p>
+      @if (details.customer_phone; as phone) {
+      <p>{{ phone }}</p>
+      }
+      <p class="mt-3 text-sm text-foreground-muted">
+        Placed {{ details.created_at | date: 'd MMM y, h:mm a' }}
+      </p>
+      <h3 class="mt-4 mb-1 text-base">Delivery address</h3>
+      <address class="not-italic">
+        @for (line of addressLines(); track $index) {
+        <span class="block">{{ line }}</span>
+        }
+      </address>
+    </section>
+
+    <section
+      aria-labelledby="payments-heading"
+      class="rounded-xl border border-border bg-surface-raised p-6"
+    >
+      <h2 id="payments-heading" class="mb-4 text-xl">Payments</h2>
+      <ul class="grid gap-4">
+        @for (payment of details.payments; track payment.id) {
+        <li>
+          <div class="flex items-center justify-between gap-3">
+            <span class="price font-medium"
+              >{{ payment.amount_paise | price }}</span
+            >
+            <admin-status-badge
+              [label]="paymentStatuses[payment.status].label"
+              [tone]="paymentStatuses[payment.status].tone"
+            />
+          </div>
+          <p class="text-sm break-words text-foreground-muted">
+            {{ payment.created_at | date: 'd MMM y, h:mm a' }} @if
+            (payment.method; as method) { · {{ method }} } @if
+            (payment.razorpay_payment_id; as paymentId) { · {{ paymentId }} }
+          </p>
+          @if (payment.failure_reason; as reason) {
+          <p class="text-sm">{{ reason }}</p>
+          }
+        </li>
+        } @empty {
+        <li class="text-foreground-muted">No payment yet.</li>
+        }
+      </ul>
+    </section>
+  </div>
+</div>
+} @else {
+<h1 class="mb-4 text-3xl">Order</h1>
+<mat-progress-bar mode="indeterminate" aria-label="Loading the order" />
+}

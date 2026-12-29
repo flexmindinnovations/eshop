@@ -1,0 +1,77 @@
+<form [formRoot]="productForm" class="grid gap-x-6 gap-y-2 sm:grid-cols-2">
+  <mat-form-field class="sm:col-span-2">
+    <mat-label>Name</mat-label>
+    <input
+      matInput
+      autocomplete="off"
+      [formField]="productForm.name"
+      (blur)="suggestSlug()"
+    />
+    <mat-error>Enter a name of up to 200 characters</mat-error>
+  </mat-form-field>
+
+  <mat-form-field class="sm:col-span-2">
+    <mat-label>Web address</mat-label>
+    <span matTextPrefix>/products/</span>
+    <input matInput autocomplete="off" [formField]="productForm.slug" />
+    <mat-hint>Changing it breaks links people have saved</mat-hint>
+    <mat-error>Use lowercase letters, numbers and single hyphens</mat-error>
+  </mat-form-field>
+
+  <mat-form-field>
+    <mat-label>Brand</mat-label>
+    <input matInput autocomplete="off" [formField]="productForm.brand" />
+    <mat-error>Enter a brand of up to 120 characters</mat-error>
+  </mat-form-field>
+
+  <mat-form-field>
+    <mat-label>Category</mat-label>
+    <mat-select [formField]="productForm.category_id">
+      @for (category of categoryOptions(); track category.id) {
+      <mat-option [value]="category.id">
+        {{ category.path }}{{ category.is_active ? '' : ' (hidden)' }}
+      </mat-option>
+      }
+    </mat-select>
+    <mat-error>Choose a category</mat-error>
+  </mat-form-field>
+
+  <mat-form-field class="sm:col-span-2">
+    <mat-label>Description</mat-label>
+    <textarea
+      matInput
+      rows="5"
+      [formField]="productForm.description"
+    ></textarea>
+    <mat-error>Keep the description under 10,000 characters</mat-error>
+  </mat-form-field>
+
+  <mat-form-field>
+    <mat-label>Status</mat-label>
+    <mat-select [formField]="productForm.status">
+      @for (option of statusOptions; track option.value) {
+      <mat-option [value]="option.value">{{ option.label }}</mat-option>
+      }
+    </mat-select>
+    <mat-hint>Shoppers only see products that are on sale</mat-hint>
+  </mat-form-field>
+
+  @if (categories.error(); as loadError) {
+  <admin-error-notice
+    class="sm:col-span-2"
+    [message]="errorMessage(loadError)"
+  />
+  } @if (error(); as message) {
+  <admin-error-notice class="sm:col-span-2" [message]="message" />
+  } @if (auth.isAdmin()) {
+  <div class="mt-2 sm:col-span-2">
+    <button
+      matButton="filled"
+      type="submit"
+      [disabled]="productForm().submitting()"
+    >
+      {{ product() ? 'Save changes' : 'Create product' }}
+    </button>
+  </div>
+  }
+</form>
