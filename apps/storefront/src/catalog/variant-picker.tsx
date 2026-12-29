@@ -1,7 +1,10 @@
 'use client';
 
+import { RadioGroup as RadioGroupPrimitive } from 'radix-ui';
 import { useId } from 'react';
 import type { VariantDetail } from '@eshop/shared-types';
+import { cn } from '../core/cn';
+import { RadioGroup } from '../ui/radio-group';
 import { getSwatchColour } from './swatch-colours';
 import {
   getOptionGroups,
@@ -49,16 +52,25 @@ function OptionRadios({
   selected,
   onSelect,
 }: VariantPickerProps & { group: OptionGroup }) {
-  const inputName = useId();
+  const labelId = useId();
   const isColour = group.name === 'Colour';
 
   return (
-    <fieldset>
-      <legend className="mb-2">
-        <span className="font-semibold">{group.name}:</span>{' '}
+    <div>
+      <p className="mb-2">
+        <span id={labelId} className="font-semibold">
+          {group.name}:
+        </span>{' '}
         {selected.options[group.name]}
-      </legend>
-      <div className="flex flex-wrap gap-2">
+      </p>
+      <RadioGroup
+        aria-labelledby={labelId}
+        className="flex flex-wrap gap-2"
+        value={selected.options[group.name]}
+        onValueChange={(value) =>
+          onSelect(selectValue(variants, selected, group.name, value))
+        }
+      >
         {group.values.map((value) => {
           const availability = getValueAvailability(
             variants,
@@ -66,52 +78,44 @@ function OptionRadios({
             group.name,
             value,
           );
-          const isStruckThrough = availability !== 'available';
+          const canBuy = availability === 'available';
+          const label = `${value}${AVAILABILITY_TEXT[availability]}`;
+
+          if (isColour) {
+            return (
+              <RadioGroupPrimitive.Item
+                key={value}
+                value={value}
+                aria-label={label}
+                title={value}
+                className="flex size-12 cursor-pointer items-center justify-center rounded-full border-2 border-transparent transition-colors data-[state=checked]:border-primary"
+              >
+                <span
+                  className="relative size-9 overflow-hidden rounded-full border border-border-strong"
+                  style={{ backgroundColor: getSwatchColour(value) }}
+                >
+                  {!canBuy && <StrikeLine />}
+                </span>
+              </RadioGroupPrimitive.Item>
+            );
+          }
 
           return (
-            <label key={value} className="relative cursor-pointer">
-              <input
-                type="radio"
-                name={inputName}
-                value={value}
-                className="peer sr-only"
-                checked={selected.options[group.name] === value}
-                onChange={() =>
-                  onSelect(selectValue(variants, selected, group.name, value))
-                }
-              />
-              <span className="sr-only">
-                {value}
-                {AVAILABILITY_TEXT[availability]}
-              </span>
-              {isColour ? (
-                <span
-                  aria-hidden="true"
-                  title={value}
-                  className="tap-target flex items-center justify-center rounded-full border-2 border-transparent outline-offset-2 peer-checked:border-primary peer-focus-visible:outline-2 peer-focus-visible:outline-focus"
-                >
-                  <span
-                    className="relative size-8 overflow-hidden rounded-full border border-border-strong"
-                    style={{ backgroundColor: getSwatchColour(value) }}
-                  >
-                    {isStruckThrough && <StrikeLine />}
-                  </span>
-                </span>
-              ) : (
-                <span
-                  aria-hidden="true"
-                  className={`tap-target flex items-center justify-center rounded-xl border border-border-strong bg-surface-raised px-4 font-medium outline-offset-2 peer-checked:border-primary peer-checked:bg-primary peer-checked:text-on-primary peer-focus-visible:outline-2 peer-focus-visible:outline-focus ${
-                    isStruckThrough ? 'border-dashed line-through' : ''
-                  }`}
-                >
-                  {value}
-                </span>
+            <RadioGroupPrimitive.Item
+              key={value}
+              value={value}
+              aria-label={label}
+              className={cn(
+                'tap-target cursor-pointer rounded-lg border border-border-strong bg-surface-raised px-4 font-medium transition-colors hover:border-primary data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=checked]:text-on-primary',
+                !canBuy && 'border-dashed line-through',
               )}
-            </label>
+            >
+              {value}
+            </RadioGroupPrimitive.Item>
           );
         })}
-      </div>
-    </fieldset>
+      </RadioGroup>
+    </div>
   );
 }
 

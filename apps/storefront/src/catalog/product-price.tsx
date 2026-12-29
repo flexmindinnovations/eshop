@@ -1,4 +1,5 @@
 import { formatPrice } from '@eshop/utils';
+import { cn } from '../core/cn';
 
 interface ProductPriceProps {
   pricePaise: number;
@@ -27,20 +28,34 @@ export function ProductPrice({
   isLowest = false,
   size = 'normal',
 }: ProductPriceProps) {
+  const discount = getDiscountPercent(pricePaise, compareAtPricePaise);
+  const isLarge = size === 'large';
+
   return (
     <p className="price flex flex-wrap items-baseline gap-x-2">
-      <span
-        className={
-          size === 'large' ? 'text-3xl font-bold' : 'text-lg font-semibold'
-        }
-      >
+      <span className={cn('font-bold', isLarge ? 'text-3xl' : 'text-lg')}>
         {isLowest && <span className="text-sm font-normal">From </span>}
         {formatPrice(pricePaise)}
       </span>
       {compareAtPricePaise !== null && (
-        <span className="text-sm text-foreground-muted">
+        <span
+          className={cn(
+            'text-foreground-muted',
+            isLarge ? 'text-base' : 'text-sm',
+          )}
+        >
           <span className="sr-only">Earlier price </span>
           <s>{formatPrice(compareAtPricePaise)}</s>
+        </span>
+      )}
+      {discount > 0 && (
+        <span
+          className={cn(
+            'font-semibold text-success',
+            isLarge ? 'text-lg' : 'text-sm',
+          )}
+        >
+          {discount}% off
         </span>
       )}
     </p>

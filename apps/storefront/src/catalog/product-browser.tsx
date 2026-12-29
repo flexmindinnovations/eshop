@@ -3,6 +3,7 @@
 import { SlidersHorizontal, X } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import {
+  useId,
   useOptimistic,
   useRef,
   useState,
@@ -11,8 +12,17 @@ import {
 } from 'react';
 import type { ProductFacets, ProductSort } from '@eshop/shared-types';
 import { formatPrice } from '@eshop/utils';
-import { primaryButton, secondaryButton } from '../ui/button-styles';
-import { SlideOver } from '../ui/slide-over';
+import { cn } from '../core/cn';
+import { Button } from '../ui/button';
+import { Card } from '../ui/card';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '../ui/select';
+import { Sheet } from '../ui/sheet';
 import { FilterPanel } from './filter-panel';
 import {
   buildProductsHref,
@@ -70,6 +80,13 @@ function getActiveFilters(filters: ProductFilters): ActiveFilter[] {
     });
   }
 
+  if (filters.onSale) {
+    active.push({
+      label: 'On offer',
+      remaining: { ...filters, onSale: false },
+    });
+  }
+
   return active;
 }
 
@@ -81,6 +98,7 @@ export function ProductBrowser({
   children,
 }: ProductBrowserProps) {
   const router = useRouter();
+  const sortLabelId = useId();
   const resultCountRef = useRef<HTMLParagraphElement>(null);
   const [isPanelOpen, setIsPanelOpen] = useState(false);
   const [isLoading, startTransition] = useTransition();
@@ -114,30 +132,31 @@ export function ProductBrowser({
   }
 
   return (
-    <div className="gap-8 lg:grid lg:grid-cols-[17rem_minmax(0,1fr)]">
+    <div className="gap-4 lg:grid lg:grid-cols-[18rem_minmax(0,1fr)] lg:items-start">
       <aside aria-label="Filters" className="hidden lg:block">
-        <div className="rounded-2xl border border-border bg-surface-raised px-5 py-2">
+        <h2 className="sr-only">Filters</h2>
+        <Card className="px-4 py-1 sm:px-4 sm:py-1">
           <FilterPanel
             filters={filters}
             facets={facets}
             onChange={applyFilters}
           />
-        </div>
+        </Card>
       </aside>
 
-      <div>
+      <Card>
         <div className="mb-4 flex flex-wrap items-center gap-3">
           <p
             ref={resultCountRef}
             role="status"
             tabIndex={-1}
-            className="mr-auto rounded text-foreground-muted"
+            className="mr-auto w-full rounded-md text-foreground-muted sm:w-auto"
           >
             {isLoading ? 'Updating products…' : resultText}
           </p>
-          <button
-            type="button"
-            className={`${secondaryButton} lg:hidden`}
+          <Button
+            variant="outline"
+            className="flex-1 sm:flex-none lg:hidden"
             aria-haspopup="dialog"
             onClick={() => setIsPanelOpen(true)}
           >
@@ -149,76 +168,76 @@ export function ProductBrowser({
                 <span className="sr-only"> active</span>)
               </span>
             )}
-          </button>
-          <label className="flex items-center gap-2 text-sm">
-            <span className="sr-only sm:not-sr-only">Sort by</span>
-            <select
-              className="tap-target rounded-xl border border-border-strong bg-surface-raised px-3 text-base text-foreground"
+          </Button>
+          <div className="flex flex-1 items-center gap-2 sm:flex-none">
+            <span
+              id={sortLabelId}
+              className="sr-only text-sm text-foreground-muted sm:not-sr-only sm:whitespace-nowrap"
+            >
+              Sort by
+            </span>
+            <Select
               value={filters.sort}
-              onChange={(event) =>
-                applyFilters({
-                  ...filters,
-                  sort: event.target.value as ProductSort,
-                })
+              onValueChange={(sort) =>
+                applyFilters({ ...filters, sort: sort as ProductSort })
               }
             >
-              {Object.entries(SORT_LABELS).map(([sort, label]) => (
-                <option key={sort} value={sort}>
-                  {label}
-                </option>
-              ))}
-            </select>
-          </label>
+              <SelectTrigger
+                aria-labelledby={sortLabelId}
+                className="w-full min-w-44"
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {Object.entries(SORT_LABELS).map(([sort, label]) => (
+                  <SelectItem key={sort} value={sort}>
+                    {label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
         </div>
 
         {activeFilters.length > 0 && (
           <ul aria-label="Active filters" className="mb-5 flex flex-wrap gap-2">
             {activeFilters.map((active) => (
               <li key={active.label}>
-                <button
-                  type="button"
-                  className="tap-target focus-ring inline-flex items-center gap-1.5 rounded-full bg-primary-subtle px-4 text-sm font-medium text-on-primary-subtle"
+                <Button
+                  className="rounded-full bg-primary-subtle px-4 text-sm font-medium text-on-primary-subtle not-aria-disabled:hover:bg-primary-subtle not-aria-disabled:hover:underline"
                   onClick={() => removeFilter(active.remaining)}
                 >
                   <span className="sr-only">Remove filter </span>
                   {active.label}
                   <X aria-hidden="true" className="size-4" />
-                </button>
+                </Button>
               </li>
             ))}
             <li>
-              <button
-                type="button"
-                className="tap-target rounded-full px-3 text-sm font-medium text-link underline"
-                onClick={clearFilters}
-              >
+              <Button variant="link" size="text" onClick={clearFilters}>
                 Clear all
-              </button>
+              </Button>
             </li>
           </ul>
         )}
 
         <div
           aria-busy={isLoading}
-          className={`transition-opacity ${isLoading ? 'opacity-60' : ''}`}
+          className={cn('transition-opacity', isLoading && 'opacity-60')}
         >
           {children}
         </div>
-      </div>
+      </Card>
 
-      <SlideOver
+      <Sheet
         isOpen={isPanelOpen}
         onClose={() => setIsPanelOpen(false)}
         title="Filters"
         side="left"
         footer={
-          <button
-            type="button"
-            className={`${primaryButton} w-full`}
-            onClick={() => setIsPanelOpen(false)}
-          >
+          <Button className="w-full" onClick={() => setIsPanelOpen(false)}>
             {isLoading ? 'Updating products…' : `Show ${resultText}`}
-          </button>
+          </Button>
         }
       >
         <FilterPanel
@@ -226,7 +245,7 @@ export function ProductBrowser({
           facets={facets}
           onChange={applyFilters}
         />
-      </SlideOver>
+      </Sheet>
     </div>
   );
 }

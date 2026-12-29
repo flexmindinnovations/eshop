@@ -48,14 +48,19 @@ pnpm dev
 
 ## Storefront
 
-Code is grouped by domain under `apps/storefront/src`: `catalog/`, `cart/` and `delivery/`, plus
-`layout/`, `ui/` and `core/`. The files in `app/` only fetch data and put the pieces together.
+Code is grouped by domain under `apps/storefront/src`: `catalog/`, `cart/`, `delivery/` and `saved/`
+(wishlist and recently viewed), plus `home/`, `layout/`, `ui/` and `core/`. The files in `app/` only
+fetch data and put the pieces together.
 
 - The storefront reads everything from the API, so run `pnpm dev`, not `pnpm dev:storefront` alone.
+- Build every page from the controls in `ui/`. They follow the shadcn/ui pattern: Radix UI for keyboard
+  and screen reader behaviour, styled with the tokens from `libs/ui-tokens`. Do not use a native
+  `<select>`, checkbox, radio button or slider.
 - The product filters live in the page address, for example `/products?category=clothing&option=Colour:Navy`.
-- The cart is saved in the browser. It holds variant ids and quantities, and the API supplies the prices.
+- The cart, wishlist, recently viewed products and pincode are saved in the browser (`core/browser-store.ts`).
+  They hold ids only, and the API supplies names, prices and stock.
 - **Placeholders to replace:** delivery estimates in `apps/api/app/delivery/service.py` are made up, and
-  `product-visual.tsx` draws an icon until products have photos.
+  `product-illustrations.tsx` draws the sample products until products have photos.
 
 ## Changing the API
 

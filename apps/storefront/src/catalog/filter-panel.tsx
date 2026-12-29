@@ -1,10 +1,19 @@
 'use client';
 
-import { ChevronDown } from 'lucide-react';
 import { useId, useState, type FormEvent, type ReactNode } from 'react';
 import type { ProductFacets } from '@eshop/shared-types';
-import { formatPrice } from '@eshop/utils';
-import { secondaryButton } from '../ui/button-styles';
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from '../ui/accordion';
+import { Alert } from '../ui/alert';
+import { Button } from '../ui/button';
+import { Checkbox } from '../ui/checkbox';
+import { Input } from '../ui/input';
+import { RadioGroup, RadioGroupItem } from '../ui/radio-group';
+import { Slider } from '../ui/slider';
 import { toggleValue, type ProductFilters } from './product-filters';
 import { getSwatchColour } from './swatch-colours';
 
@@ -14,18 +23,38 @@ interface FilterPanelProps {
   onChange: (filters: ProductFilters) => void;
 }
 
+const ALWAYS_OPEN = [
+  'Category',
+  'Price',
+  'Offers and stock',
+  'Brand',
+  'Colour',
+];
+
 export function FilterPanel({ filters, facets, onChange }: FilterPanelProps) {
+  // Set once, so clearing the last checkbox in a section does not close it.
+  const [sectionsOpenAtStart] = useState(() => {
+    const namesInUse = filters.options.map((option) => option.split(':')[0]);
+    return [...ALWAYS_OPEN, ...namesInUse];
+  });
+
   return (
-    <div className="divide-y divide-border">
-      <FilterSection title="Category" isInitiallyOpen>
+    <Accordion type="multiple" defaultValue={sectionsOpenAtStart}>
+      <FilterSection title="Category">
         <CategoryFilter filters={filters} facets={facets} onChange={onChange} />
       </FilterSection>
 
-      <FilterSection title="Price" isInitiallyOpen>
+      <FilterSection title="Price">
         <PriceFilter filters={filters} facets={facets} onChange={onChange} />
       </FilterSection>
 
-      <FilterSection title="Availability" isInitiallyOpen>
+      <FilterSection title="Offers and stock">
+        <FilterCheckbox
+          label="On offer"
+          count={facets.on_sale_count}
+          isChecked={filters.onSale}
+          onToggle={() => onChange({ ...filters, onSale: !filters.onSale })}
+        />
         <FilterCheckbox
           label="In stock"
           count={facets.in_stock_count}
@@ -35,7 +64,7 @@ export function FilterPanel({ filters, facets, onChange }: FilterPanelProps) {
       </FilterSection>
 
       {facets.brands.length > 0 && (
-        <FilterSection title="Brand" isInitiallyOpen>
+        <FilterSection title="Brand">
           {facets.brands.map((brand) => (
             <FilterCheckbox
               key={brand.value}
@@ -53,72 +82,100 @@ export function FilterPanel({ filters, facets, onChange }: FilterPanelProps) {
         </FilterSection>
       )}
 
-      {facets.options.map((facet) => {
-        const isColour = facet.name === 'Colour';
-        const hasSelection = facet.values.some((value) =>
-          filters.options.includes(`${facet.name}:${value.value}`),
-        );
+      {facets.options.map((facet) => (
+        <FilterSection key={facet.name} title={facet.name}>
+          <OptionFilter facet={facet} filters={filters} onChange={onChange} />
+        </FilterSection>
+      ))}
+    </Accordion>
+  );
+}
+
+const VALUES_SHOWN_AT_FIRST = 6;
+
+/** Checkboxes for one option, such as every colour. Long lists start shortened. */
+function OptionFilter({
+  facet,
+  filters,
+  onChange,
+}: {
+  facet: ProductFacets['options'][number];
+  filters: ProductFilters;
+  onChange: (filters: ProductFilters) => void;
+}) {
+  const [isShowingAll, setIsShowingAll] = useState(false);
+
+  // Values in use always show, so they can be cleared here.
+  const shownValues = facet.values.filter(
+    (value, index) =>
+      isShowingAll ||
+      index < VALUES_SHOWN_AT_FIRST ||
+      filters.options.includes(`${facet.name}:${value.value}`),
+  );
+
+  return (
+    <>
+      {shownValues.map((value) => {
+        const option = `${facet.name}:${value.value}`;
         return (
-          <FilterSection
-            key={facet.name}
-            title={facet.name}
-            isInitiallyOpen={isColour || hasSelection}
-          >
-            {facet.values.map((value) => {
-              const option = `${facet.name}:${value.value}`;
-              return (
-                <FilterCheckbox
-                  key={option}
-                  label={value.value}
-                  count={value.count}
-                  swatchColour={
-                    isColour ? getSwatchColour(value.value) : undefined
-                  }
-                  isChecked={filters.options.includes(option)}
-                  onToggle={() =>
-                    onChange({
-                      ...filters,
-                      options: toggleValue(filters.options, option),
-                    })
-                  }
-                />
-              );
-            })}
-          </FilterSection>
+          <FilterCheckbox
+            key={option}
+            label={value.value}
+            count={value.count}
+            swatchColour={
+              facet.name === 'Colour' ? getSwatchColour(value.value) : undefined
+            }
+            isChecked={filters.options.includes(option)}
+            onToggle={() =>
+              onChange({
+                ...filters,
+                options: toggleValue(filters.options, option),
+              })
+            }
+          />
         );
       })}
-    </div>
+      {facet.values.length > VALUES_SHOWN_AT_FIRST && (
+        <Button
+          variant="link"
+          size="text"
+          aria-expanded={isShowingAll}
+          onClick={() => setIsShowingAll(!isShowingAll)}
+        >
+          {isShowingAll ? 'Show fewer' : `Show all ${facet.values.length}`}
+          <span className="sr-only">, {facet.name}</span>
+        </Button>
+      )}
+    </>
   );
 }
 
 function FilterSection({
   title,
-  isInitiallyOpen,
   children,
 }: {
   title: string;
-  isInitiallyOpen: boolean;
   children: ReactNode;
 }) {
-  // Kept from the first render, so clearing the last checkbox does not close the section.
-  const [isOpenAtStart] = useState(isInitiallyOpen);
-
   return (
-    <details open={isOpenAtStart} className="group py-1">
-      <summary className="tap-target flex cursor-pointer list-none items-center justify-between rounded-lg font-semibold [&::-webkit-details-marker]:hidden">
-        {title}
-        <ChevronDown
-          aria-hidden="true"
-          className="size-5 transition-transform group-open:rotate-180"
-        />
-      </summary>
-      <fieldset className="pb-3">
-        <legend className="sr-only">{title}</legend>
-        {children}
-      </fieldset>
-    </details>
+    <AccordionItem value={title}>
+      <AccordionTrigger>{title}</AccordionTrigger>
+      <AccordionContent>{children}</AccordionContent>
+    </AccordionItem>
   );
 }
+
+function ResultCount({ count }: { count: number }) {
+  return (
+    <span className="price text-sm text-foreground-muted">
+      {count}
+      <span className="sr-only"> {count === 1 ? 'product' : 'products'}</span>
+    </span>
+  );
+}
+
+const rowClass =
+  'flex min-h-11 cursor-pointer items-center gap-3 rounded-md px-1 transition-colors hover:bg-surface-sunken';
 
 function FilterCheckbox({
   label,
@@ -134,13 +191,8 @@ function FilterCheckbox({
   swatchColour?: string;
 }) {
   return (
-    <label className="flex min-h-11 cursor-pointer items-center gap-3">
-      <input
-        type="checkbox"
-        className="size-5 shrink-0 accent-primary"
-        checked={isChecked}
-        onChange={onToggle}
-      />
+    <label className={rowClass}>
+      <Checkbox checked={isChecked} onCheckedChange={onToggle} />
       {swatchColour !== undefined && (
         <span
           aria-hidden="true"
@@ -149,16 +201,15 @@ function FilterCheckbox({
         />
       )}
       <span className="flex-1">{label}</span>
-      <span className="price text-sm text-foreground-muted">
-        {count}
-        <span className="sr-only"> {count === 1 ? 'product' : 'products'}</span>
-      </span>
+      <ResultCount count={count} />
     </label>
   );
 }
 
+// Radix needs a text value for every radio button, also for "no category".
+const ALL_CATEGORIES = 'all';
+
 function CategoryFilter({ filters, facets, onChange }: FilterPanelProps) {
-  const groupName = useId();
   const selected = facets.categories.find(
     (category) => category.slug === filters.category,
   );
@@ -168,82 +219,64 @@ function CategoryFilter({ filters, facets, onChange }: FilterPanelProps) {
     (category) => category.parent_slug === null,
   );
 
-  function selectCategory(slug: string | null) {
+  function selectCategory(value: string) {
     // Brands, sizes and colours rarely carry over to another category, so clear them.
-    onChange({ ...filters, category: slug, brands: [], options: [] });
+    onChange({
+      ...filters,
+      category: value === ALL_CATEGORIES ? null : value,
+      brands: [],
+      options: [],
+    });
   }
 
   return (
-    <>
-      <CategoryRadio
-        groupName={groupName}
-        label="All products"
-        isChecked={filters.category === null}
-        onSelect={() => selectCategory(null)}
-      />
+    <RadioGroup
+      aria-label="Category"
+      value={filters.category ?? ALL_CATEGORIES}
+      onValueChange={selectCategory}
+    >
+      <CategoryRadio value={ALL_CATEGORIES} label="All products" />
       {departments.map((department) => (
         <div key={department.slug}>
           <CategoryRadio
-            groupName={groupName}
+            value={department.slug}
             label={department.name}
             count={department.count}
-            isChecked={filters.category === department.slug}
-            onSelect={() => selectCategory(department.slug)}
           />
           {department.slug === openDepartment && (
-            <div className="pl-8">
+            <div className="pl-7">
               {facets.categories
                 .filter((category) => category.parent_slug === department.slug)
                 .map((category) => (
                   <CategoryRadio
                     key={category.slug}
-                    groupName={groupName}
+                    value={category.slug}
                     label={category.name}
                     count={category.count}
-                    isChecked={filters.category === category.slug}
-                    onSelect={() => selectCategory(category.slug)}
                   />
                 ))}
             </div>
           )}
         </div>
       ))}
-    </>
+    </RadioGroup>
   );
 }
 
 function CategoryRadio({
-  groupName,
+  value,
   label,
   count,
-  isChecked,
-  onSelect,
 }: {
-  groupName: string;
+  value: string;
   label: string;
   count?: number;
-  isChecked: boolean;
-  onSelect: () => void;
 }) {
   return (
-    <label className="flex min-h-11 cursor-pointer items-center gap-3">
-      <input
-        type="radio"
-        name={groupName}
-        className="size-5 shrink-0 accent-primary"
-        checked={isChecked}
-        onChange={onSelect}
-      />
+    <label className={rowClass}>
+      <RadioGroupItem value={value} />
       <span className="flex-1">{label}</span>
-      {count !== undefined && (
-        <span className="price text-sm text-foreground-muted">
-          {count}
-          <span className="sr-only">
-            {' '}
-            {count === 1 ? 'product' : 'products'}
-          </span>
-        </span>
-      )}
+      {count !== undefined && <ResultCount count={count} />}
     </label>
   );
 }
@@ -254,6 +287,10 @@ function toInputText(rupees: number | null): string {
 
 function readRupees(text: string): number | null {
   return text === '' ? null : Number(text);
+}
+
+function formatRupees(rupees: number): string {
+  return `₹${rupees.toLocaleString('en-IN')}`;
 }
 
 function PriceFilter({ filters, facets, onChange }: FilterPanelProps) {
@@ -273,10 +310,7 @@ function PriceFilter({ filters, facets, onChange }: FilterPanelProps) {
     setHasError(false);
   }
 
-  function handleSubmit(event: FormEvent) {
-    event.preventDefault();
-    const minRupees = readRupees(minText);
-    const maxRupees = readRupees(maxText);
+  function applyPrices(minRupees: number | null, maxRupees: number | null) {
     if (minRupees !== null && maxRupees !== null && minRupees > maxRupees) {
       setHasError(true);
       return;
@@ -285,25 +319,33 @@ function PriceFilter({ filters, facets, onChange }: FilterPanelProps) {
     onChange({ ...filters, minRupees, maxRupees });
   }
 
-  const inputClass =
-    'price tap-target w-full rounded-xl border border-border-strong bg-surface-raised px-3 text-foreground';
+  function handleSubmit(event: FormEvent) {
+    event.preventDefault();
+    applyPrices(readRupees(minText), readRupees(maxText));
+  }
 
   return (
     <form onSubmit={handleSubmit}>
       {facets.price !== null && (
-        <p className="price mb-2 text-sm text-foreground-muted">
-          {formatPrice(facets.price.min_paise)} to{' '}
-          {formatPrice(facets.price.max_paise)}
-        </p>
+        <PriceSlider
+          lowest={Math.floor(facets.price.min_paise / 100)}
+          highest={Math.ceil(facets.price.max_paise / 100)}
+          min={readRupees(minText)}
+          max={readRupees(maxText)}
+          onMove={(min, max) => {
+            setMinText(toInputText(min));
+            setMaxText(toInputText(max));
+          }}
+          onRelease={applyPrices}
+        />
       )}
       <div className="flex items-end gap-2">
         <label className="flex-1 text-sm">
           Min ₹
-          <input
-            type="text"
+          <Input
             inputMode="numeric"
             maxLength={8}
-            className={inputClass}
+            className="price mt-1"
             value={minText}
             aria-invalid={hasError}
             aria-describedby={hasError ? errorId : undefined}
@@ -314,11 +356,10 @@ function PriceFilter({ filters, facets, onChange }: FilterPanelProps) {
         </label>
         <label className="flex-1 text-sm">
           Max ₹
-          <input
-            type="text"
+          <Input
             inputMode="numeric"
             maxLength={8}
-            className={inputClass}
+            className="price mt-1"
             value={maxText}
             aria-invalid={hasError}
             aria-describedby={hasError ? errorId : undefined}
@@ -327,19 +368,72 @@ function PriceFilter({ filters, facets, onChange }: FilterPanelProps) {
             }
           />
         </label>
+        <Button type="submit" variant="outline" className="px-3">
+          Go<span className="sr-only">, apply price range</span>
+        </Button>
       </div>
-      <button type="submit" className={`${secondaryButton} mt-2 w-full`}>
-        Apply<span className="sr-only"> price range</span>
-      </button>
       {hasError && (
-        <p
-          id={errorId}
-          role="alert"
-          className="mt-2 rounded-lg bg-danger-subtle px-3 py-2 text-sm text-danger"
-        >
+        <Alert id={errorId} role="alert" variant="danger" className="mt-2">
           The minimum price is higher than the maximum.
-        </p>
+        </Alert>
       )}
     </form>
+  );
+}
+
+interface PriceSliderProps {
+  lowest: number;
+  highest: number;
+  /** Null when the shopper has not set this end. */
+  min: number | null;
+  max: number | null;
+  onMove: (min: number | null, max: number | null) => void;
+  onRelease: (min: number | null, max: number | null) => void;
+}
+
+function PriceSlider({
+  lowest,
+  highest,
+  min,
+  max,
+  onMove,
+  onRelease,
+}: PriceSliderProps) {
+  if (lowest >= highest) {
+    return null;
+  }
+
+  function clamp(rupees: number): number {
+    return Math.min(Math.max(rupees, lowest), highest);
+  }
+
+  // A thumb at the very end means "no limit" on that side.
+  function toLimits(values: number[]): [number | null, number | null] {
+    return [
+      values[0] <= lowest ? null : values[0],
+      values[1] >= highest ? null : values[1],
+    ];
+  }
+
+  const start = clamp(min ?? lowest);
+  const end = Math.max(start, clamp(max ?? highest));
+
+  return (
+    <div className="mb-2 px-1">
+      <Slider
+        min={lowest}
+        max={highest}
+        step={1}
+        value={[start, end]}
+        thumbLabels={['Minimum price', 'Maximum price']}
+        formatValue={formatRupees}
+        onValueChange={(values) => onMove(...toLimits(values))}
+        onValueCommit={(values) => onRelease(...toLimits(values))}
+      />
+      <p className="price flex justify-between text-sm text-foreground-muted">
+        <span>{formatRupees(start)}</span>
+        <span>{formatRupees(end)}</span>
+      </p>
+    </div>
   );
 }

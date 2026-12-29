@@ -15,6 +15,7 @@ const ALL_FILTERS: ProductFilters = {
   minRupees: 500,
   maxRupees: 2000,
   inStock: true,
+  onSale: true,
   sort: 'price_asc',
   page: 2,
 };

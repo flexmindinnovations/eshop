@@ -12,10 +12,10 @@ interface CartRowsResult {
   retry: () => void;
 }
 
-/** Cart lines with current names, prices and stock. Loads each time the drawer opens. */
+/** Cart lines with current names, prices and stock. Loads whenever the cart comes into view. */
 export function useCartRows(
   lines: CartLine[],
-  isOpen: boolean,
+  isShown: boolean,
 ): CartRowsResult {
   const [variants, setVariants] = useState<CartVariant[]>([]);
   // The ids that `variants` and `failedIds` answer for, so old answers are recognised.
@@ -26,7 +26,7 @@ export function useCartRows(
   const ids = lines.map((line) => line.variantId).join(',');
 
   useEffect(() => {
-    if (!isOpen || ids === '') {
+    if (!isShown || ids === '') {
       return;
     }
     const request = new AbortController();
@@ -47,7 +47,7 @@ export function useCartRows(
 
     void load();
     return () => request.abort();
-  }, [isOpen, ids, attempt]);
+  }, [isShown, ids, attempt]);
 
   return {
     rows: buildCartRows(lines, variants, loadedIds === ids),

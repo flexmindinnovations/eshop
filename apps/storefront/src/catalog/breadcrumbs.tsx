@@ -52,7 +52,7 @@ export function Breadcrumbs({ trail }: { trail: Breadcrumb[] }) {
               <Link
                 href={breadcrumb.href}
                 aria-current={isCurrent ? 'page' : undefined}
-                className="tap-target inline-flex items-center rounded hover:underline aria-[current=page]:text-foreground"
+                className="tap-target inline-flex items-center rounded-md hover:text-link hover:underline aria-[current=page]:text-foreground"
               >
                 {breadcrumb.label}
               </Link>

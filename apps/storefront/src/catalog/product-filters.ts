@@ -13,6 +13,7 @@ export interface ProductFilters {
   minRupees: number | null;
   maxRupees: number | null;
   inStock: boolean;
+  onSale: boolean;
   sort: ProductSort;
   page: number;
 }
@@ -34,6 +35,7 @@ export const EMPTY_FILTERS: ProductFilters = {
   minRupees: null,
   maxRupees: null,
   inStock: false,
+  onSale: false,
   sort: 'newest',
   page: 1,
 };
@@ -93,6 +95,7 @@ export function parseFilters(params: SearchParams): ProductFilters {
     minRupees: readWholeNumber(params.min_price, MAX_RUPEES),
     maxRupees: readWholeNumber(params.max_price, MAX_RUPEES),
     inStock: readText(params.in_stock) === '1',
+    onSale: readText(params.on_sale) === '1',
     sort: isSort(sort) ? sort : EMPTY_FILTERS.sort,
     page: readWholeNumber(params.page, MAX_PAGE) || 1,
   };
@@ -123,6 +126,9 @@ export function buildProductsHref(filters: Partial<ProductFilters>): string {
   }
   if (complete.inStock) {
     query.set('in_stock', '1');
+  }
+  if (complete.onSale) {
+    query.set('on_sale', '1');
   }
   if (complete.sort !== EMPTY_FILTERS.sort) {
     query.set('sort', complete.sort);
@@ -159,6 +165,9 @@ export function toApiQuery(filters: ProductFilters): URLSearchParams {
   }
   if (filters.inStock) {
     query.set('in_stock', 'true');
+  }
+  if (filters.onSale) {
+    query.set('on_sale', 'true');
   }
   query.set('sort', filters.sort);
   query.set('page', String(filters.page));

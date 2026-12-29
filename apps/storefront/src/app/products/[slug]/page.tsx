@@ -1,8 +1,23 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { fetchCategories, fetchProduct } from '../../../catalog/api';
+import {
+  fetchCategories,
+  fetchProduct,
+  fetchProducts,
+} from '../../../catalog/api';
 import { Breadcrumbs, getCategoryTrail } from '../../../catalog/breadcrumbs';
+import {
+  buildProductsHref,
+  EMPTY_FILTERS,
+} from '../../../catalog/product-filters';
+import { ProductShelf } from '../../../catalog/product-shelf';
 import { ProductView } from '../../../catalog/product-view';
+import {
+  RecentlyViewed,
+  RecordProductView,
+} from '../../../saved/recently-viewed';
+
+const SIMILAR_PRODUCT_COUNT = 11;
 
 interface ProductPageProps {
   params: Promise<{ slug: string }>;
@@ -37,13 +52,26 @@ export default async function ProductPage({ params }: ProductPageProps) {
     { label: product.name, href: `/products/${product.slug}` },
   ];
 
+  const sameCategory = await fetchProducts(
+    { ...EMPTY_FILTERS, category: product.category_slug },
+    SIMILAR_PRODUCT_COUNT + 1,
+  );
+  const similar = sameCategory.items.filter(
+    (item) => item.slug !== product.slug,
+  );
+
   return (
-    <div className="mx-auto max-w-7xl px-gutter pt-6 pb-section">
+    <div className="page-width space-y-4 pt-2 pb-6">
       <Breadcrumbs trail={trail} />
-      <div className="mt-4">
-        {/* The key resets the chosen variant when the shopper opens another product. */}
-        <ProductView key={product.slug} product={product} />
-      </div>
+      {/* The key resets the chosen variant when the shopper opens another product. */}
+      <ProductView key={product.slug} product={product} />
+      <ProductShelf
+        title="Similar products"
+        products={similar}
+        href={buildProductsHref({ category: product.category_slug })}
+      />
+      <RecentlyViewed excludedSlug={product.slug} />
+      <RecordProductView slug={product.slug} />
     </div>
   );
 }

@@ -1,5 +1,5 @@
 import { Minus, Plus } from 'lucide-react';
-import { iconButton } from './button-styles';
+import { Button } from './button';
 
 interface QuantityStepperProps {
   /** What is being counted, for screen readers. */
@@ -18,16 +18,15 @@ export function QuantityStepper({
   const isAtMin = quantity <= 1;
   const isAtMax = quantity >= max;
 
-  // aria-disabled instead of disabled: a disabled button would drop keyboard focus.
   return (
     <div
       role="group"
       aria-label={`Quantity of ${itemName}`}
-      className="inline-flex items-center rounded-xl border border-border-strong bg-surface-raised"
+      className="inline-flex items-center rounded-lg border border-border-strong bg-surface-raised"
     >
-      <button
-        type="button"
-        className={iconButton}
+      <Button
+        variant="ghost"
+        size="icon"
         aria-label="Decrease quantity"
         aria-disabled={isAtMin}
         onClick={() => {
@@ -37,13 +36,13 @@ export function QuantityStepper({
         }}
       >
         <Minus aria-hidden="true" className="size-4" />
-      </button>
+      </Button>
       <output className="price min-w-8 text-center font-semibold">
         {quantity}
       </output>
-      <button
-        type="button"
-        className={iconButton}
+      <Button
+        variant="ghost"
+        size="icon"
         aria-label="Increase quantity"
         aria-disabled={isAtMax}
         onClick={() => {
@@ -53,7 +52,7 @@ export function QuantityStepper({
         }}
       >
         <Plus aria-hidden="true" className="size-4" />
-      </button>
+      </Button>
     </div>
   );
 }

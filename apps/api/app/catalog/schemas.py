@@ -37,6 +37,10 @@ class ProductListQuery(BaseModel):
     min_price_paise: PricePaise | None = None
     max_price_paise: PricePaise | None = None
     in_stock: bool = False
+    # Only products with a variant sold below its earlier price.
+    on_sale: bool = False
+    # Look up these products, for example a shopper's saved items.
+    slug: list[QueryText] = Field(default=[], max_length=50)
     sort: ProductSort = ProductSort.NEWEST
     page: int = Field(default=1, ge=1, le=10_000)
     page_size: int = Field(default=12, ge=1, le=48)
@@ -95,6 +99,7 @@ class ProductFacets(BaseModel):
     # Null when no product matches the other filters.
     price: PriceRange | None
     in_stock_count: int
+    on_sale_count: int
 
 
 class ProductListResponse(BaseModel):

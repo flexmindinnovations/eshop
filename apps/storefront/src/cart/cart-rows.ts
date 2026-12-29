@@ -48,13 +48,28 @@ export function buildCartRows(
   });
 }
 
-/** The total of the lines that can be bought. */
-export function getSubtotalPaise(rows: CartRow[]): number {
-  let subtotal = 0;
+export interface CartTotals {
+  itemCount: number;
+  /** What the items cost before their discounts. */
+  fullPricePaise: number;
+  subtotalPaise: number;
+}
+
+/** Totals of the lines that can be bought. */
+export function getCartTotals(rows: CartRow[]): CartTotals {
+  const totals: CartTotals = {
+    itemCount: 0,
+    fullPricePaise: 0,
+    subtotalPaise: 0,
+  };
   for (const row of rows) {
     if (row.status === 'ready') {
-      subtotal += row.totalPaise;
+      const fullPrice =
+        row.variant.compare_at_price_paise ?? row.variant.price_paise;
+      totals.itemCount += row.quantity;
+      totals.fullPricePaise += row.quantity * fullPrice;
+      totals.subtotalPaise += row.totalPaise;
     }
   }
-  return subtotal;
+  return totals;
 }

@@ -272,6 +272,8 @@ export interface components {
             price: components["schemas"]["PriceRange"] | null;
             /** In Stock Count */
             in_stock_count: number;
+            /** On Sale Count */
+            on_sale_count: number;
         };
         /** ProductListResponse */
         ProductListResponse: {
@@ -382,6 +384,8 @@ export interface operations {
                 min_price_paise?: number | null;
                 max_price_paise?: number | null;
                 in_stock?: boolean;
+                on_sale?: boolean;
+                slug?: string[];
                 sort?: components["schemas"]["ProductSort"];
                 page?: number;
                 page_size?: number;

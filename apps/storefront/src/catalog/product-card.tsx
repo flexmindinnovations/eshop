@@ -1,75 +1,57 @@
 import Link from 'next/link';
-import type { ProductCard } from '@eshop/shared-types';
-import { getDiscountPercent, ProductPrice } from './product-price';
+import type { ProductCard as ProductCardData } from '@eshop/shared-types';
+import { WishlistButton } from '../saved/wishlist-button';
+import { Badge } from '../ui/badge';
+import { ProductPrice } from './product-price';
 import { ProductVisual } from './product-visual';
 import { getSwatchColour } from './swatch-colours';
 
 const MAX_SWATCHES = 4;
 
-interface ProductGridProps {
-  products: ProductCard[];
-  /** The level that fits below the heading above the grid. */
-  headingLevel: 'h2' | 'h3';
-}
-
-export function ProductGrid({ products, headingLevel }: ProductGridProps) {
+/** Rows of product cards. Cards use an h3, so the page needs an h2 above them. */
+export function ProductGrid({ products }: { products: ProductCardData[] }) {
   return (
-    <ul className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 xl:grid-cols-4">
+    <ul className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-4">
       {products.map((product) => (
         <li key={product.slug}>
-          <ProductGridCard product={product} headingLevel={headingLevel} />
+          <ProductCard product={product} />
         </li>
       ))}
     </ul>
   );
 }
 
-function ProductGridCard({
-  product,
-  headingLevel: Heading,
-}: {
-  product: ProductCard;
-  headingLevel: 'h2' | 'h3';
-}) {
-  const discount = getDiscountPercent(
-    product.price_paise,
-    product.compare_at_price_paise,
-  );
+export function ProductCard({ product }: { product: ProductCardData }) {
   const hiddenColours = product.colours.length - MAX_SWATCHES;
 
   // The link covers the whole card, so the focus outline goes around the card as well.
   return (
-    <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-surface-raised outline-offset-2 has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-focus">
+    <article className="group relative flex h-full flex-col overflow-hidden rounded-xl border border-border bg-surface-raised outline-offset-2 transition-shadow hover:shadow-lg has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-focus">
       <div className="relative overflow-hidden">
         <ProductVisual
-          categorySlug={product.category_slug}
+          productSlug={product.slug}
           colour={product.colours[0]}
-          className="aspect-[4/5] w-full transition-transform duration-slow group-hover:scale-105"
+          className="aspect-square w-full [&_svg]:transition-transform [&_svg]:duration-slow group-hover:[&_svg]:scale-105"
         />
-        <div className="absolute top-3 left-3 flex flex-col items-start gap-1.5 text-xs font-semibold">
-          {!product.in_stock && (
-            <span className="rounded-md bg-danger-subtle px-2 py-1 text-danger">
-              Sold out
-            </span>
-          )}
-          {product.in_stock && discount > 0 && (
-            <span className="rounded-md bg-accent-subtle px-2 py-1 text-on-accent-subtle">
-              {discount}% off
-            </span>
-          )}
-        </div>
+        {!product.in_stock && (
+          <Badge variant="danger" className="absolute bottom-3 left-3">
+            Sold out
+          </Badge>
+        )}
       </div>
 
       <div className="flex flex-1 flex-col gap-1 p-3 sm:p-4">
-        <p className="text-sm text-foreground-muted">{product.brand}</p>
-        <Heading className="text-base font-semibold">
+        <p className="text-xs font-semibold tracking-wide text-foreground-muted uppercase">
+          {product.brand}
+        </p>
+        <h3 className="line-clamp-2 font-sans text-sm font-medium sm:text-base">
           <Link
             href={`/products/${product.slug}`}
             className="after:absolute after:inset-0 focus-visible:shadow-none focus-visible:outline-none"
           >
             {product.name}
           </Link>
-        </Heading>
+        </h3>
         <div className="mt-auto pt-2">
           <ProductPrice
             pricePaise={product.price_paise}
@@ -102,6 +84,13 @@ function ProductGridCard({
           </div>
         </div>
       </div>
+
+      {/* After the link in the page order, and above it so it can be pressed. */}
+      <WishlistButton
+        productSlug={product.slug}
+        productName={product.name}
+        className="absolute top-2 right-2 z-10"
+      />
     </article>
   );
 }

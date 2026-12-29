@@ -1,19 +1,23 @@
 'use client';
 
-import { ShoppingBag } from 'lucide-react';
+import { ShoppingCart, Truck } from 'lucide-react';
 import { useState } from 'react';
 import type { ProductDetail, VariantDetail } from '@eshop/shared-types';
 import { useCart } from '../cart/cart-provider';
 import { PincodeCheck } from '../delivery/pincode-check';
-import { primaryButton } from '../ui/button-styles';
+import { WishlistButton } from '../saved/wishlist-button';
+import { Badge } from '../ui/badge';
+import { Button } from '../ui/button';
+import { Card } from '../ui/card';
 import { QuantityStepper } from '../ui/quantity-stepper';
-import { getDiscountPercent, ProductPrice } from './product-price';
+import { ProductPrice } from './product-price';
 import { ProductVisual } from './product-visual';
 import { VariantPicker } from './variant-picker';
-import { getInitialVariant } from './variant-selection';
+import { getInitialVariant, getOptionGroups } from './variant-selection';
 
 const LOW_STOCK_LIMIT = 5;
 
+/** The top of a product page: picture, choices, and the box to buy it. */
 export function ProductView({ product }: { product: ProductDetail }) {
   const { addToCart, openCart } = useCart();
   const [selected, setSelected] = useState(() =>
@@ -22,10 +26,6 @@ export function ProductView({ product }: { product: ProductDetail }) {
   const [quantity, setQuantity] = useState(1);
 
   const isSoldOut = selected.available_quantity === 0;
-  const discount = getDiscountPercent(
-    selected.price_paise,
-    selected.compare_at_price_paise,
-  );
 
   function handleSelect(variant: VariantDetail) {
     setSelected(variant);
@@ -41,102 +41,161 @@ export function ProductView({ product }: { product: ProductDetail }) {
     openCart();
   }
 
-  return (
-    <div className="grid gap-8 lg:grid-cols-2 lg:gap-12">
-      <ProductVisual
-        categorySlug={product.category_slug}
-        colour={selected.options.Colour}
-        className="aspect-square w-full rounded-3xl border border-border lg:sticky lg:top-28 lg:self-start"
-      />
+  const addToCartButton = (
+    <Button
+      size="large"
+      className="w-full"
+      aria-disabled={isSoldOut}
+      onClick={handleAddToCart}
+    >
+      <ShoppingCart aria-hidden="true" className="size-5" />
+      {isSoldOut ? 'Sold out' : 'Add to cart'}
+    </Button>
+  );
 
-      <div className="space-y-6">
-        <div>
-          <p className="text-foreground-muted">{product.brand}</p>
-          <h1 className="text-4xl">{product.name}</h1>
+  return (
+    <>
+      <Card className="grid gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,4fr)] xl:grid-cols-[minmax(0,5fr)_minmax(0,4fr)_20rem]">
+        <div className="relative lg:sticky lg:top-32 lg:self-start xl:row-span-2">
+          <ProductVisual
+            productSlug={product.slug}
+            colour={selected.options.Colour}
+            className="aspect-square w-full rounded-xl"
+          />
+          <WishlistButton
+            productSlug={product.slug}
+            productName={product.name}
+            className="absolute top-3 right-3"
+          />
         </div>
 
-        <div>
-          <div className="flex flex-wrap items-center gap-3">
+        <div className="space-y-6">
+          <div>
+            <p className="font-semibold text-link">{product.brand}</p>
+            <h1 className="mt-1 text-3xl">{product.name}</h1>
+          </div>
+          <div className="border-y border-border py-4">
             <ProductPrice
               pricePaise={selected.price_paise}
               compareAtPricePaise={selected.compare_at_price_paise}
               size="large"
             />
-            {discount > 0 && (
-              <span className="rounded-md bg-accent-subtle px-2 py-1 text-sm font-semibold text-on-accent-subtle">
-                {discount}% off
-              </span>
-            )}
+            <p className="mt-1 text-sm text-foreground-muted">
+              Price includes GST
+            </p>
           </div>
-          <p className="mt-1 text-sm text-foreground-muted">
-            Price includes GST
-          </p>
+          <VariantPicker
+            variants={product.variants}
+            selected={selected}
+            onSelect={handleSelect}
+          />
         </div>
 
-        <VariantPicker
-          variants={product.variants}
-          selected={selected}
-          onSelect={handleSelect}
-        />
-
-        <div role="status">
-          <StockMessage availableQuantity={selected.available_quantity} />
-        </div>
-
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="space-y-5 lg:col-start-2 xl:col-start-3 xl:row-start-1 xl:self-start xl:rounded-xl xl:border xl:border-border xl:p-5">
+          <div role="status">
+            <StockMessage availableQuantity={selected.available_quantity} />
+          </div>
           {!isSoldOut && (
-            <QuantityStepper
-              itemName={product.name}
-              quantity={quantity}
-              max={selected.available_quantity}
-              onChange={setQuantity}
-            />
+            <div className="flex items-center justify-between gap-3">
+              <span className="font-semibold">Quantity</span>
+              <QuantityStepper
+                itemName={product.name}
+                quantity={quantity}
+                max={selected.available_quantity}
+                onChange={setQuantity}
+              />
+            </div>
           )}
-          <button
-            type="button"
-            className={`${primaryButton} flex-1 py-3`}
-            aria-disabled={isSoldOut}
-            onClick={handleAddToCart}
+          {/* On phones this button is in the bar at the bottom of the screen. */}
+          <div className="hidden sm:block">{addToCartButton}</div>
+          <section
+            aria-labelledby="delivery-heading"
+            className="border-t border-border pt-5"
           >
-            <ShoppingBag aria-hidden="true" className="size-5" />
-            {isSoldOut ? 'Sold out' : 'Add to cart'}
-          </button>
+            <h2
+              id="delivery-heading"
+              className="mb-3 flex items-center gap-2 font-sans text-base font-semibold"
+            >
+              <Truck aria-hidden="true" className="size-5" />
+              Delivery
+            </h2>
+            <PincodeCheck />
+          </section>
         </div>
+      </Card>
 
-        <PincodeCheck />
+      <ProductDetails product={product} selected={selected} />
 
-        <section aria-labelledby="product-details-heading">
-          <h2 id="product-details-heading" className="mb-2 text-xl">
-            Product details
-          </h2>
-          <p className="max-w-prose text-foreground-muted">
-            {product.description}
-          </p>
-          <p className="mt-3 text-sm text-foreground-muted">
-            SKU: {selected.sku}
-          </p>
-        </section>
+      <div className="sticky bottom-0 z-30 -mx-gutter border-t border-border bg-surface-raised px-gutter py-3 sm:hidden">
+        {addToCartButton}
       </div>
-    </div>
+    </>
   );
 }
 
 function StockMessage({ availableQuantity }: { availableQuantity: number }) {
-  const badge = 'inline-block rounded-md px-2.5 py-1 text-sm font-medium';
-
   if (availableQuantity === 0) {
     return (
-      <span className={`${badge} bg-danger-subtle text-danger`}>Sold out</span>
+      <Badge variant="danger" className="text-sm">
+        Sold out
+      </Badge>
     );
   }
   if (availableQuantity <= LOW_STOCK_LIMIT) {
     return (
-      <span className={`${badge} bg-warning-subtle text-warning`}>
+      <Badge variant="warning" className="text-sm">
         Only {availableQuantity} left
-      </span>
+      </Badge>
     );
   }
   return (
-    <span className={`${badge} bg-success-subtle text-success`}>In stock</span>
+    <Badge variant="success" className="text-sm">
+      In stock
+    </Badge>
+  );
+}
+
+function ProductDetails({
+  product,
+  selected,
+}: {
+  product: ProductDetail;
+  selected: VariantDetail;
+}) {
+  const specifications = [
+    { name: 'Brand', value: product.brand },
+    { name: 'Category', value: product.category_name },
+    ...getOptionGroups(product.variants).map((group) => ({
+      name: group.name,
+      value: group.values.join(', '),
+    })),
+    { name: 'SKU', value: selected.sku },
+  ];
+
+  return (
+    <Card className="grid gap-8 md:grid-cols-2">
+      <section aria-labelledby="description-heading">
+        <h2 id="description-heading" className="mb-3 text-xl">
+          About this product
+        </h2>
+        <p className="max-w-prose">{product.description}</p>
+      </section>
+      <section aria-labelledby="specifications-heading">
+        <h2 id="specifications-heading" className="mb-3 text-xl">
+          Specifications
+        </h2>
+        <dl className="divide-y divide-border">
+          {specifications.map((specification) => (
+            <div
+              key={specification.name}
+              className="grid grid-cols-[8rem_1fr] gap-4 py-2.5"
+            >
+              <dt className="text-foreground-muted">{specification.name}</dt>
+              <dd>{specification.value}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+    </Card>
   );
 }
