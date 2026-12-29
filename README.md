@@ -25,6 +25,7 @@ E-commerce platform in an Nx 24 monorepo.
 pnpm install
 cp .env.example .env
 pnpm infra:up
+pnpm db:seed
 pnpm dev
 ```
 
@@ -39,6 +40,8 @@ pnpm dev
 | `pnpm test`                               | Vitest for TypeScript, Pytest for Python                                |
 | `pnpm openapi-types`                      | Exports the API schema and regenerates the types in `libs/shared-types` |
 | `pnpm format` / `format:check`            | Prettier                                                                |
+| `pnpm db:migrate`                         | Brings the database tables up to date                                   |
+| `pnpm db:seed`                            | Runs the migrations, then adds any missing sample products              |
 | `pnpm infra:up` / `:down` / `:logs`       | Controls PostgreSQL, Redis, Meilisearch and Mailpit                     |
 
 `pnpm infra:down` keeps your data, which lives in named Docker volumes.
@@ -47,6 +50,24 @@ pnpm dev
 
 The Pydantic models in `apps/api` are the source of truth. After changing one, run
 `pnpm openapi-types` and commit the updated files in `libs/shared-types`.
+
+## Changing the database
+
+Models live in each domain's `models.py` under `apps/api/app`. After changing one, create a
+migration, read it, and apply it:
+
+```sh
+cd apps/api
+uv run alembic revision --autogenerate -m "add product weight"
+uv run alembic upgrade head
+```
+
+- Add new model classes to `app/models.py`, or Alembic will not see them.
+- Alembic does not notice changed CHECK constraints, which includes new enum values. Write those by hand.
+- `uv run alembic downgrade -1` undoes the last migration.
+
+The API's database tests recreate their own database, `eshop_test`, on each run. They are
+skipped when PostgreSQL is not running, except in CI, where they fail.
 
 ## How this workspace was created
 

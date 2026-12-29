@@ -17,6 +17,9 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
+    # The default matches .env.example, so tests and scripts run without a .env file.
+    database_url: str = "postgresql+asyncpg://eshop:eshop_local_password@localhost:5432/eshop"
+
     # Browser origins allowed to call the API. Set as a JSON list in the environment.
     api_cors_origins: list[str] = ["http://localhost:3000", "http://localhost:4200"]
 
