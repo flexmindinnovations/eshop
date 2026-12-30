@@ -1,7 +1,7 @@
-import Link from 'next/link';
 import { buildProductsHref } from '../catalog/product-filters';
 import { cn } from '../core/cn';
 import { Button } from '../ui/button';
+import { Link } from '../ui/link';
 import type { Department } from './department';
 
 // 44px tall for fingers, and closer together where there is a mouse.

@@ -61,6 +61,9 @@ fetch data and put the pieces together.
 - The look (black and white, colour from the products, one accent) is described in `libs/ui-tokens/README.md`.
 - The products that open the home page are listed in `home/hero-scenes.ts`.
 - The product filters live in the page address, for example `/products?category=clothing&option=Colour:Navy`.
+- Link with `ui/link.tsx`, not `next/link`, and wrap each page in `ui/page-transition.tsx`. They give every page
+  the same transition and progress line. The splash screen and pull to refresh are in `layout/`.
+- Data that the browser loads by itself must load again when `useRefreshCount()` changes (`core/refresh.ts`).
 - The cart, wishlist, recently viewed products and pincode are saved in the browser (`core/browser-store.ts`).
   They hold ids only, and the API supplies names, prices and stock.
 - **Placeholders to replace:** delivery estimates in `apps/api/app/delivery/service.py` are made up, and

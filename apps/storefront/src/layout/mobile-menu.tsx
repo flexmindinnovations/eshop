@@ -1,7 +1,6 @@
 'use client';
 
 import { Menu } from 'lucide-react';
-import Link from 'next/link';
 import { useState } from 'react';
 import { buildProductsHref } from '../catalog/product-filters';
 import {
@@ -11,6 +10,7 @@ import {
   AccordionTrigger,
 } from '../ui/accordion';
 import { Button } from '../ui/button';
+import { Link } from '../ui/link';
 import { Sheet } from '../ui/sheet';
 import type { Department } from './department';
 

@@ -13,6 +13,7 @@ import { HERO_SCENES, matchScenesToProducts } from '../home/hero-scenes';
 import { HeroStage } from '../home/hero-stage';
 import { groupByDepartment } from '../layout/department';
 import { RecentlyViewed } from '../saved/recently-viewed';
+import { PageTransition } from '../ui/page-transition';
 
 const OFFER_COUNT = 12;
 // One row on a wide screen.
@@ -39,7 +40,7 @@ export default async function HomePage() {
   ]);
 
   return (
-    <>
+    <PageTransition>
       <HeroStage scenes={matchScenesToProducts(HERO_SCENES, heroProducts)} />
       <div className="page-width space-y-section py-section">
         <CategoryTiles departments={departments} />
@@ -55,6 +56,6 @@ export default async function HomePage() {
         <RecentlyViewed />
         <BudgetLinks />
       </div>
-    </>
+    </PageTransition>
   );
 }

@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import type { ProductCard } from '@eshop/shared-types';
 import { fetchProductsBySlug } from '../catalog/api';
+import { useRefreshCount } from '../core/refresh';
 
 interface SavedProductsResult {
   products: ProductCard[];
@@ -15,6 +16,7 @@ export function useSavedProducts(slugs: string[]): SavedProductsResult {
   // Which slugs the last answer was for. Null until the first answer.
   const [answeredKey, setAnsweredKey] = useState<string | null>(null);
   const [hasFailed, setHasFailed] = useState(false);
+  const refreshCount = useRefreshCount();
   const key = slugs.join(',');
 
   useEffect(() => {
@@ -39,7 +41,7 @@ export function useSavedProducts(slugs: string[]): SavedProductsResult {
 
     void load();
     return () => request.abort();
-  }, [key]);
+  }, [key, refreshCount]);
 
   // A product removed from the list disappears at once, without waiting for the API.
   const shown = products.filter((product) => slugs.includes(product.slug));

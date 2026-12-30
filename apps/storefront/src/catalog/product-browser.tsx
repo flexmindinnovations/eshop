@@ -3,6 +3,7 @@
 import { SlidersHorizontal, X } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import {
+  useDeferredValue,
   useId,
   useOptimistic,
   useRef,
@@ -13,6 +14,8 @@ import {
 import type { ProductFacets, ProductSort } from '@eshop/shared-types';
 import { formatPrice } from '@eshop/utils';
 import { cn } from '../core/cn';
+import { useReportPending } from '../core/pending-navigation';
+import { useIsWideScreen } from '../core/use-is-wide-screen';
 import { Button } from '../ui/button';
 import {
   Select,
@@ -101,6 +104,8 @@ export function ProductBrowser({
   const resultCountRef = useRef<HTMLParagraphElement>(null);
   const [isPanelOpen, setIsPanelOpen] = useState(false);
   const [isLoading, startTransition] = useTransition();
+  useReportPending(isLoading);
+  const isWideScreen = useIsWideScreen();
   // Checkboxes react at once, while the products for the new address are still loading.
   const [filters, setOptimisticFilters] = useOptimistic(loadedFilters);
 
@@ -134,11 +139,14 @@ export function ProductBrowser({
     <div className="gap-12 lg:grid lg:grid-cols-[16rem_minmax(0,1fr)] xl:gap-16 lg:items-start">
       <aside aria-label="Filters" className="hidden lg:block">
         <h2 className="sr-only">Filters</h2>
-        <FilterPanel
-          filters={filters}
-          facets={facets}
-          onChange={applyFilters}
-        />
+        {/* Phones only have the drawer, so they do not work on a hidden second panel. */}
+        {isWideScreen && (
+          <FilterPanel
+            filters={filters}
+            facets={facets}
+            onChange={applyFilters}
+          />
+        )}
       </aside>
 
       <div>
@@ -220,7 +228,11 @@ export function ProductBrowser({
 
         <div
           aria-busy={isLoading}
-          className={cn('transition-opacity', isLoading && 'opacity-60')}
+          // The short wait keeps the products from flickering when the answer is quick.
+          className={cn(
+            'transition-opacity duration-base',
+            isLoading && 'opacity-60 delay-150',
+          )}
         >
           {children}
         </div>
@@ -237,12 +249,23 @@ export function ProductBrowser({
           </Button>
         }
       >
-        <FilterPanel
-          filters={filters}
-          facets={facets}
-          onChange={applyFilters}
-        />
+        <AfterFirstPaint>
+          <FilterPanel
+            filters={filters}
+            facets={facets}
+            onChange={applyFilters}
+          />
+        </AfterFirstPaint>
       </Sheet>
     </div>
   );
+}
+
+/**
+ * Lets the drawer start to slide at once. The many controls inside follow a moment
+ * later, while the drawer is still coming in.
+ */
+function AfterFirstPaint({ children }: { children: ReactNode }) {
+  const isReady = useDeferredValue(true, false);
+  return isReady ? children : null;
 }

@@ -1,7 +1,7 @@
 import { ShoppingBag } from 'lucide-react';
-import Link from 'next/link';
 import { Alert } from '../ui/alert';
 import { Button } from '../ui/button';
+import { Link } from '../ui/link';
 
 export function EmptyCart({ onBrowse }: { onBrowse?: () => void }) {
   return (

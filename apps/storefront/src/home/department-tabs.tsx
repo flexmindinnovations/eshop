@@ -1,11 +1,11 @@
 'use client';
 
-import Link from 'next/link';
 import { Tabs } from 'radix-ui';
 import type { ProductCard as ProductCardData } from '@eshop/shared-types';
 import { ProductCard } from '../catalog/product-card';
 import { buildProductsHref } from '../catalog/product-filters';
 import { Button } from '../ui/button';
+import { Link } from '../ui/link';
 
 export interface DepartmentProducts {
   slug: string;

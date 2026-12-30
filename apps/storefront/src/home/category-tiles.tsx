@@ -1,7 +1,7 @@
-import Link from 'next/link';
 import { CategoryVisual } from '../catalog/category-visual';
 import { buildProductsHref } from '../catalog/product-filters';
 import type { Department } from '../layout/department';
+import { Link } from '../ui/link';
 
 /** Large picture links to every subcategory. */
 export function CategoryTiles({ departments }: { departments: Department[] }) {

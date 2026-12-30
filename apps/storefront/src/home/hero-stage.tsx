@@ -1,13 +1,13 @@
 'use client';
 
 import { ArrowRight } from 'lucide-react';
-import Link from 'next/link';
 import { useState } from 'react';
 import { ProductPrice } from '../catalog/product-price';
 import { buildProductsHref } from '../catalog/product-filters';
 import { ProductVisual } from '../catalog/product-visual';
 import { cn } from '../core/cn';
 import { Button } from '../ui/button';
+import { Link } from '../ui/link';
 import type { HeroSceneWithProduct } from './hero-scenes';
 
 /**

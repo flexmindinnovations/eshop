@@ -1,12 +1,13 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, ViewTransition } from 'react';
 import type { ProductDetail, VariantDetail } from '@eshop/shared-types';
 import { useCart } from '../cart/cart-provider';
 import { PincodeCheck } from '../delivery/pincode-check';
 import { WishlistButton } from '../saved/wishlist-button';
 import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
+import { getPictureTransitionName } from '../ui/page-transition';
 import { QuantityStepper } from '../ui/quantity-stepper';
 import { ProductGallery } from './product-gallery';
 import { ProductPrice } from './product-price';
@@ -55,15 +56,26 @@ export function ProductView({ product }: { product: ProductDetail }) {
     <>
       <div className="mt-4 grid gap-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-16">
         <div className="relative lg:sticky lg:top-24 lg:self-start">
-          {product.media.length > 0 ? (
-            <ProductGallery productName={product.name} media={product.media} />
-          ) : (
-            <ProductVisual
-              productSlug={product.slug}
-              colour={selected.options.Colour}
-              className="aspect-square w-full rounded-3xl transition-colors duration-slow lg:max-h-[calc(100dvh-8rem)]"
-            />
-          )}
+          <ViewTransition
+            name={getPictureTransitionName(product.slug)}
+            share="picture"
+            default="none"
+          >
+            <div>
+              {product.media.length > 0 ? (
+                <ProductGallery
+                  productName={product.name}
+                  media={product.media}
+                />
+              ) : (
+                <ProductVisual
+                  productSlug={product.slug}
+                  colour={selected.options.Colour}
+                  className="aspect-square w-full rounded-3xl transition-colors duration-slow lg:max-h-[calc(100dvh-8rem)]"
+                />
+              )}
+            </div>
+          </ViewTransition>
           <WishlistButton
             productSlug={product.slug}
             productName={product.name}

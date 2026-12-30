@@ -1,12 +1,12 @@
 'use client';
 
 import { Trash2 } from 'lucide-react';
-import Link from 'next/link';
 import type { CartVariant } from '@eshop/shared-types';
 import { ProductPrice } from '../catalog/product-price';
 import { ProductVisual } from '../catalog/product-visual';
 import { Alert } from '../ui/alert';
 import { Button } from '../ui/button';
+import { Link } from '../ui/link';
 import { QuantityStepper } from '../ui/quantity-stepper';
 import { useCart } from './cart-provider';
 import type { CartRow } from './cart-rows';

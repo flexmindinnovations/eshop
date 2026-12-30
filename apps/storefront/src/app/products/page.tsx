@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { CategorySummary } from '@eshop/shared-types';
 import { fetchCategories, fetchProducts } from '../../catalog/api';
@@ -14,6 +13,8 @@ import {
 } from '../../catalog/product-filters';
 import { ProductGrid } from '../../catalog/product-card';
 import { Button } from '../../ui/button';
+import { PageTransition } from '../../ui/page-transition';
+import { Link } from '../../ui/link';
 
 // Fills whole rows with two, three or four cards.
 const PAGE_SIZE = 12;
@@ -73,37 +74,39 @@ export default async function ProductsPage({
   const pageCount = Math.ceil(listing.total / PAGE_SIZE);
 
   return (
-    <div className="page-width pt-4 pb-section">
-      <Breadcrumbs trail={getCategoryTrail(categories, filters.category)} />
-      <div className="mt-4 mb-10">
-        <h1 className="text-5xl break-words">
-          {getHeading(filters, category)}
-        </h1>
-        {category !== undefined && (
-          <p className="mt-3 text-lg text-foreground-muted">
-            {category.description}
-          </p>
-        )}
+    <PageTransition>
+      <div className="page-width pt-4 pb-section">
+        <Breadcrumbs trail={getCategoryTrail(categories, filters.category)} />
+        <div className="mt-4 mb-10">
+          <h1 className="text-5xl break-words">
+            {getHeading(filters, category)}
+          </h1>
+          {category !== undefined && (
+            <p className="mt-3 text-lg text-foreground-muted">
+              {category.description}
+            </p>
+          )}
+        </div>
+        <ProductBrowser
+          filters={filters}
+          facets={listing.facets}
+          total={listing.total}
+        >
+          {listing.items.length > 0 ? (
+            <>
+              {/* The product cards below use h3 headings. */}
+              <h2 className="sr-only">Products</h2>
+              <ProductGrid products={listing.items} />
+            </>
+          ) : (
+            <NoProducts filters={filters} total={listing.total} />
+          )}
+          {filters.page <= pageCount && (
+            <Pagination filters={filters} pageCount={pageCount} />
+          )}
+        </ProductBrowser>
       </div>
-      <ProductBrowser
-        filters={filters}
-        facets={listing.facets}
-        total={listing.total}
-      >
-        {listing.items.length > 0 ? (
-          <>
-            {/* The product cards below use h3 headings. */}
-            <h2 className="sr-only">Products</h2>
-            <ProductGrid products={listing.items} />
-          </>
-        ) : (
-          <NoProducts filters={filters} total={listing.total} />
-        )}
-        {filters.page <= pageCount && (
-          <Pagination filters={filters} pageCount={pageCount} />
-        )}
-      </ProductBrowser>
-    </div>
+    </PageTransition>
   );
 }
 

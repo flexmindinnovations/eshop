@@ -1,8 +1,8 @@
-import Link from 'next/link';
 import { useId } from 'react';
 import type { ProductCard as ProductCardData } from '@eshop/shared-types';
 import { Button } from '../ui/button';
 import { Carousel } from '../ui/carousel';
+import { Link } from '../ui/link';
 import { ProductCard } from './product-card';
 
 interface ProductShelfProps {

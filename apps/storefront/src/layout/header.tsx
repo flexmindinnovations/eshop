@@ -1,8 +1,8 @@
 import { Heart } from 'lucide-react';
-import Link from 'next/link';
 import { CartButton } from '../cart/cart-button';
 import { DeliveryLocation } from '../delivery/delivery-location';
 import { Button } from '../ui/button';
+import { Link } from '../ui/link';
 import type { Department } from './department';
 import { DepartmentMenu } from './department-menu';
 import { MobileMenu } from './mobile-menu';
@@ -16,7 +16,7 @@ interface HeaderProps {
 /** One quiet row. On phones the search box gets a row of its own. */
 export function Header({ departments }: HeaderProps) {
   return (
-    <header className="glass-strong sticky top-0 z-40 border-x-0 border-t-0 border-b-border shadow-none">
+    <header className="[view-transition-name:site-header] glass-strong sticky top-0 z-40 border-x-0 border-t-0 border-b-border shadow-none">
       <div className="page-width flex flex-wrap items-center gap-x-2 py-3 md:flex-nowrap lg:gap-x-6">
         <div className="-ml-3 lg:hidden">
           <MobileMenu departments={departments} />

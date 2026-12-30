@@ -1,5 +1,5 @@
-import Link from 'next/link';
 import { buildProductsHref } from '../catalog/product-filters';
+import { Link } from '../ui/link';
 
 const BUDGETS_IN_RUPEES = [999, 1999, 2999, 4999];
 
