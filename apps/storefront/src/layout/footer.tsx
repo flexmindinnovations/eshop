@@ -1,81 +1,101 @@
 import Link from 'next/link';
 import { buildProductsHref } from '../catalog/product-filters';
+import { cn } from '../core/cn';
+import { Button } from '../ui/button';
 import type { Department } from './department';
 
+// 44px tall for fingers, and closer together where there is a mouse.
 const linkClass =
-  'inline-flex min-h-11 min-w-11 items-center rounded-md text-foreground-muted transition-colors hover:text-foreground hover:underline';
+  'inline-flex min-h-11 min-w-11 items-center rounded-md underline-offset-4 hover:underline pointer-fine:min-h-8';
+const quietLinkClass = cn(
+  linkClass,
+  'text-foreground-muted transition-colors hover:text-foreground',
+);
+const headingClass = 'font-sans text-base font-medium';
+
+const SHOPPING_LINKS = [
+  { label: 'Cart', href: '/cart' },
+  { label: 'Wishlist', href: '/wishlist' },
+  { label: 'Offers', href: buildProductsHref({ onSale: true }) },
+];
 
 export function Footer({ departments }: { departments: Department[] }) {
   return (
     // The dark theme gives everything inside its light text and focus rings.
     <footer
       data-theme="dark"
-      className="mt-auto overflow-hidden bg-surface-sunken text-foreground"
+      className="mt-auto bg-surface-sunken text-foreground"
     >
-      <div className="page-width grid grid-cols-2 gap-x-6 gap-y-8 py-section md:grid-cols-3 lg:grid-cols-5">
-        {departments.map(({ category, subcategories }) => (
-          <nav key={category.slug} aria-labelledby={`footer-${category.slug}`}>
-            <h2
-              id={`footer-${category.slug}`}
-              className="mb-2 font-sans text-base font-medium"
+      <div className="page-width grid gap-x-16 gap-y-10 pt-12 pb-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,2.5fr)]">
+        <div>
+          <p className="font-heading text-3xl font-bold tracking-tighter">
+            eShop
+          </p>
+          <p className="mt-2 max-w-xs text-foreground-muted">
+            Clothing, footwear, home and electronics.
+          </p>
+          <Button asChild className="mt-5">
+            <Link href="/products">Shop all products</Link>
+          </Button>
+        </div>
+
+        <div className="grid grid-cols-2 gap-x-6 gap-y-6 md:grid-cols-5">
+          {departments.map(({ category, subcategories }) => (
+            <nav
+              key={category.slug}
+              aria-labelledby={`footer-${category.slug}`}
             >
-              {category.name}
+              <h2 id={`footer-${category.slug}`} className={headingClass}>
+                <Link
+                  href={buildProductsHref({ category: category.slug })}
+                  className={linkClass}
+                >
+                  {category.name}
+                </Link>
+              </h2>
+              <ul>
+                {subcategories.map((subcategory) => (
+                  <li key={subcategory.slug}>
+                    <Link
+                      href={buildProductsHref({ category: subcategory.slug })}
+                      className={quietLinkClass}
+                    >
+                      {subcategory.name}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          ))}
+          {/* On phones this fifth group takes a whole row, with its links side by side. */}
+          <nav
+            aria-labelledby="footer-shopping"
+            className="col-span-2 md:col-span-1"
+          >
+            <h2
+              id="footer-shopping"
+              className={cn(
+                headingClass,
+                'flex min-h-11 items-center pointer-fine:min-h-8',
+              )}
+            >
+              Your shopping
             </h2>
-            <ul>
-              {[category, ...subcategories].map((item) => (
-                <li key={item.slug}>
-                  <Link
-                    href={buildProductsHref({ category: item.slug })}
-                    className={linkClass}
-                  >
-                    {item.slug === category.slug
-                      ? `All ${category.name.toLowerCase()}`
-                      : item.name}
+            <ul className="flex gap-x-8 md:block">
+              {SHOPPING_LINKS.map((link) => (
+                <li key={link.href}>
+                  <Link href={link.href} className={quietLinkClass}>
+                    {link.label}
                   </Link>
                 </li>
               ))}
             </ul>
           </nav>
-        ))}
-        <nav aria-labelledby="footer-shopping">
-          <h2
-            id="footer-shopping"
-            className="mb-2 font-sans text-base font-medium"
-          >
-            Your shopping
-          </h2>
-          <ul>
-            <li>
-              <Link href="/cart" className={linkClass}>
-                Cart
-              </Link>
-            </li>
-            <li>
-              <Link href="/wishlist" className={linkClass}>
-                Wishlist
-              </Link>
-            </li>
-            <li>
-              <Link
-                href={buildProductsHref({ onSale: true })}
-                className={linkClass}
-              >
-                Offers
-              </Link>
-            </li>
-          </ul>
-        </nav>
+        </div>
       </div>
       <div className="page-width">
-        <p className="text-sm text-foreground-muted">
+        <p className="border-t border-border py-5 text-sm text-foreground-muted">
           All prices are in Indian rupees and include GST.
-        </p>
-        {/* The name again, as a picture. It runs off the bottom edge on purpose. */}
-        <p
-          aria-hidden="true"
-          className="-mb-[0.18em] -ml-[0.04em] font-heading text-[min(22vw,22rem)] leading-none font-bold tracking-[-0.07em] select-none"
-        >
-          eShop
         </p>
       </div>
     </footer>
