@@ -26,7 +26,7 @@ export default function ErrorPage({ error, reset }: ErrorPageProps) {
 
   return (
     <div className="page-width py-section text-center">
-      <h1 className="text-4xl">This page did not load</h1>
+      <h1 className="text-5xl">This page did not load</h1>
       <p className="mt-3 text-foreground-muted">
         Something went wrong on our side. Your cart is safe.
       </p>

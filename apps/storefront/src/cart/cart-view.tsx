@@ -33,7 +33,7 @@ export function CartView() {
       <h1
         ref={headingRef}
         tabIndex={-1}
-        className="mb-4 text-3xl focus-visible:shadow-none focus-visible:outline-none"
+        className="mb-8 text-5xl focus-visible:shadow-none focus-visible:outline-none"
       >
         Your cart
       </h1>
@@ -49,18 +49,18 @@ export function CartView() {
         </Card>
       )}
       {isHydrated && rows.length > 0 && (
-        <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_24rem]">
-          <Card className="py-1 sm:py-2">
+        <div className="grid grid-cols-1 items-start gap-x-16 gap-y-10 lg:grid-cols-[minmax(0,1fr)_26rem]">
+          <div className="border-y border-border">
             <CartLines
               rows={rows}
               hasFailed={hasFailed}
               onRemove={handleRemove}
             />
-          </Card>
-          <div className="space-y-4 lg:sticky lg:top-32">
+          </div>
+          <div className="space-y-4 lg:sticky lg:top-24">
             <PriceSummary totals={isLoading ? null : getCartTotals(rows)} />
             <Card>
-              <h2 className="mb-3 text-lg">Delivery</h2>
+              <h2 className="mb-4 text-xl">Delivery</h2>
               <PincodeCheck />
             </Card>
           </div>
@@ -77,7 +77,7 @@ function PriceSummary({ totals }: { totals: CartTotals | null }) {
 
   return (
     <Card>
-      <h2 className="mb-4 text-lg">Price details</h2>
+      <h2 className="mb-5 text-xl">Price details</h2>
       <dl className="price space-y-3">
         <div className="flex justify-between">
           <dt>
@@ -88,12 +88,12 @@ function PriceSummary({ totals }: { totals: CartTotals | null }) {
           <dd>{totals === null ? '…' : formatPrice(totals.fullPricePaise)}</dd>
         </div>
         {savings > 0 && (
-          <div className="flex justify-between text-success">
+          <div className="flex justify-between text-offer">
             <dt>Discount</dt>
             <dd>−{formatPrice(savings)}</dd>
           </div>
         )}
-        <div className="flex justify-between border-t border-border pt-3 text-lg font-bold">
+        <div className="flex justify-between border-t border-border pt-3 text-lg font-semibold">
           <dt>Subtotal</dt>
           <dd>{totals === null ? '…' : formatPrice(totals.subtotalPaise)}</dd>
         </div>

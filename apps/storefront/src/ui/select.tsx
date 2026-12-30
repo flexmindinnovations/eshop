@@ -16,7 +16,7 @@ export function SelectTrigger({
   return (
     <SelectPrimitive.Trigger
       className={cn(
-        'flex h-11 cursor-pointer items-center justify-between gap-2 rounded-lg border border-border-strong bg-surface-raised px-3 whitespace-nowrap transition-colors hover:bg-surface-sunken',
+        'flex h-11 cursor-pointer items-center justify-between gap-2 rounded-full border border-border-strong bg-surface-raised px-4 whitespace-nowrap transition-colors hover:border-primary hover:bg-surface-sunken',
         className,
       )}
       {...props}
@@ -40,7 +40,7 @@ export function SelectContent({
         position="popper"
         sideOffset={6}
         className={cn(
-          'popover-motion z-50 min-w-(--radix-select-trigger-width) overflow-hidden rounded-lg border border-border bg-surface-raised p-1 text-foreground shadow-xl',
+          'popover-motion z-50 min-w-(--radix-select-trigger-width) overflow-hidden rounded-2xl border border-border bg-surface-raised p-1.5 text-foreground shadow-xl',
           className,
         )}
         {...props}
@@ -59,7 +59,7 @@ export function SelectItem({
   return (
     <SelectPrimitive.Item
       className={cn(
-        'relative flex min-h-11 cursor-pointer items-center rounded-md py-2 pr-9 pl-3 outline-none select-none data-[highlighted]:bg-primary-subtle data-[highlighted]:text-on-primary-subtle data-[state=checked]:font-semibold',
+        'relative flex min-h-11 cursor-pointer items-center rounded-xl py-2 pr-9 pl-3 outline-none select-none data-[highlighted]:bg-primary-subtle data-[highlighted]:text-on-primary-subtle data-[state=checked]:font-semibold',
         className,
       )}
       {...props}

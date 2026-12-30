@@ -27,8 +27,10 @@
   h3,
   h4 {
     font-family: var(--es-font-heading);
-    font-weight: var(--es-weight-bold);
+    font-weight: var(--es-weight-semibold);
     line-height: var(--es-leading-snug);
+    /* Gives back the space between words that the tight letter spacing takes. */
+    word-spacing: 0.06em;
     text-wrap: balance;
   }
 

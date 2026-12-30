@@ -25,7 +25,7 @@ export function CartLines({ rows, ...props }: CartLinesProps) {
   return (
     <ul className="divide-y divide-border">
       {rows.map((row) => (
-        <li key={row.variantId} className="py-4">
+        <li key={row.variantId} className="py-5">
           <CartLineContent row={row} {...props} />
         </li>
       ))}
@@ -77,14 +77,14 @@ function CartLineContent({
         productSlug={variant.product_slug}
         imageUrl={variant.image_url}
         colour={variant.options.Colour}
-        className="size-24 shrink-0 rounded-lg"
+        className="size-24 shrink-0 rounded-2xl sm:size-28"
       />
       <div className="min-w-0 flex-1">
         <div className="flex items-start justify-between gap-2">
           <div>
             <Link
               href={`/products/${variant.product_slug}`}
-              className="inline-flex min-h-11 items-center rounded-md leading-snug font-semibold hover:text-link hover:underline"
+              className="inline-flex min-h-11 items-center rounded-md leading-snug font-medium hover:underline"
               onClick={onNavigate}
             >
               {variant.product_name}

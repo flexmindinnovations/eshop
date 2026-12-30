@@ -1,46 +1,60 @@
-import { fetchCategories, fetchProducts } from '../catalog/api';
+import {
+  fetchCategories,
+  fetchProducts,
+  fetchProductsBySlug,
+} from '../catalog/api';
 import { buildProductsHref, EMPTY_FILTERS } from '../catalog/product-filters';
 import { ProductShelf } from '../catalog/product-shelf';
 import { BudgetLinks } from '../home/budget-links';
-import { CategoryStrip } from '../home/category-strip';
-import { HeroCarousel } from '../home/hero-carousel';
+import { CategoryTiles } from '../home/category-tiles';
+import { CookwareStage } from '../home/cookware-stage';
+import { DepartmentTabs } from '../home/department-tabs';
+import { HERO_SCENES, matchScenesToProducts } from '../home/hero-scenes';
+import { HeroStage } from '../home/hero-stage';
 import { groupByDepartment } from '../layout/department';
 import { RecentlyViewed } from '../saved/recently-viewed';
 
-const SHELF_SIZE = 12;
+const OFFER_COUNT = 12;
+// One row on a wide screen.
+const DEPARTMENT_PRODUCT_COUNT = 4;
 
 export default async function HomePage() {
   const departments = groupByDepartment(await fetchCategories());
-  const [offers, ...departmentListings] = await Promise.all([
-    fetchProducts({ ...EMPTY_FILTERS, onSale: true }, SHELF_SIZE),
-    ...departments.map((department) =>
-      fetchProducts(
-        { ...EMPTY_FILTERS, category: department.category.slug },
-        SHELF_SIZE,
-      ),
+  const [heroProducts, offers, departmentProducts] = await Promise.all([
+    fetchProductsBySlug(HERO_SCENES.map((scene) => scene.productSlug)),
+    fetchProducts({ ...EMPTY_FILTERS, onSale: true }, OFFER_COUNT),
+    Promise.all(
+      departments.map(async ({ category }) => {
+        const listing = await fetchProducts(
+          { ...EMPTY_FILTERS, category: category.slug },
+          DEPARTMENT_PRODUCT_COUNT,
+        );
+        return {
+          slug: category.slug,
+          name: category.name,
+          products: listing.items,
+        };
+      }),
     ),
   ]);
 
   return (
-    <div className="page-width space-y-4 py-4">
-      <h1 className="sr-only">eShop, the online store</h1>
-      <CategoryStrip departments={departments} />
-      <HeroCarousel />
-      <ProductShelf
-        title="On offer now"
-        products={offers.items}
-        href={buildProductsHref({ onSale: true })}
-      />
-      <RecentlyViewed />
-      {departments.map((department, index) => (
+    <>
+      <HeroStage scenes={matchScenesToProducts(HERO_SCENES, heroProducts)} />
+      <div className="page-width space-y-section py-section">
+        <CategoryTiles departments={departments} />
         <ProductShelf
-          key={department.category.slug}
-          title={department.category.name}
-          products={departmentListings[index].items}
-          href={buildProductsHref({ category: department.category.slug })}
+          title="On offer now"
+          products={offers.items}
+          href={buildProductsHref({ onSale: true })}
         />
-      ))}
-      <BudgetLinks />
-    </div>
+      </div>
+      <CookwareStage />
+      <div className="page-width space-y-section py-section">
+        <DepartmentTabs departments={departmentProducts} />
+        <RecentlyViewed />
+        <BudgetLinks />
+      </div>
+    </>
   );
 }

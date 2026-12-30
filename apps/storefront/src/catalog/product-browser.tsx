@@ -14,7 +14,6 @@ import type { ProductFacets, ProductSort } from '@eshop/shared-types';
 import { formatPrice } from '@eshop/utils';
 import { cn } from '../core/cn';
 import { Button } from '../ui/button';
-import { Card } from '../ui/card';
 import {
   Select,
   SelectContent,
@@ -132,20 +131,18 @@ export function ProductBrowser({
   }
 
   return (
-    <div className="gap-4 lg:grid lg:grid-cols-[18rem_minmax(0,1fr)] lg:items-start">
+    <div className="gap-12 lg:grid lg:grid-cols-[16rem_minmax(0,1fr)] xl:gap-16 lg:items-start">
       <aside aria-label="Filters" className="hidden lg:block">
         <h2 className="sr-only">Filters</h2>
-        <Card className="px-4 py-1 sm:px-4 sm:py-1">
-          <FilterPanel
-            filters={filters}
-            facets={facets}
-            onChange={applyFilters}
-          />
-        </Card>
+        <FilterPanel
+          filters={filters}
+          facets={facets}
+          onChange={applyFilters}
+        />
       </aside>
 
-      <Card>
-        <div className="mb-4 flex flex-wrap items-center gap-3">
+      <div>
+        <div className="mb-6 flex flex-wrap items-center gap-3">
           <p
             ref={resultCountRef}
             role="status"
@@ -204,7 +201,7 @@ export function ProductBrowser({
             {activeFilters.map((active) => (
               <li key={active.label}>
                 <Button
-                  className="rounded-full bg-primary-subtle px-4 text-sm font-medium text-on-primary-subtle not-aria-disabled:hover:bg-primary-subtle not-aria-disabled:hover:underline"
+                  className="bg-primary-subtle px-4 text-sm text-on-primary-subtle not-aria-disabled:hover:bg-border"
                   onClick={() => removeFilter(active.remaining)}
                 >
                   <span className="sr-only">Remove filter </span>
@@ -227,7 +224,7 @@ export function ProductBrowser({
         >
           {children}
         </div>
-      </Card>
+      </div>
 
       <Sheet
         isOpen={isPanelOpen}

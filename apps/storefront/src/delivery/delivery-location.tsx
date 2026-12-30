@@ -17,17 +17,19 @@ export function DeliveryLocation() {
     <>
       <Button
         variant="ghost"
-        className="gap-1.5 px-2 text-left font-normal"
+        className="px-3 text-sm"
         aria-haspopup="dialog"
         onClick={() => setIsOpen(true)}
       >
         <MapPin aria-hidden="true" className="size-5" />
-        <span className="flex flex-col leading-tight">
-          <span className="text-xs text-foreground-muted">Deliver to</span>{' '}
-          <span className="price text-sm font-semibold">
-            {pincode ?? 'Add pincode'}
+        {pincode === null ? (
+          <span className="sr-only 2xl:not-sr-only">Add pincode</span>
+        ) : (
+          <span className="price">
+            <span className="sr-only">Deliver to </span>
+            {pincode}
           </span>
-        </span>
+        )}
       </Button>
       <Dialog
         isOpen={isOpen}

@@ -1,7 +1,7 @@
 'use client';
 
 import useEmblaCarousel from 'embla-carousel-react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { cn } from '../core/cn';
 import { Button } from './button';
@@ -12,8 +12,8 @@ interface CarouselProps {
   slides: { key: string; content: ReactNode }[];
   /** Sets the width of one slide, for example "basis-1/2 md:basis-1/4". */
   slideClassName: string;
-  /** Dots below the slides, for carousels that show one slide at a time. */
-  hasDots?: boolean;
+  /** The title above the slides. The arrow buttons sit next to it. */
+  header: ReactNode;
 }
 
 /** Slides that can be dragged, swiped or moved with the arrow buttons. Never moves by itself. */
@@ -21,7 +21,7 @@ export function Carousel({
   label,
   slides,
   slideClassName,
-  hasDots = false,
+  header,
 }: CarouselProps) {
   const [viewportRef, embla] = useEmblaCarousel({
     align: 'start',
@@ -56,67 +56,50 @@ export function Carousel({
 
   const isAtStart = position.index === 0;
   const isAtEnd = position.index >= position.count - 1;
-  const arrowClass =
-    'absolute top-1/2 z-10 hidden -translate-y-1/2 rounded-full shadow-lg sm:inline-flex';
 
   return (
     <div role="region" aria-roledescription="carousel" aria-label={label}>
-      <div className="relative">
-        {/* The padding leaves room for focus rings and shadows, which would be cut off. */}
-        <div ref={viewportRef} className="-m-1 overflow-hidden p-1">
-          <ul className="-ml-4 flex touch-pan-y">
-            {slides.map((slide) => (
-              <li
-                key={slide.key}
-                className={cn('min-w-0 shrink-0 grow-0 pl-4', slideClassName)}
-              >
-                {slide.content}
-              </li>
-            ))}
-          </ul>
-        </div>
+      <div className="mb-8 flex items-end justify-between gap-4">
+        {header}
         {position.count > 1 && (
-          <>
+          <div className="hidden shrink-0 gap-2 sm:flex">
             <Button
               variant="outline"
               size="icon"
               aria-label={`Previous, ${label}`}
               aria-disabled={isAtStart}
-              className={cn(arrowClass, '-left-3')}
               onClick={() => embla?.scrollPrev()}
             >
-              <ChevronLeft aria-hidden="true" className="size-5" />
+              <ArrowLeft aria-hidden="true" className="size-5" />
             </Button>
             <Button
               variant="outline"
               size="icon"
               aria-label={`Next, ${label}`}
               aria-disabled={isAtEnd}
-              className={cn(arrowClass, '-right-3')}
               onClick={() => embla?.scrollNext()}
             >
-              <ChevronRight aria-hidden="true" className="size-5" />
+              <ArrowRight aria-hidden="true" className="size-5" />
             </Button>
-          </>
+          </div>
         )}
       </div>
-
-      {hasDots && position.count > 1 && (
-        <div className="flex justify-center">
-          {Array.from({ length: position.count }, (_, index) => (
-            <button
-              key={index}
-              type="button"
-              aria-label={`Show slide ${index + 1} of ${position.count}`}
-              aria-current={index === position.index}
-              className="group flex size-11 cursor-pointer items-center justify-center rounded-full"
-              onClick={() => embla?.scrollTo(index)}
+      {/* The padding leaves room for focus rings, which would be cut off. */}
+      <div ref={viewportRef} className="-m-2 overflow-hidden p-2">
+        <ul className="-ml-3 flex touch-pan-y sm:-ml-5">
+          {slides.map((slide) => (
+            <li
+              key={slide.key}
+              className={cn(
+                'min-w-0 shrink-0 grow-0 pl-3 sm:pl-5',
+                slideClassName,
+              )}
             >
-              <span className="size-2.5 rounded-full bg-border-strong transition-transform group-aria-current:scale-140 group-aria-current:bg-primary" />
-            </button>
+              {slide.content}
+            </li>
           ))}
-        </div>
-      )}
+        </ul>
+      </div>
     </div>
   );
 }

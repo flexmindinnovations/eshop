@@ -32,7 +32,7 @@ export function VariantPicker({
   onSelect,
 }: VariantPickerProps) {
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       {getOptionGroups(variants).map((group) => (
         <OptionRadios
           key={group.name}
@@ -57,9 +57,9 @@ function OptionRadios({
 
   return (
     <div>
-      <p className="mb-2">
-        <span id={labelId} className="font-semibold">
-          {group.name}:
+      <p className="mb-3 text-foreground-muted">
+        <span id={labelId} className="font-medium text-foreground">
+          {group.name}
         </span>{' '}
         {selected.options[group.name]}
       </p>
@@ -106,7 +106,7 @@ function OptionRadios({
               value={value}
               aria-label={label}
               className={cn(
-                'tap-target cursor-pointer rounded-lg border border-border-strong bg-surface-raised px-4 font-medium transition-colors hover:border-primary data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=checked]:text-on-primary',
+                'tap-target cursor-pointer rounded-full border border-border-strong bg-surface-raised px-5 font-medium transition-colors hover:border-primary data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=checked]:text-on-primary',
                 !canBuy && 'border-dashed line-through',
               )}
             >

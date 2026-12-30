@@ -1,4 +1,4 @@
-import { ShoppingCart } from 'lucide-react';
+import { ShoppingBag } from 'lucide-react';
 import Link from 'next/link';
 import { Alert } from '../ui/alert';
 import { Button } from '../ui/button';
@@ -6,7 +6,7 @@ import { Button } from '../ui/button';
 export function EmptyCart({ onBrowse }: { onBrowse?: () => void }) {
   return (
     <div className="flex flex-col items-center gap-4 py-16 text-center">
-      <ShoppingCart aria-hidden="true" className="size-12" strokeWidth={1.25} />
+      <ShoppingBag aria-hidden="true" className="size-12" strokeWidth={1.25} />
       <p>Your cart is empty.</p>
       <Button asChild>
         <Link href="/products" onClick={onBrowse}>

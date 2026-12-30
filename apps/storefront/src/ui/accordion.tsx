@@ -29,7 +29,7 @@ export function AccordionTrigger({
     <AccordionPrimitive.Header className="flex">
       <AccordionPrimitive.Trigger
         className={cn(
-          'group flex min-h-12 flex-1 cursor-pointer items-center justify-between gap-4 rounded-md text-left font-sans font-semibold',
+          'group flex min-h-14 flex-1 cursor-pointer items-center justify-between gap-4 rounded-md text-left font-sans font-medium',
           className,
         )}
         {...props}

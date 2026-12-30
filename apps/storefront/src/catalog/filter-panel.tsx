@@ -23,18 +23,18 @@ interface FilterPanelProps {
   onChange: (filters: ProductFilters) => void;
 }
 
-const ALWAYS_OPEN = [
-  'Category',
-  'Price',
-  'Offers and stock',
-  'Brand',
-  'Colour',
-];
+const ALWAYS_OPEN = ['Category', 'Price', 'Colour'];
 
 export function FilterPanel({ filters, facets, onChange }: FilterPanelProps) {
   // Set once, so clearing the last checkbox in a section does not close it.
   const [sectionsOpenAtStart] = useState(() => {
     const namesInUse = filters.options.map((option) => option.split(':')[0]);
+    if (filters.brands.length > 0) {
+      namesInUse.push('Brand');
+    }
+    if (filters.onSale || filters.inStock) {
+      namesInUse.push('Offers and stock');
+    }
     return [...ALWAYS_OPEN, ...namesInUse];
   });
 
@@ -175,7 +175,7 @@ function ResultCount({ count }: { count: number }) {
 }
 
 const rowClass =
-  'flex min-h-11 cursor-pointer items-center gap-3 rounded-md px-1 transition-colors hover:bg-surface-sunken';
+  'flex min-h-11 cursor-pointer items-center gap-3 rounded-md transition-colors hover:text-foreground-muted';
 
 function FilterCheckbox({
   label,
@@ -345,7 +345,7 @@ function PriceFilter({ filters, facets, onChange }: FilterPanelProps) {
           <Input
             inputMode="numeric"
             maxLength={8}
-            className="price mt-1"
+            className="price mt-1.5"
             value={minText}
             aria-invalid={hasError}
             aria-describedby={hasError ? errorId : undefined}
@@ -359,7 +359,7 @@ function PriceFilter({ filters, facets, onChange }: FilterPanelProps) {
           <Input
             inputMode="numeric"
             maxLength={8}
-            className="price mt-1"
+            className="price mt-1.5"
             value={maxText}
             aria-invalid={hasError}
             aria-describedby={hasError ? errorId : undefined}
@@ -419,7 +419,7 @@ function PriceSlider({
   const end = Math.max(start, clamp(max ?? highest));
 
   return (
-    <div className="mb-2 px-1">
+    <div className="mb-3">
       <Slider
         min={lowest}
         max={highest}

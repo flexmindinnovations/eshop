@@ -1,4 +1,3 @@
-import { ChevronRight } from 'lucide-react';
 import Link from 'next/link';
 import type { CategorySummary } from '@eshop/shared-types';
 import { buildProductsHref } from './product-filters';
@@ -46,13 +45,11 @@ export function Breadcrumbs({ trail }: { trail: Breadcrumb[] }) {
           const isCurrent = index === trail.length - 1;
           return (
             <li key={breadcrumb.href} className="flex items-center">
-              {index > 0 && (
-                <ChevronRight aria-hidden="true" className="size-4" />
-              )}
+              {index > 0 && <span aria-hidden="true">/</span>}
               <Link
                 href={breadcrumb.href}
                 aria-current={isCurrent ? 'page' : undefined}
-                className="inline-flex min-h-11 items-center rounded-md px-2 hover:text-link hover:underline aria-[current=page]:text-foreground"
+                className="inline-flex min-h-11 items-center rounded-md px-2 transition-colors hover:text-foreground aria-[current=page]:text-foreground"
               >
                 {breadcrumb.label}
               </Link>

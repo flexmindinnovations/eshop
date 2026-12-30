@@ -11,7 +11,7 @@ const MAX_SWATCHES = 4;
 /** Rows of product cards. Cards use an h3, so the page needs an h2 above them. */
 export function ProductGrid({ products }: { products: ProductCardData[] }) {
   return (
-    <ul className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-4">
+    <ul className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 sm:gap-y-12 md:grid-cols-3 2xl:grid-cols-4">
       {products.map((product) => (
         <li key={product.slug}>
           <ProductCard product={product} />
@@ -21,18 +21,19 @@ export function ProductGrid({ products }: { products: ProductCardData[] }) {
   );
 }
 
+/** A large picture with a few quiet lines below it. No box: the picture is the card. */
 export function ProductCard({ product }: { product: ProductCardData }) {
   const hiddenColours = product.colours.length - MAX_SWATCHES;
 
   // The link covers the whole card, so the focus outline goes around the card as well.
   return (
-    <article className="group relative flex h-full flex-col overflow-hidden rounded-xl border border-border bg-surface-raised outline-offset-2 transition-shadow hover:shadow-lg has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-focus">
-      <div className="relative overflow-hidden">
+    <article className="group relative flex h-full flex-col rounded-3xl outline-offset-4 has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-focus">
+      <div className="relative overflow-hidden rounded-3xl">
         <ProductVisual
           productSlug={product.slug}
           imageUrl={product.image_url}
           colour={product.colours[0]}
-          className="aspect-square w-full *:transition-transform *:duration-slow group-hover:*:scale-105"
+          className="aspect-[4/5] w-full *:transition-transform *:duration-slow *:ease-standard group-hover:*:scale-106"
         />
         {!product.in_stock && (
           <Badge variant="danger" className="absolute bottom-3 left-3">
@@ -41,11 +42,8 @@ export function ProductCard({ product }: { product: ProductCardData }) {
         )}
       </div>
 
-      <div className="flex flex-1 flex-col gap-1 p-3 sm:p-4">
-        <p className="text-xs font-semibold tracking-wide text-foreground-muted uppercase">
-          {product.brand}
-        </p>
-        <h3 className="line-clamp-2 font-sans text-sm font-medium sm:text-base">
+      <div className="flex flex-1 flex-col pt-4">
+        <h3 className="line-clamp-2 font-sans text-sm leading-snug font-medium sm:text-base">
           <Link
             href={`/products/${product.slug}`}
             className="after:absolute after:inset-0 focus-visible:shadow-none focus-visible:outline-none"
@@ -53,36 +51,36 @@ export function ProductCard({ product }: { product: ProductCardData }) {
             {product.name}
           </Link>
         </h3>
-        <div className="mt-auto pt-2">
+        <p className="mt-1 text-sm text-foreground-muted">{product.brand}</p>
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
           <ProductPrice
             pricePaise={product.price_paise}
             compareAtPricePaise={product.compare_at_price_paise}
             isLowest={product.has_price_range}
           />
-          {/* Always takes up space, so prices in one row of cards line up. */}
-          <div className="mt-2 flex h-5 items-center gap-1.5">
-            {product.colours.length > 0 && (
+          {product.colours.length > 0 && (
+            <div className="flex h-5 items-center gap-1.5">
               <span className="sr-only">
                 Colours: {product.colours.join(', ')}
               </span>
-            )}
-            {product.colours.slice(0, MAX_SWATCHES).map((colour) => (
-              <span
-                key={colour}
-                aria-hidden="true"
-                className="size-4 rounded-full border border-border-strong"
-                style={{ backgroundColor: getSwatchColour(colour) }}
-              />
-            ))}
-            {hiddenColours > 0 && (
-              <span
-                aria-hidden="true"
-                className="text-xs text-foreground-muted"
-              >
-                +{hiddenColours}
-              </span>
-            )}
-          </div>
+              {product.colours.slice(0, MAX_SWATCHES).map((colour) => (
+                <span
+                  key={colour}
+                  aria-hidden="true"
+                  className="size-3.5 rounded-full border border-border-strong"
+                  style={{ backgroundColor: getSwatchColour(colour) }}
+                />
+              ))}
+              {hiddenColours > 0 && (
+                <span
+                  aria-hidden="true"
+                  className="text-xs text-foreground-muted"
+                >
+                  +{hiddenColours}
+                </span>
+              )}
+            </div>
+          )}
         </div>
       </div>
 
@@ -90,7 +88,7 @@ export function ProductCard({ product }: { product: ProductCardData }) {
       <WishlistButton
         productSlug={product.slug}
         productName={product.name}
-        className="absolute top-2 right-2 z-10"
+        className="absolute top-3 right-3 z-10"
       />
     </article>
   );

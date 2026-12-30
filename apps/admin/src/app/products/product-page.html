@@ -1,16 +1,16 @@
 <a
   routerLink="/products"
-  class="tap-target inline-flex items-center text-link underline"
+  class="tap-target inline-flex items-center text-foreground-muted hover:text-foreground hover:underline"
   >All products</a
 >
 
 @if (product.error(); as error) {
-<h1 class="mb-4 text-3xl">Product</h1>
+<h1 class="mb-4 text-4xl">Product</h1>
 <admin-error-notice [message]="errorMessage(error)" />
 } @else if (product.hasValue()) { @let details = product.value();
 
 <div class="mb-6 flex flex-wrap items-center gap-4">
-  <h1 class="text-3xl">{{ details.name }}</h1>
+  <h1 class="text-4xl">{{ details.name }}</h1>
   <admin-status-badge
     [label]="statuses[details.status].label"
     [tone]="statuses[details.status].tone"
@@ -35,7 +35,7 @@
 
   <section
     aria-labelledby="variants-heading"
-    class="overflow-hidden rounded-xl border border-border bg-surface-raised"
+    class="overflow-hidden rounded-3xl border border-border bg-surface-raised"
   >
     <div class="flex flex-wrap items-center justify-between gap-4 p-6">
       <h2 id="variants-heading" class="text-xl">Variants</h2>
@@ -46,7 +46,7 @@
       }
     </div>
     <div
-      class="overflow-x-auto"
+      class="relative overflow-x-auto"
       role="region"
       aria-label="Variants table"
       tabindex="0"
@@ -137,7 +137,7 @@
 
   <section
     aria-labelledby="details-heading"
-    class="rounded-xl border border-border bg-surface-raised p-6"
+    class="rounded-3xl border border-border bg-surface-raised p-6"
   >
     <h2 id="details-heading" class="mb-6 text-xl">Details</h2>
     <admin-product-form
@@ -148,6 +148,6 @@
   </section>
 </div>
 } @else {
-<h1 class="mb-4 text-3xl">Product</h1>
+<h1 class="mb-4 text-4xl">Product</h1>
 <mat-progress-bar mode="indeterminate" aria-label="Loading the product" />
 }

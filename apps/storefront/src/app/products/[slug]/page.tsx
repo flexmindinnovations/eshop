@@ -61,10 +61,12 @@ export default async function ProductPage({ params }: ProductPageProps) {
   );
 
   return (
-    <div className="page-width space-y-4 pt-2 pb-6">
-      <Breadcrumbs trail={trail} />
-      {/* The key resets the chosen variant when the shopper opens another product. */}
-      <ProductView key={product.slug} product={product} />
+    <div className="page-width space-y-section pt-4 pb-section">
+      <div>
+        <Breadcrumbs trail={trail} />
+        {/* The key resets the chosen variant when the shopper opens another product. */}
+        <ProductView key={product.slug} product={product} />
+      </div>
       <ProductShelf
         title="Similar products"
         products={similar}

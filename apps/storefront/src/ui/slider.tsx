@@ -27,7 +27,7 @@ export function Slider({
       )}
       {...props}
     >
-      <SliderPrimitive.Track className="relative h-1.5 w-full grow overflow-hidden rounded-full bg-border">
+      <SliderPrimitive.Track className="relative h-1 w-full grow overflow-hidden rounded-full bg-border">
         <SliderPrimitive.Range className="absolute h-full bg-primary" />
       </SliderPrimitive.Track>
       {thumbLabels.map((label, index) => (
@@ -35,7 +35,7 @@ export function Slider({
           key={label}
           aria-label={label}
           aria-valuetext={formatValue(value[index])}
-          className="block size-6 cursor-grab rounded-full border-2 border-primary bg-surface-raised shadow-sm active:cursor-grabbing"
+          className="block size-5 cursor-grab rounded-full border-2 border-primary bg-surface-raised shadow-sm active:cursor-grabbing"
         />
       ))}
     </SliderPrimitive.Root>

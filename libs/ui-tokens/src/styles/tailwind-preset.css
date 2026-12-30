@@ -19,18 +19,7 @@
  * data-theme="dark" change colour.
  */
 @theme inline {
-  /* Colour scales: bg-brand-700, text-accent-600 */
-  --color-brand-50: var(--es-brand-50);
-  --color-brand-100: var(--es-brand-100);
-  --color-brand-200: var(--es-brand-200);
-  --color-brand-300: var(--es-brand-300);
-  --color-brand-400: var(--es-brand-400);
-  --color-brand-500: var(--es-brand-500);
-  --color-brand-600: var(--es-brand-600);
-  --color-brand-700: var(--es-brand-700);
-  --color-brand-800: var(--es-brand-800);
-  --color-brand-900: var(--es-brand-900);
-  --color-brand-950: var(--es-brand-950);
+  /* Colour scales: bg-accent-500, text-accent-700 */
   --color-accent-50: var(--es-accent-50);
   --color-accent-100: var(--es-accent-100);
   --color-accent-200: var(--es-accent-200);
@@ -72,8 +61,13 @@
   --color-danger-subtle: var(--es-danger-subtle);
   --color-danger-hover: var(--es-danger-hover);
   --color-on-danger: var(--es-on-danger);
-  --color-on-mesh: var(--es-on-mesh);
-  --color-on-mesh-muted: var(--es-on-mesh-muted);
+  --color-offer: var(--es-offer);
+  --color-stage-orange: var(--es-stage-orange);
+  --color-stage-pink: var(--es-stage-pink);
+  --color-stage-yellow: var(--es-stage-yellow);
+  --color-stage-blue: var(--es-stage-blue);
+  --color-on-stage: var(--es-on-stage);
+  --color-tile: var(--es-tile);
   --color-focus: var(--es-focus);
 
   /* Fonts: font-heading, font-sans */
@@ -93,8 +87,10 @@
   --text-xl--line-height: var(--es-leading-snug);
   --text-2xl: var(--es-text-2xl);
   --text-2xl--line-height: var(--es-leading-snug);
+  --text-2xl--letter-spacing: -0.02em;
   --text-3xl: var(--es-text-3xl);
   --text-3xl--line-height: var(--es-leading-snug);
+  --text-3xl--letter-spacing: -0.025em;
   --text-4xl: var(--es-text-4xl);
   --text-4xl--line-height: var(--es-leading-tight);
   --text-4xl--letter-spacing: var(--es-tracking-heading);

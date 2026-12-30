@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: 'Your cart' };
 
 export default function CartPage() {
   return (
-    <div className="page-width space-y-4 py-6">
+    <div className="page-width space-y-section pt-10 pb-section">
       <CartView />
       <RecentlyViewed />
     </div>

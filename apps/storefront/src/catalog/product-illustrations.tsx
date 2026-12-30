@@ -6,10 +6,10 @@ import type { ReactNode } from 'react';
  */
 type Illustration = (colour: string) => ReactNode;
 
-const INK = '#0f172a';
+const INK = '#0a0a0a';
 const outline = {
   stroke: INK,
-  strokeOpacity: 0.35,
+  strokeOpacity: 0.14,
   strokeWidth: 1.5,
   strokeLinejoin: 'round',
   strokeLinecap: 'round',
@@ -224,7 +224,7 @@ const sneakers: Illustration = (colour) => (
       fill="#ffffff"
       {...outline}
     />
-    <path d="M22 140h156" stroke="#c13290" strokeWidth="3" />
+    <path d="M22 140h156" stroke="#0a0a0a" strokeWidth="3" />
     <path
       d="m74 78 14-8M84 88l14-8M94 98l14-8M104 106l12-9"
       stroke="#ffffff"
@@ -347,7 +347,7 @@ const trailSandals: Illustration = (colour) => {
       />
       <path
         d="M46 40h14v17H46ZM46 73h14v13H46ZM48 127h14v13H48Z"
-        fill="#2ec5d4"
+        fill="#a8c8ff"
         {...outline}
       />
     </>
@@ -455,13 +455,13 @@ const bedsheets: Illustration = (colour) => (
         />
       </g>
     ))}
-    <path d="M88 36h26v132H88Z" fill="#c13290" fillOpacity="0.9" />
+    <path d="M88 36h26v132H88Z" fill="#f54e16" fillOpacity="0.9" />
     <path
       d="M36 64c0-18 10-30 26-30h78c16 0 26 12 26 30Z"
       fill={colour}
       {...outline}
     />
-    <path d="M88 34h26v30H88Z" fill="#c13290" fillOpacity="0.9" />
+    <path d="M88 34h26v30H88Z" fill="#f54e16" fillOpacity="0.9" />
   </>
 );
 
@@ -483,13 +483,13 @@ const quilt: Illustration = (colour) => (
       [55, 100, 145].map((y) => (
         <g key={`${x}-${y}`}>
           <circle cx={x} cy={y} r="7" fill="#ffffff" fillOpacity="0.85" />
-          <circle cx={x} cy={y} r="3" fill="#df58ac" />
+          <circle cx={x} cy={y} r="3" fill="#ff7f52" />
         </g>
       )),
     )}
     <path
       d="M170 120v36c0 8-6 14-14 14h-50c40-4 56-20 64-50Z"
-      fill="#fed0e9"
+      fill="#ffe5da"
       {...outline}
     />
   </>
@@ -599,7 +599,7 @@ const earbuds: Illustration = (colour) => (
       fillOpacity="0.35"
     />
     <ellipse cx="100" cy="114" rx="60" ry="9" fill="#565a61" />
-    <circle cx="100" cy="142" r="3.5" fill="#2ec5d4" />
+    <circle cx="100" cy="142" r="3.5" fill="#a8c8ff" />
     {[72, 128].map((x) => (
       <g key={x}>
         <rect
@@ -683,8 +683,8 @@ const charger: Illustration = () => (
     <rect x="80" y="82" width="40" height="13" rx="6.5" fill="#343940" />
     <rect x="80" y="104" width="40" height="13" rx="6.5" fill="#343940" />
     <rect x="80" y="127" width="40" height="17" rx="2" fill="#343940" />
-    <rect x="86" y="131" width="28" height="6" fill="#2ec5d4" />
-    <circle cx="100" cy="68" r="3" fill="#05a5b3" />
+    <rect x="86" y="131" width="28" height="6" fill="#a8c8ff" />
+    <circle cx="100" cy="68" r="3" fill="#5b8def" />
   </>
 );
 
@@ -751,7 +751,7 @@ const laptopStand: Illustration = (colour) => (
   <>
     {groundShadow(170, 160)}
     <path d="m44 42 104-14 12 74-104 16Z" fill="#343940" {...outline} />
-    <path d="m51 48 91-12 10 60-91 14Z" fill="#05a5b3" />
+    <path d="m51 48 91-12 10 60-91 14Z" fill="#5b8def" />
     <path d="m51 48 91-12 3 17-90 40Z" {...shine} />
     <path d="m40 124 130-22 6 10-132 24Z" fill="#cfd5db" {...outline} />
     <path

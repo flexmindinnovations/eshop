@@ -35,17 +35,17 @@ export function Dialog({
       }}
     >
       <DialogPrimitive.Portal>
-        <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/50 data-[state=closed]:animate-fade-out data-[state=open]:animate-fade-in" />
+        <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/40 data-[state=closed]:animate-fade-out data-[state=open]:animate-fade-in" />
         {/* This layer does the centring, so the panel's transform is free to animate. */}
         <div className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center p-4">
           <DialogPrimitive.Content
             {...focusHandlers}
-            className="popover-motion pointer-events-auto relative max-h-full w-full max-w-md overflow-y-auto rounded-2xl bg-surface-raised p-6 text-foreground shadow-2xl"
+            className="popover-motion pointer-events-auto relative max-h-full w-full max-w-md overflow-y-auto rounded-3xl bg-surface-raised p-6 sm:p-8 text-foreground shadow-2xl"
           >
             <DialogPrimitive.Title
               ref={titleRef}
               tabIndex={-1}
-              className="pr-10 text-xl focus-visible:shadow-none focus-visible:outline-none"
+              className="pr-10 text-2xl focus-visible:shadow-none focus-visible:outline-none"
             >
               {title}
             </DialogPrimitive.Title>

@@ -5,84 +5,102 @@
   >Skip to content</a
 >
 
-<header
-  class="glass-strong sticky top-0 z-10 flex flex-wrap items-center gap-x-6 gap-y-1 px-gutter py-2"
->
-  <span class="font-heading text-lg font-bold">eShop admin</span>
-
-  <nav aria-label="Main" class="order-last w-full sm:order-none sm:w-auto">
-    <ul class="flex flex-wrap gap-1">
-      <li>
-        <a
-          routerLink="/orders"
-          routerLinkActive="bg-primary-subtle text-on-primary-subtle"
-          ariaCurrentWhenActive="page"
-          class="tap-target flex items-center gap-2 rounded-lg px-2 sm:px-3 font-medium hover:underline"
-        >
-          <svg
-            lucideReceiptIndianRupee
-            size="18"
-            class="hidden sm:block"
-            aria-hidden="true"
-          ></svg>
-          Orders
-        </a>
-      </li>
-      <li>
-        <a
-          routerLink="/products"
-          routerLinkActive="bg-primary-subtle text-on-primary-subtle"
-          ariaCurrentWhenActive="page"
-          class="tap-target flex items-center gap-2 rounded-lg px-2 sm:px-3 font-medium hover:underline"
-        >
-          <svg
-            lucidePackage
-            size="18"
-            class="hidden sm:block"
-            aria-hidden="true"
-          ></svg>
-          Products
-        </a>
-      </li>
-      <li>
-        <a
-          routerLink="/inventory"
-          routerLinkActive="bg-primary-subtle text-on-primary-subtle"
-          ariaCurrentWhenActive="page"
-          class="tap-target flex items-center gap-2 rounded-lg px-2 sm:px-3 font-medium hover:underline"
-        >
-          <svg
-            lucideWarehouse
-            size="18"
-            class="hidden sm:block"
-            aria-hidden="true"
-          ></svg>
-          Inventory
-        </a>
-      </li>
-    </ul>
-  </nav>
-
-  <div class="ml-auto flex items-center gap-2">
-    @if (auth.user(); as user) {
-    <span class="hidden text-sm text-foreground-muted md:inline"
-      >{{ user.name }}</span
+<div class="lg:grid lg:grid-cols-[15rem_minmax(0,1fr)]">
+  <!-- A bar at the top on small screens, a sidebar on large ones. -->
+  <header
+    class="sticky top-0 z-10 flex flex-wrap items-center gap-x-6 gap-y-1 border-b border-border bg-surface px-gutter py-3 lg:h-dvh lg:flex-col lg:flex-nowrap lg:items-stretch lg:gap-8 lg:overflow-y-auto lg:border-r lg:border-b-0 lg:px-4 lg:py-6"
+  >
+    <span
+      class="font-heading text-xl font-bold tracking-tighter lg:px-3.5 lg:text-2xl"
+      >eShop
+      <span
+        class="font-sans text-sm font-normal tracking-normal text-foreground-muted"
+        >admin</span
+      ></span
     >
-    }
-    <button matButton type="button" (click)="signOut()">
-      <span class="flex items-center gap-2">
-        <svg lucideLogOut size="18" aria-hidden="true"></svg>
-        Sign out
-      </span>
-    </button>
-  </div>
-</header>
 
-<main
-  id="main"
-  tabindex="-1"
-  class="mx-auto max-w-7xl px-gutter py-8 outline-none"
-  #main
->
-  <router-outlet />
-</main>
+    <nav aria-label="Main" class="order-last w-full sm:order-none sm:w-auto">
+      <ul class="flex flex-wrap gap-1 lg:flex-col">
+        <li>
+          <a
+            routerLink="/orders"
+            routerLinkActive="bg-primary text-on-primary"
+            #ordersLink="routerLinkActive"
+            ariaCurrentWhenActive="page"
+            class="tap-target flex items-center gap-3 rounded-full px-3.5 font-medium transition-colors"
+            [class.hover:bg-surface-sunken]="!ordersLink.isActive"
+          >
+            <svg
+              lucideReceiptIndianRupee
+              size="18"
+              class="hidden sm:block"
+              aria-hidden="true"
+            ></svg>
+            Orders
+          </a>
+        </li>
+        <li>
+          <a
+            routerLink="/products"
+            routerLinkActive="bg-primary text-on-primary"
+            #productsLink="routerLinkActive"
+            ariaCurrentWhenActive="page"
+            class="tap-target flex items-center gap-3 rounded-full px-3.5 font-medium transition-colors"
+            [class.hover:bg-surface-sunken]="!productsLink.isActive"
+          >
+            <svg
+              lucidePackage
+              size="18"
+              class="hidden sm:block"
+              aria-hidden="true"
+            ></svg>
+            Products
+          </a>
+        </li>
+        <li>
+          <a
+            routerLink="/inventory"
+            routerLinkActive="bg-primary text-on-primary"
+            #inventoryLink="routerLinkActive"
+            ariaCurrentWhenActive="page"
+            class="tap-target flex items-center gap-3 rounded-full px-3.5 font-medium transition-colors"
+            [class.hover:bg-surface-sunken]="!inventoryLink.isActive"
+          >
+            <svg
+              lucideWarehouse
+              size="18"
+              class="hidden sm:block"
+              aria-hidden="true"
+            ></svg>
+            Inventory
+          </a>
+        </li>
+      </ul>
+    </nav>
+
+    <div
+      class="ml-auto flex items-center gap-2 lg:mt-auto lg:ml-0 lg:flex-col lg:items-start"
+    >
+      @if (auth.user(); as user) {
+      <span class="hidden text-sm text-foreground-muted md:inline lg:px-3.5"
+        >{{ user.name }}</span
+      >
+      }
+      <button matButton type="button" (click)="signOut()">
+        <span class="flex items-center gap-2">
+          <svg lucideLogOut size="18" aria-hidden="true"></svg>
+          Sign out
+        </span>
+      </button>
+    </div>
+  </header>
+
+  <main
+    id="main"
+    tabindex="-1"
+    class="w-full max-w-7xl px-gutter py-8 outline-none lg:py-12"
+    #main
+  >
+    <router-outlet />
+  </main>
+</div>

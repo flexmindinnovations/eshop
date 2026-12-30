@@ -49,23 +49,23 @@ export function Sheet({
       }}
     >
       <DialogPrimitive.Portal>
-        <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/50 data-[state=closed]:animate-fade-out data-[state=open]:animate-fade-in" />
+        <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/40 data-[state=closed]:animate-fade-out data-[state=open]:animate-fade-in" />
         <DialogPrimitive.Content
           {...focusHandlers}
           aria-describedby={undefined}
           className={cn(
-            'fixed inset-y-0 z-50 flex w-[calc(100%-2rem)] max-w-md flex-col bg-surface-raised text-foreground shadow-2xl',
+            'fixed inset-y-2 z-50 flex w-[calc(100%-1rem)] max-w-md flex-col overflow-hidden rounded-3xl bg-surface-raised text-foreground shadow-2xl',
             side === 'right' &&
-              'right-0 data-[state=closed]:animate-slide-out-right data-[state=open]:animate-slide-in-right',
+              'right-2 data-[state=closed]:animate-slide-out-right data-[state=open]:animate-slide-in-right',
             side === 'left' &&
-              'left-0 data-[state=closed]:animate-slide-out-left data-[state=open]:animate-slide-in-left',
+              'left-2 data-[state=closed]:animate-slide-out-left data-[state=open]:animate-slide-in-left',
           )}
         >
-          <div className="flex items-center justify-between gap-4 border-b border-border py-2 pr-2 pl-5">
+          <div className="flex items-center justify-between gap-4 py-3 pr-3 pl-6">
             <DialogPrimitive.Title
               ref={headingRef}
               tabIndex={-1}
-              className="text-xl focus-visible:shadow-none focus-visible:outline-none"
+              className="text-2xl focus-visible:shadow-none focus-visible:outline-none"
             >
               {title}
             </DialogPrimitive.Title>
@@ -79,11 +79,11 @@ export function Sheet({
               </Button>
             </DialogPrimitive.Close>
           </div>
-          <div className="flex-1 overflow-y-auto overscroll-contain px-5 py-3">
+          <div className="flex-1 overflow-y-auto overscroll-contain px-6 py-2">
             {children}
           </div>
           {footer !== undefined && (
-            <div className="border-t border-border px-5 py-4">{footer}</div>
+            <div className="border-t border-border px-6 py-5">{footer}</div>
           )}
         </DialogPrimitive.Content>
       </DialogPrimitive.Portal>
