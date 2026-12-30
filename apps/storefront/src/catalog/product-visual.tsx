@@ -27,15 +27,14 @@ export function ProductVisual({
   className,
 }: ProductVisualProps) {
   if (imageUrl) {
+    // Fills the tile, so every card looks the same. The product page shows photos whole.
     return (
-      <div
-        className={cn(
-          'flex items-center justify-center overflow-hidden',
-          isOnStage ? 'rounded-3xl' : 'bg-white',
-          className,
-        )}
-      >
-        <ProductImage src={imageUrl} alt="" className="size-full" />
+      <div className={cn('overflow-hidden rounded-3xl bg-tile', className)}>
+        <ProductImage
+          src={imageUrl}
+          alt=""
+          className="size-full object-cover"
+        />
       </div>
     );
   }

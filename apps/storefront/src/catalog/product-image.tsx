@@ -9,7 +9,7 @@ interface ProductImageProps {
   className?: string;
 }
 
-/** A photo from the API, shown whole whatever its shape. */
+/** A photo from the API. Shown whole, unless the class name says "object-cover". */
 export function ProductImage({
   src,
   alt,
