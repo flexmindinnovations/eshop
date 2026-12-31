@@ -17,6 +17,7 @@ import {
 import type { ProductFacets, ProductSort } from '@eshop/shared-types';
 import { formatPrice } from '@eshop/utils';
 import { cn } from '../core/cn';
+import { onLeavingPage } from '../core/leaving-page';
 import { keepPlaceFor } from '../core/kept-places';
 import { useReportPending } from '../core/pending-navigation';
 import { useFitWindow } from '../core/use-fit-window';
@@ -145,6 +146,9 @@ export function ProductBrowser({
     const timer = setTimeout(applyDraft, APPLY_DELAY_MS);
     return () => clearTimeout(timer);
   }, [draft]);
+
+  // A pick that still waits must not bring the shopper back from the page they asked for.
+  useEffect(() => onLeavingPage(() => setDraft(null)), []);
 
   const isOwnRequest = loadedHref === requestedHref;
   const lastHref = useRef(loadedHref);

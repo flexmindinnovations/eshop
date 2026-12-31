@@ -3,6 +3,7 @@
 import NextLink, { useLinkStatus } from 'next/link';
 import type { ComponentProps } from 'react';
 import { useReportPending } from '../core/pending-navigation';
+import { reportLeavingPage } from '../core/leaving-page';
 import { startSkeletonDelay } from '../core/skeleton-delay';
 
 type LinkProps = ComponentProps<typeof NextLink>;
@@ -15,6 +16,7 @@ type NavigateHandler = NonNullable<LinkProps['onNavigate']>;
 export function Link({ children, onNavigate, ...props }: LinkProps) {
   const handleNavigate: NavigateHandler = (event) => {
     startSkeletonDelay();
+    reportLeavingPage();
     onNavigate?.(event);
   };
 
