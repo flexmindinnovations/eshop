@@ -236,6 +236,32 @@ Before you deploy the storefront image, set the repository variables `NEXT_PUBLI
 `NEXT_PUBLIC_RAZORPAY_KEY_ID` in GitHub under Settings > Secrets and variables > Actions > Variables.
 Nothing is deployed to a server yet.
 
+## Vercel
+
+`vercel.json` describes one Vercel project on one domain. It has not been deployed yet.
+
+| Part         | Kind                  | Address                           |
+| ------------ | --------------------- | --------------------------------- |
+| `storefront` | Service (Next.js)     | `/`                               |
+| `admin`      | Service (static)      | `/admin`                          |
+| `api`        | Service (FastAPI)     | `/api`                            |
+| `worker`     | Daemon (beta, Docker) | none, and only runs in production |
+
+The storefront's server calls the API through a binding, which sets `API_INTERNAL_URL`. Browsers use `/api`.
+
+Set these in the Vercel project:
+
+- `DATABASE_URL` (`postgresql+asyncpg://...`) and `REDIS_URL`, from hosted services.
+- `AUTH_JWT_SECRET`, at least 32 random characters.
+- `STOREFRONT_URL` and `API_CORS_ORIGINS`, the shop's public address. The worker needs the first one.
+- `MEILI_URL`, `MEILI_MASTER_KEY`, the `SMTP_` settings and the `RAZORPAY_` keys.
+- `NEXT_PUBLIC_RAZORPAY_KEY_ID`, the same as `RAZORPAY_KEY_ID`.
+
+Run `uv run alembic upgrade head` against the database from your own computer. A deployment does not do it.
+
+**Not working on Vercel yet:** photo and video uploads. The files have nowhere to stay, and a request is
+limited to 4.5 MB. `app/core/storage.py` needs a cloud store first.
+
 ## Changing the API
 
 The Pydantic models in `apps/api` are the source of truth. After changing one, run

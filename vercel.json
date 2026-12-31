@@ -1,0 +1,54 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "regions": ["bom1"],
+  "services": {
+    "storefront": {
+      "root": ".",
+      "framework": "nextjs",
+      "buildCommand": "NEXT_PUBLIC_API_URL=/api pnpm nx build storefront",
+      "outputDirectory": "apps/storefront/.next",
+      "bindings": [
+        {
+          "type": "service",
+          "service": "api",
+          "format": "url",
+          "env": "API_INTERNAL_URL"
+        }
+      ]
+    },
+    "admin": {
+      "root": ".",
+      "framework": "angular",
+      "buildCommand": "sh tools/vercel-build-admin.sh",
+      "outputDirectory": "dist/vercel-admin",
+      "rewrites": [
+        { "source": "/admin", "destination": "/admin/index.html" },
+        { "source": "/admin/(.*)", "destination": "/admin/index.html" }
+      ]
+    },
+    "api": {
+      "root": "apps/api",
+      "framework": "fastapi",
+      "entrypoint": "app.main:app",
+      "routes": [
+        {
+          "src": "/api/(.*)",
+          "transforms": [{ "type": "request.path", "op": "set", "args": "/$1" }]
+        }
+      ]
+    }
+  },
+  "daemons": {
+    "worker": {
+      "root": "apps/api",
+      "entrypoint": "Dockerfile.vercel-worker",
+      "instances": { "bom1": 1 }
+    }
+  },
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": { "service": "api" } },
+    { "source": "/admin", "destination": { "service": "admin" } },
+    { "source": "/admin/(.*)", "destination": { "service": "admin" } },
+    { "source": "/(.*)", "destination": { "service": "storefront" } }
+  ]
+}
