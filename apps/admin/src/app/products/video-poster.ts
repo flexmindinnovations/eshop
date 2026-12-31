@@ -31,7 +31,8 @@ export async function captureVideoPoster(file: File): Promise<Blob | null> {
       .getContext('2d')
       ?.drawImage(video, 0, 0, canvas.width, canvas.height);
     return await new Promise<Blob | null>((resolve) => {
-      canvas.toBlob(resolve, 'image/jpeg', 0.9);
+      // A browser that cannot write WebP gives a PNG. The API turns that into WebP.
+      canvas.toBlob(resolve, 'image/webp', 0.9);
     });
   } catch {
     return null;
