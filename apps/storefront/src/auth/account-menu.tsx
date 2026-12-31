@@ -50,7 +50,7 @@ function SignedInMenu({ user }: { user: AccountUser }) {
         <Button variant="ghost" className="group px-3">
           <UserRound aria-hidden="true" className="size-5" />
           <span className="sr-only">Account of </span>
-          <span className="sr-only md:not-sr-only md:max-w-44 md:truncate">
+          <span className="sr-only md:not-sr-only md:max-w-24 md:truncate lg:max-w-44">
             {user.full_name}
           </span>
           <ChevronDown
