@@ -91,6 +91,11 @@ export function MobileMenu({ departments }: { departments: Department[] }) {
                 Your wishlist
               </Link>
             </li>
+            <li>
+              <Link href="/account" className={linkClass} onClick={close}>
+                Your account
+              </Link>
+            </li>
           </ul>
         </nav>
       </Sheet>

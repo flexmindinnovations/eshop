@@ -1,4 +1,5 @@
 import { Heart } from 'lucide-react';
+import { AccountLink } from '../auth/account-link';
 import { CartButton } from '../cart/cart-button';
 import { cn } from '../core/cn';
 import { DeliveryLocation } from '../delivery/delivery-location';
@@ -56,6 +57,7 @@ export function Header({ departments, festival }: HeaderProps) {
           <div className="hidden sm:block lg:hidden xl:block">
             <DeliveryLocation />
           </div>
+          <AccountLink />
           <Button asChild variant="ghost" size="icon">
             <Link href="/wishlist" aria-label="Wishlist">
               <Heart aria-hidden="true" className="size-5" />

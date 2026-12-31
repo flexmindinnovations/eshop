@@ -94,6 +94,7 @@ def build_order(
     idempotency_key: str,
     request: CheckoutRequest,
     variants: dict[uuid.UUID, ProductVariant],
+    user_id: uuid.UUID | None,
 ) -> Order:
     items = []
     for requested in request.items:
@@ -112,6 +113,7 @@ def build_order(
 
     subtotal_paise = sum(item.line_total_paise for item in items)
     return Order(
+        user_id=user_id,
         idempotency_key=idempotency_key,
         customer_email=request.email,
         customer_phone=request.phone,
@@ -137,7 +139,10 @@ async def reserve_order_stock(session: AsyncSession, order: Order) -> None:
 
 
 async def place_order(
-    session: AsyncSession, idempotency_key: str, request: CheckoutRequest
+    session: AsyncSession,
+    idempotency_key: str,
+    request: CheckoutRequest,
+    user_id: uuid.UUID | None,
 ) -> Order:
     """Step 1: save the order with its stock reserved, or return the one this key made before."""
     order = await find_order_by_key(session, idempotency_key)
@@ -147,7 +152,8 @@ async def place_order(
             raise CheckoutError(
                 CheckoutProblemCode.NOT_DELIVERABLE, "We do not deliver to this pincode"
             )
-        order = build_order(idempotency_key, request, await load_variants(session, request))
+        variants = await load_variants(session, request)
+        order = build_order(idempotency_key, request, variants, user_id)
         if order.total_paise != request.expected_total_paise:
             raise CheckoutError(
                 CheckoutProblemCode.TOTAL_CHANGED, "Prices changed. Review the cart and try again"
@@ -208,8 +214,9 @@ async def start_checkout(
     razorpay: RazorpayClient,
     idempotency_key: str,
     request: CheckoutRequest,
+    user_id: uuid.UUID | None = None,
 ) -> CheckoutResponse:
-    order = await place_order(session, idempotency_key, request)
+    order = await place_order(session, idempotency_key, request, user_id)
     payment = await session.scalar(select(Payment).where(Payment.order_id == order.id))
     if payment is None:
         raise LookupError(f"Order {order.id} has no payment")

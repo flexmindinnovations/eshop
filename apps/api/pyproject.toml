@@ -13,6 +13,9 @@ dependencies = [
   "pydantic-settings",
   "sqlalchemy[asyncio]>=2.0.40,<2.1",
   "uvicorn[standard]",
+  "pyjwt>=2.10",
+  "argon2-cffi>=25.1",
+  "redis>=6",
 ]
 
 [dependency-groups]

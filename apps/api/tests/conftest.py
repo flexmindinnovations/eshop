@@ -15,8 +15,10 @@ from sqlalchemy import URL, make_url, text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.pool import NullPool
 
+from app.auth.rate_limit import get_rate_limiter
 from app.core.config import settings
 from app.core.database import get_session
+from app.core.errors import TooManyAttemptsError
 from app.main import app
 from app.models import Base
 from app.payments.razorpay_client import get_razorpay_client
@@ -101,6 +103,21 @@ async def session_factory(
     await engine.dispose()
 
 
+class FakeRateLimiter:
+    """Counts attempts in memory, so the tests need no Redis."""
+
+    def __init__(self) -> None:
+        self.attempts: dict[str, int] = {}
+
+    async def count_attempt(self, key: str, limit: int, window_seconds: int) -> None:
+        self.attempts[key] = self.attempts.get(key, 0) + 1
+        if self.attempts[key] > limit:
+            raise TooManyAttemptsError(window_seconds)
+
+    async def forget_attempts(self, key: str) -> None:
+        self.attempts.pop(key, None)
+
+
 @pytest.fixture
 def razorpay() -> FakeRazorpay:
     return FakeRazorpay()
@@ -121,6 +138,8 @@ async def shop_client(
     monkeypatch.setattr(settings, "razorpay_webhook_secret", SecretStr(WEBHOOK_SECRET))
     app.dependency_overrides[get_session] = new_session
     app.dependency_overrides[get_razorpay_client] = razorpay.client
+    limiter = FakeRateLimiter()
+    app.dependency_overrides[get_rate_limiter] = lambda: limiter
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
         yield client
     app.dependency_overrides.clear()

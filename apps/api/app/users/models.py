@@ -1,7 +1,8 @@
 import uuid
+from datetime import datetime
 from enum import StrEnum
 
-from sqlalchemy import Enum, Index, String, func
+from sqlalchemy import DateTime, Enum, Index, String, func
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.base import Base, TimestampMixin
@@ -14,11 +15,7 @@ class UserRole(StrEnum):
 
 
 class User(TimestampMixin, Base):
-    """A customer or staff account.
-
-    There is no password or external login column yet. The choice between Clerk and our own
-    OAuth2 + JWT login decides which one is needed.
-    """
+    """A customer or staff account. The email is saved in lower case."""
 
     __tablename__ = "users"
 
@@ -31,6 +28,10 @@ class User(TimestampMixin, Base):
         default=UserRole.CUSTOMER,
     )
     is_active: Mapped[bool] = mapped_column(default=True)
+    # An Argon2id hash. Without one, the only way in is a password reset.
+    password_hash: Mapped[str | None] = mapped_column(String(255))
+    # Null until the person has opened a link that we sent to this address.
+    email_verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 # Treats Asha@example.com and asha@example.com as the same account.

@@ -21,7 +21,9 @@ x-api: &api
     RAZORPAY_WEBHOOK_SECRET: ${RAZORPAY_WEBHOOK_SECRET:-}
     CHECKOUT_EXPIRY_MINUTES: ${CHECKOUT_EXPIRY_MINUTES:-30}
     API_CORS_ORIGINS: '["http://localhost:3000","http://localhost:4200"]'
-    ADMIN_DEV_TOKEN: ${ADMIN_DEV_TOKEN:-}
+    AUTH_JWT_SECRET: ${AUTH_JWT_SECRET:-}
+    STOREFRONT_URL: http://localhost:3000
+    REDIS_URL: redis://redis:6379/0
     MEDIA_DIR: /app/uploads
     MEDIA_URL: http://localhost:8000/media
   volumes:
@@ -48,6 +50,8 @@ services:
     depends_on:
       migrate:
         condition: service_completed_successfully
+      redis:
+        condition: service_healthy
 
   worker:
     <<: *api

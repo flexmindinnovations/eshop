@@ -5,6 +5,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Header, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.auth.dependencies import find_customer
 from app.checkout import service
 from app.checkout.schemas import (
     CheckoutProblem,
@@ -16,6 +17,7 @@ from app.checkout.schemas import (
 from app.core.database import get_session
 from app.orders.models import Order
 from app.payments.razorpay_client import RazorpayClient, RazorpayError, get_razorpay_client
+from app.users.models import User
 
 logger = logging.getLogger(__name__)
 
@@ -43,14 +45,19 @@ async def start_checkout(
     ],
     session: SessionDependency,
     razorpay: Annotated[RazorpayClient, Depends(get_razorpay_client)],
+    customer: Annotated[User | None, Depends(find_customer)],
 ) -> CheckoutResponse:
-    """Create an unpaid order, reserve its stock, and create the matching Razorpay order."""
+    """Create an unpaid order, reserve its stock, and create the matching Razorpay order.
+
+    Guests can check out too. With an access token, the order appears in that person's account.
+    """
     # Check this first, so that no stock is held for an order nobody can pay.
     if not razorpay.is_configured:
         raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "Payments are not configured")
 
     try:
-        return await service.start_checkout(session, razorpay, idempotency_key, body)
+        user_id = None if customer is None else customer.id
+        return await service.start_checkout(session, razorpay, idempotency_key, body, user_id)
     except service.CheckoutError as error:
         problem = CheckoutProblem(
             code=error.code, message=error.message, variant_ids=error.variant_ids
