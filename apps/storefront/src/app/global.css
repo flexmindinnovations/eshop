@@ -116,10 +116,15 @@
 
 @layer base {
   html {
-    /* Keeps anchors and focused elements clear of the sticky header. */
-    scroll-padding-top: 7rem;
     /* layout/pull-to-refresh.tsx takes the place of the browser's own gesture. */
     overscroll-behavior-y: contain;
+  }
+  /*
+   * Keeps anchors and focused elements clear of the sticky header. Not scroll-padding on the
+   * page: it also counts for the header's own links, so focusing one would scroll the page.
+   */
+  main :is(a, button, input, [tabindex], [id]) {
+    scroll-margin-top: 7rem;
   }
 }
 
