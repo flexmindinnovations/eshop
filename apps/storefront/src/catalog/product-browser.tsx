@@ -14,7 +14,7 @@ import {
 import type { ProductFacets, ProductSort } from '@eshop/shared-types';
 import { formatPrice } from '@eshop/utils';
 import { cn } from '../core/cn';
-import { FILTER_CHANGE_EVENT } from '../core/filter-change';
+import { keepPlaceFor } from '../core/kept-places';
 import { useReportPending } from '../core/pending-navigation';
 import { useIsWideScreen } from '../core/use-is-wide-screen';
 import { Button } from '../ui/button';
@@ -115,10 +115,11 @@ export function ProductBrowser({
 
   function applyFilters(changed: ProductFilters) {
     const next: ProductFilters = { ...changed, page: 1 };
-    window.dispatchEvent(new Event(FILTER_CHANGE_EVENT));
+    const href = buildProductsHref(next);
+    keepPlaceFor(href);
     startTransition(() => {
       setOptimisticFilters(next);
-      router.push(buildProductsHref(next), { scroll: false });
+      router.push(href, { scroll: false });
     });
   }
 
