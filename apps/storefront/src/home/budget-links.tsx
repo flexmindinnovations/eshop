@@ -1,17 +1,23 @@
 import { buildProductsHref } from '../catalog/product-filters';
 import { Link } from '../ui/link';
 
-const BUDGETS_IN_RUPEES = [999, 1999, 2999, 4999];
+interface BudgetLinksProps {
+  title: string;
+  /** Whole rupees, because the price filter works with those. */
+  amountsPaise: number[];
+}
 
 /** Shortcuts to everything under a price. */
-export function BudgetLinks() {
+export function BudgetLinks({ title, amountsPaise }: BudgetLinksProps) {
+  const amountsInRupees = amountsPaise.map((paise) => paise / 100);
+
   return (
     <nav aria-labelledby="budget-heading">
       <h2 id="budget-heading" className="mb-3 text-3xl">
-        Shop by budget
+        {title}
       </h2>
       <ul className="grid grid-cols-2 gap-2 sm:gap-4 md:grid-cols-4">
-        {BUDGETS_IN_RUPEES.map((rupees) => (
+        {amountsInRupees.map((rupees) => (
           <li key={rupees}>
             <Link
               href={buildProductsHref({

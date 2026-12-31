@@ -5,8 +5,13 @@ import type { Department } from '../layout/department';
 import { Link } from '../ui/link';
 import { CATEGORY_GRID_CLASS, CATEGORY_PICTURE_CLASS } from './home-layout';
 
+interface CategoryTilesProps {
+  title: string;
+  departments: Department[];
+}
+
 /** Picture links to every subcategory, in one row on wide screens. */
-export function CategoryTiles({ departments }: { departments: Department[] }) {
+export function CategoryTiles({ title, departments }: CategoryTilesProps) {
   const subcategories = departments.flatMap(
     (department) => department.subcategories,
   );
@@ -17,7 +22,7 @@ export function CategoryTiles({ departments }: { departments: Department[] }) {
   return (
     <nav aria-labelledby="categories-heading">
       <h2 id="categories-heading" className="mb-3 text-3xl">
-        Shop by category
+        {title}
       </h2>
       <ul className={CATEGORY_GRID_CLASS}>
         {subcategories.map((category) => (

@@ -435,6 +435,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/pages/{page}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Page
+         * @description The published sections of a page, from top to bottom.
+         */
+        get: operations["getPage"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pages/{page}/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Page Preview
+         * @description The sections that staff have not published yet.
+         */
+        get: operations["getPagePreview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/delivery/pincodes/{pincode}": {
         parameters: {
             query?: never;
@@ -894,6 +934,86 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/pages/{page}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Page
+         * @description The draft of a page, what is live, and what was published before.
+         */
+        get: operations["adminGetPage"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/pages/{page}/draft": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Save Draft
+         * @description Replace the draft. To undo changes or go back to an old version, send its sections.
+         */
+        put: operations["adminSavePageDraft"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/pages/{page}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Publish
+         * @description Show the draft to shoppers.
+         */
+        post: operations["adminPublishPage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/pages/{page}/preview-link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create Link
+         * @description An address in the storefront that shows the draft for two hours.
+         */
+        post: operations["adminCreatePagePreviewLink"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -972,6 +1092,8 @@ export interface components {
              * Format: uuid
              */
             id: string;
+            /** Slug */
+            slug: string;
             /** Path */
             path: string;
             /** Is Active */
@@ -1072,6 +1194,25 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+        };
+        /** AdminPage */
+        AdminPage: {
+            /** Revision */
+            revision: number;
+            /** Sections */
+            sections: (components["schemas"]["HeroSection"] | components["schemas"]["CategoryTilesSection"] | components["schemas"]["ProductRowSection"] | components["schemas"]["PromoBandSection"] | components["schemas"]["DepartmentTabsSection"] | components["schemas"]["RecentlyViewedSection"] | components["schemas"]["BudgetLinksSection"])[];
+            /** Has Unpublished Changes */
+            has_unpublished_changes: boolean;
+            /** Updated At */
+            updated_at: string | null;
+            /** Updated By */
+            updated_by: string | null;
+            /** Live Sections */
+            live_sections: (components["schemas"]["HeroSection"] | components["schemas"]["CategoryTilesSection"] | components["schemas"]["ProductRowSection"] | components["schemas"]["PromoBandSection"] | components["schemas"]["DepartmentTabsSection"] | components["schemas"]["RecentlyViewedSection"] | components["schemas"]["BudgetLinksSection"])[];
+            /** Versions */
+            versions: components["schemas"]["PublishedVersion"][];
+            /** Products */
+            products: components["schemas"]["PageProduct"][];
         };
         /** AdminPayment */
         AdminPayment: {
@@ -1207,6 +1348,28 @@ export interface components {
          */
         AuthClient: "storefront" | "admin";
         /**
+         * BudgetLinksSection
+         * @description Links to everything under a price.
+         */
+        BudgetLinksSection: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Is Visible */
+            is_visible: boolean;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "budget_links";
+            /** Title */
+            title: string;
+            /** Amounts Paise */
+            amounts_paise: number[];
+        };
+        /**
          * CartVariant
          * @description A variant with enough about its product to show a cart line.
          */
@@ -1260,6 +1423,26 @@ export interface components {
             description: string;
             /** Parent Slug */
             parent_slug: string | null;
+        };
+        /**
+         * CategoryTilesSection
+         * @description Picture links to every subcategory.
+         */
+        CategoryTilesSection: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Is Visible */
+            is_visible: boolean;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "category_tiles";
+            /** Title */
+            title: string;
         };
         /** ChangePasswordRequest */
         ChangePasswordRequest: {
@@ -1358,6 +1541,24 @@ export interface components {
             phone: string | null;
             shipping_address: components["schemas"]["ShippingAddress"];
         };
+        /**
+         * DepartmentTabsSection
+         * @description The newest products of one department at a time. The department names are the heading.
+         */
+        DepartmentTabsSection: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Is Visible */
+            is_visible: boolean;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "department_tabs";
+        };
         /** FacetValue */
         FacetValue: {
             /** Value */
@@ -1385,6 +1586,24 @@ export interface components {
              * @constant
              */
             status: "ok";
+        };
+        /**
+         * HeroSection
+         * @description The large banner. The storefront fills it by date, with the festival of the day.
+         */
+        HeroSection: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Is Visible */
+            is_visible: boolean;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "hero";
         };
         /** InventoryList */
         InventoryList: {
@@ -1474,6 +1693,41 @@ export interface components {
          */
         OrderStatus: "PENDING_PAYMENT" | "PAID" | "SHIPPED" | "DELIVERED" | "CANCELLED" | "REFUNDED";
         /**
+         * PageContent
+         * @description What a shopper sees, from top to bottom. Hidden sections are left out.
+         */
+        PageContent: {
+            /** Sections */
+            sections: (components["schemas"]["HeroSection"] | components["schemas"]["CategoryTilesSection"] | components["schemas"]["ProductRowSection"] | components["schemas"]["PromoBandSection"] | components["schemas"]["DepartmentTabsSection"] | components["schemas"]["RecentlyViewedSection"] | components["schemas"]["BudgetLinksSection"])[];
+        };
+        /** PageDraftInput */
+        PageDraftInput: {
+            /** Revision */
+            revision: number;
+            /** Sections */
+            sections: (components["schemas"]["HeroSection"] | components["schemas"]["CategoryTilesSection"] | components["schemas"]["ProductRowSection"] | components["schemas"]["PromoBandSection"] | components["schemas"]["DepartmentTabsSection"] | components["schemas"]["RecentlyViewedSection"] | components["schemas"]["BudgetLinksSection"])[];
+        };
+        /**
+         * PageKey
+         * @description The storefront pages that staff can arrange.
+         * @enum {string}
+         */
+        PageKey: "home";
+        /**
+         * PageProduct
+         * @description A product that a section names, for its picture and name in the admin portal.
+         */
+        PageProduct: {
+            /** Slug */
+            slug: string;
+            /** Name */
+            name: string;
+            /** Image Url */
+            image_url: string | null;
+            /** Is On Sale */
+            is_on_sale: boolean;
+        };
+        /**
          * PaymentStatus
          * @enum {string}
          */
@@ -1490,6 +1744,16 @@ export interface components {
             max_days: number | null;
             /** Shipping Paise */
             shipping_paise: number | null;
+        };
+        /** PreviewLink */
+        PreviewLink: {
+            /** Url */
+            url: string;
+            /**
+             * Expires At
+             * Format: date-time
+             */
+            expires_at: string;
         };
         /** PriceRange */
         PriceRange: {
@@ -1599,10 +1863,40 @@ export interface components {
             thumbnail_url: string | null;
         };
         /**
+         * ProductRowSection
+         * @description A row of products that scrolls sideways.
+         */
+        ProductRowSection: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Is Visible */
+            is_visible: boolean;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "product_row";
+            /** Title */
+            title: string;
+            source: components["schemas"]["ProductSource"];
+            /** Category Slug */
+            category_slug: string | null;
+            /** Product Slugs */
+            product_slugs: string[];
+        };
+        /**
          * ProductSort
          * @enum {string}
          */
         ProductSort: "newest" | "price_asc" | "price_desc" | "name";
+        /**
+         * ProductSource
+         * @enum {string}
+         */
+        ProductSource: "on_sale" | "newest" | "category" | "picked";
         /**
          * ProductStatus
          * @enum {string}
@@ -1614,6 +1908,72 @@ export interface components {
             full_name: string;
             /** Phone */
             phone: string | null;
+        };
+        /**
+         * PromoBandSection
+         * @description A full-width colour field with a few words, a button and one product.
+         */
+        PromoBandSection: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Is Visible */
+            is_visible: boolean;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "promo_band";
+            /** Title */
+            title: string;
+            /** Text */
+            text: string;
+            /** Button Label */
+            button_label: string;
+            /** Category Slug */
+            category_slug: string | null;
+            /** Product Slug */
+            product_slug: string | null;
+            colour: components["schemas"]["StageColour"];
+        };
+        /** PublishRequest */
+        PublishRequest: {
+            /** Revision */
+            revision: number;
+        };
+        /** PublishedVersion */
+        PublishedVersion: {
+            /** Number */
+            number: number;
+            /**
+             * Published At
+             * Format: date-time
+             */
+            published_at: string;
+            /** Published By */
+            published_by: string;
+            /** Sections */
+            sections: (components["schemas"]["HeroSection"] | components["schemas"]["CategoryTilesSection"] | components["schemas"]["ProductRowSection"] | components["schemas"]["PromoBandSection"] | components["schemas"]["DepartmentTabsSection"] | components["schemas"]["RecentlyViewedSection"] | components["schemas"]["BudgetLinksSection"])[];
+        };
+        /**
+         * RecentlyViewedSection
+         * @description Products that this shopper opened earlier. Not shown to shoppers who have none.
+         */
+        RecentlyViewedSection: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Is Visible */
+            is_visible: boolean;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "recently_viewed";
         };
         /** RegisterRequest */
         RegisterRequest: {
@@ -1672,6 +2032,11 @@ export interface components {
             name: string;
             role: components["schemas"]["UserRole"];
         };
+        /**
+         * StageColour
+         * @enum {string}
+         */
+        StageColour: "orange" | "pink" | "yellow" | "blue";
         /**
          * StockAdjustment
          * @description Units to add, or to remove when negative.
@@ -2557,6 +2922,77 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["CartVariant"][];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getPage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                page: components["schemas"]["PageKey"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageContent"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getPagePreview: {
+        parameters: {
+            query: {
+                token: string;
+            };
+            header?: never;
+            path: {
+                page: components["schemas"]["PageKey"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageContent"];
+                };
+            };
+            /** @description The preview link has expired */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
@@ -3960,6 +4396,208 @@ export interface operations {
             };
             /** @description The order is not in the right status */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    adminGetPage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                page: components["schemas"]["PageKey"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminPage"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The role does not allow this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    adminSavePageDraft: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                page: components["schemas"]["PageKey"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PageDraftInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminPage"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The role does not allow this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Someone else changed the page first */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    adminPublishPage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                page: components["schemas"]["PageKey"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PublishRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminPage"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The role does not allow this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Someone else changed the page first */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    adminCreatePagePreviewLink: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                page: components["schemas"]["PageKey"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PreviewLink"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The role does not allow this */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

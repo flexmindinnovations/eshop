@@ -72,3 +72,19 @@ export type PaymentStatus = components['schemas']['PaymentStatus'];
 export type AdminOrderList = components['schemas']['AdminOrderList'];
 export type AdminOrderRow = components['schemas']['AdminOrderRow'];
 export type AdminOrder = components['schemas']['AdminOrder'];
+
+// Page sections
+export type PageContent = components['schemas']['PageContent'];
+export type PageSection = PageContent['sections'][number];
+export type ProductRowSection = components['schemas']['ProductRowSection'];
+export type PromoBandSection = components['schemas']['PromoBandSection'];
+export type BudgetLinksSection = components['schemas']['BudgetLinksSection'];
+export type StageColour = components['schemas']['StageColour'];
+export type ProductSource = components['schemas']['ProductSource'];
+export type PageKey = components['schemas']['PageKey'];
+export type PageProduct = components['schemas']['PageProduct'];
+export type PublishedVersion = components['schemas']['PublishedVersion'];
+export type AdminPage = components['schemas']['AdminPage'];
+export type PageDraftInput = components['schemas']['PageDraftInput'];
+export type PublishRequest = components['schemas']['PublishRequest'];
+export type PreviewLink = components['schemas']['PreviewLink'];

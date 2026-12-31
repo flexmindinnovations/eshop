@@ -19,10 +19,10 @@ export function HeroSkeleton() {
 
 const CATEGORY_COUNT = 8;
 
-export function CategoryTilesSkeleton() {
+export function CategoryTilesSkeleton({ title }: { title: string }) {
   return (
     <div>
-      <h2 className="mb-3 text-3xl">Shop by category</h2>
+      <h2 className="mb-3 text-3xl">{title}</h2>
       <LoadingArea label="Loading categories" className={CATEGORY_GRID_CLASS}>
         {Array.from({ length: CATEGORY_COUNT }, (_, index) => (
           <div key={index}>

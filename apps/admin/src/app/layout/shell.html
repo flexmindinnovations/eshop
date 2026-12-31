@@ -75,6 +75,24 @@
             Inventory
           </a>
         </li>
+        <li>
+          <a
+            routerLink="/home-page"
+            routerLinkActive="bg-primary text-on-primary"
+            #homePageLink="routerLinkActive"
+            ariaCurrentWhenActive="page"
+            class="tap-target flex items-center gap-3 rounded-full px-3.5 font-medium transition-colors"
+            [class.hover:bg-surface-sunken]="!homePageLink.isActive"
+          >
+            <svg
+              lucideLayoutTemplate
+              size="18"
+              class="hidden sm:block"
+              aria-hidden="true"
+            ></svg>
+            Home page
+          </a>
+        </li>
       </ul>
     </nav>
 

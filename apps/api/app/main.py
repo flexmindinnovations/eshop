@@ -21,6 +21,7 @@ from app.core.errors import (
 )
 from app.delivery.router import router as delivery_router
 from app.health.router import router as health_router
+from app.pages.router import router as pages_router
 from app.payments.router import router as payments_router
 from app.users.router import router as account_router
 from app.wishlist.router import router as wishlist_router
@@ -85,6 +86,7 @@ app.include_router(account_router)
 app.include_router(wishlist_router)
 app.include_router(catalog_router)
 app.include_router(media_router)
+app.include_router(pages_router)
 app.include_router(delivery_router)
 app.include_router(checkout_router)
 app.include_router(payments_router)

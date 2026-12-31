@@ -54,6 +54,12 @@ export const appRoutes: Route[] = [
             (file) => file.InventoryPage,
           ),
       },
+      {
+        path: 'home-page',
+        title: 'Home page | eShop admin',
+        loadComponent: () =>
+          import('./pages/home-page').then((file) => file.HomePage),
+      },
     ],
   },
   { path: '**', redirectTo: '' },
