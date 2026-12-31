@@ -185,8 +185,13 @@ export function HeroCarousel({ slides, products }: HeroCarouselProps) {
         </div>
       </div>
 
+      {/*
+        The slides come to rest a fraction of a pixel off. The same colour behind the current
+        slide, and one pixel around it, keeps a thin line from showing at the edges.
+      */}
       <div
         ref={viewportRef}
+        style={{ backgroundColor: slides[selectedIndex].background }}
         className="cursor-grab overflow-hidden active:cursor-grabbing"
       >
         <ul
@@ -198,9 +203,16 @@ export function HeroCarousel({ slides, products }: HeroCarouselProps) {
               key={slide.title}
               // Keeps the keyboard and screen readers out of the slides that are not in view.
               inert={index !== selectedIndex}
-              className="min-w-0 shrink-0 grow-0 basis-full"
+              className={cn(
+                'relative min-w-0 shrink-0 grow-0 basis-full',
+                index === selectedIndex && 'z-1',
+              )}
             >
-              <Slide slide={slide} products={products} />
+              <Slide
+                slide={slide}
+                products={products}
+                isCurrent={index === selectedIndex}
+              />
             </li>
           ))}
         </ul>
@@ -214,12 +226,19 @@ interface SlideProps {
   products: Promise<ProductCard[]>;
 }
 
-function Slide({ slide, products }: SlideProps) {
+function Slide({
+  slide,
+  products,
+  isCurrent,
+}: SlideProps & { isCurrent: boolean }) {
   const { decoration } = slide;
 
   return (
     <div
-      style={{ backgroundColor: slide.background }}
+      style={{
+        backgroundColor: slide.background,
+        boxShadow: isCurrent ? `0 0 0 1px ${slide.background}` : undefined,
+      }}
       className={cn(
         'h-full overflow-hidden',
         slide.isDark ? 'text-white' : 'text-on-stage',
