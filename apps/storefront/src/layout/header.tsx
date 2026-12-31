@@ -19,7 +19,11 @@ interface HeaderProps {
 /** One quiet row. On phones the search box gets a row of its own. */
 export function Header({ departments, festival }: HeaderProps) {
   return (
-    <header className="[view-transition-name:site-header] glass-strong sticky top-0 z-40 border-x-0 border-t-0 border-b-border shadow-none">
+    // On a festival the header takes its deep colour, with light text from the dark theme.
+    <header
+      data-theme={festival === null ? undefined : 'dark'}
+      className="[view-transition-name:site-header] glass-strong sticky top-0 z-40 border-x-0 border-t-0 border-b-border shadow-none"
+    >
       {festival !== null && <FestivalStripe festival={festival} />}
       <div className="page-width flex flex-wrap items-center gap-x-2 py-2 md:flex-nowrap lg:gap-x-5">
         <div className="-ml-3 lg:hidden">

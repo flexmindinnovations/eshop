@@ -1,7 +1,8 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { connection } from 'next/server';
 import type { ReactNode } from 'react';
 import { fetchCategories } from '../catalog/api';
+import { FestivalStyle } from '../festivals/festival-style';
 import { getActiveFestival } from '../festivals/festivals';
 import { groupByDepartment, type Department } from '../layout/department';
 import { Footer } from '../layout/footer';
@@ -16,6 +17,12 @@ export const metadata: Metadata = {
   title: { default: 'eShop', template: '%s | eShop' },
   description: 'Clothing, footwear, home and electronics. Prices include GST.',
 };
+
+/** Phones colour the bar around the page to match the header. */
+export function generateViewport(): Viewport {
+  const festival = getActiveFestival();
+  return festival === null ? {} : { themeColor: festival.brand };
+}
 
 async function loadDepartments(): Promise<Department[]> {
   try {
@@ -35,11 +42,13 @@ export default async function RootLayout({
   // Render on each request. `next build` runs without the API.
   await connection();
   const departments = await loadDepartments();
+  const festival = getActiveFestival();
 
   return (
     // The splash screen adds an attribute here before React starts.
     <html lang="en-IN" suppressHydrationWarning>
       <body className="flex min-h-dvh flex-col">
+        {festival !== null && <FestivalStyle festival={festival} />}
         <SplashScreen />
         <a
           href="#main-content"
@@ -49,7 +58,7 @@ export default async function RootLayout({
         </a>
         <Providers>
           <NavigationProgress />
-          <Header departments={departments} festival={getActiveFestival()} />
+          <Header departments={departments} festival={festival} />
           <main id="main-content" tabIndex={-1} className="outline-none">
             <PullToRefresh>{children}</PullToRefresh>
           </main>
