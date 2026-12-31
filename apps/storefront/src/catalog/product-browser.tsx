@@ -143,7 +143,7 @@ export function ProductBrowser({
       {/* Stays on screen and scrolls by itself. The padding leaves room for focus outlines. */}
       <aside
         aria-label="Filters"
-        className="-m-1 hidden p-1 lg:sticky lg:top-28 lg:block lg:max-h-[calc(100dvh-8rem)] lg:overflow-y-auto lg:overscroll-contain"
+        className="-my-1 -ml-1 hidden py-1 pr-2 pl-1 lg:sticky lg:top-28 lg:block lg:max-h-[calc(100dvh-8rem)] lg:overflow-y-auto lg:overscroll-contain"
       >
         <h2 className="sr-only">Filters</h2>
         {/* Phones only have the drawer, so they do not work on a hidden second panel. */}
