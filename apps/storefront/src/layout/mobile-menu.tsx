@@ -2,6 +2,7 @@
 
 import { Menu } from 'lucide-react';
 import { Suspense, use, useState } from 'react';
+import { AccountLink } from '../auth/account-link';
 import { buildProductsHref } from '../catalog/product-filters';
 import {
   Accordion,
@@ -67,9 +68,9 @@ export function MobileMenu({
               </Link>
             </li>
             <li>
-              <Link href="/account" className={linkClass} onClick={close}>
+              <AccountLink className={linkClass} onClick={close}>
                 Your account
-              </Link>
+              </AccountLink>
             </li>
           </ul>
         </nav>

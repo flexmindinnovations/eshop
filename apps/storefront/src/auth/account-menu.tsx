@@ -8,6 +8,7 @@ import { getErrorMessage } from '../core/api-client';
 import { useBrowserStore } from '../core/browser-store';
 import { Button } from '../ui/button';
 import { Link } from '../ui/link';
+import { AccountLink } from './account-link';
 import { hasSignedInStore, signOut, useAuth } from './auth-session';
 
 const itemClass =
@@ -24,12 +25,12 @@ export function AccountMenu() {
   // The name is still loading, or it could not be loaded. The account page explains the latter.
   return (
     <Button asChild variant="ghost" className="px-3">
-      <Link href={hasSignedIn ? '/account' : '/sign-in'}>
+      <AccountLink>
         <UserRound aria-hidden="true" className="size-5" />
         <span className="sr-only md:not-sr-only">
           {hasSignedIn ? 'Account' : 'Sign in'}
         </span>
-      </Link>
+      </AccountLink>
     </Button>
   );
 }

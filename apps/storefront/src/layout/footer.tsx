@@ -1,4 +1,5 @@
 import { Suspense } from 'react';
+import { AccountLink } from '../auth/account-link';
 import { buildProductsHref } from '../catalog/product-filters';
 import { cn } from '../core/cn';
 import { Button } from '../ui/button';
@@ -18,7 +19,6 @@ const headingClass = 'font-sans text-base font-medium';
 const SHOPPING_LINKS = [
   { label: 'Cart', href: '/cart' },
   { label: 'Wishlist', href: '/wishlist' },
-  { label: 'Account', href: '/account' },
   { label: 'Offers', href: buildProductsHref({ onSale: true }) },
 ];
 
@@ -72,6 +72,9 @@ export function Footer({
                   </Link>
                 </li>
               ))}
+              <li>
+                <AccountLink className={quietLinkClass}>Account</AccountLink>
+              </li>
             </ul>
           </nav>
         </div>

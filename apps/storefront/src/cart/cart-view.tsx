@@ -18,7 +18,7 @@ import { useCartRows } from './use-cart-rows';
 export function CartView() {
   const isHydrated = useIsHydrated();
   const { lines, removeFromCart } = useCart();
-  const { rows, hasFailed, retry } = useCartRows(lines, true);
+  const { rows, hasFailed, retry } = useCartRows(lines, true, true);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const [announcement, setAnnouncement] = useState('');
 
