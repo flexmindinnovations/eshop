@@ -47,7 +47,7 @@ export function fetchOrderStatus(
 ): Promise<OrderPaymentStatus> {
   return getJson<OrderPaymentStatus>(
     `/checkout/orders/${encodeURIComponent(orderId)}`,
-    signal,
+    { signal },
   );
 }
 

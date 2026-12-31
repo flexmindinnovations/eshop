@@ -14,6 +14,7 @@ import { getErrorMessage } from '../core/api-client';
 import { Alert } from '../ui/alert';
 import { Button } from '../ui/button';
 import { Card } from '../ui/card';
+import { AccountSkeleton } from './account-skeletons';
 import { OrderHistory } from './order-history';
 import { PasswordForm } from './password-form';
 import { ProfileForm } from './profile-form';
@@ -49,9 +50,7 @@ export function AccountView() {
         )}
       </div>
 
-      {(auth.status === 'loading' || isGuest) && (
-        <p className="py-12 text-center">Loading your account…</p>
-      )}
+      {(auth.status === 'loading' || isGuest) && <AccountSkeleton />}
       {auth.status === 'failed' && (
         <Alert
           role="alert"

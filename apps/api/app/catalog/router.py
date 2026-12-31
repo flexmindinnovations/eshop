@@ -8,6 +8,7 @@ from app.catalog import service
 from app.catalog.schemas import (
     CartVariant,
     CategorySummary,
+    ProductCard,
     ProductDetail,
     ProductListQuery,
     ProductListResponse,
@@ -31,6 +32,18 @@ async def list_products(
 ) -> ProductListResponse:
     """One page of products, with the filters that can narrow it further."""
     return await service.list_products(session, query)
+
+
+@router.get("/product-cards", operation_id="listProductCards")
+async def list_product_cards(
+    query: Annotated[ProductListQuery, Query()], session: SessionDependency
+) -> list[ProductCard]:
+    """The same products as /products, without the total and the filters.
+
+    Much quicker, because counting the filters takes most of the time. For rows of products,
+    saved products and search suggestions.
+    """
+    return await service.list_product_cards(session, query)
 
 
 @router.get(

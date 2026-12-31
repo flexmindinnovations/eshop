@@ -10,7 +10,7 @@ const MIN_MOVEMENT_PX = 8;
 /**
  * The second row of the header. It leaves when the shopper scrolls down and comes back when
  * they scroll up. This only sets data-state: header.tsx moves the header, using transform and
- * opacity, so the page below keeps its place.
+ * opacity, so the page below keeps its place. Without children the row takes no space.
  */
 export function DepartmentRow({ children }: { children: ReactNode }) {
   const rowRef = useRef<HTMLDivElement>(null);
@@ -46,7 +46,7 @@ export function DepartmentRow({ children }: { children: ReactNode }) {
       ref={rowRef}
       data-department-row={isHidden ? 'hidden' : 'shown'}
       onFocus={() => setIsHidden(false)}
-      className="hidden h-(--department-row) border-t border-foreground/20 transition-opacity duration-250 ease-out data-[department-row=hidden]:pointer-events-none data-[department-row=hidden]:opacity-0 data-[department-row=hidden]:duration-150 lg:block"
+      className="hidden h-(--department-row) border-t border-foreground/20 transition-opacity duration-250 ease-out data-[department-row=hidden]:pointer-events-none data-[department-row=hidden]:opacity-0 data-[department-row=hidden]:duration-150 lg:not-empty:block"
     >
       {children}
     </div>

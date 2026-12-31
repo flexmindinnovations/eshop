@@ -6,6 +6,7 @@ import { ProductCard } from '../catalog/product-card';
 import { buildProductsHref } from '../catalog/product-filters';
 import { Button } from '../ui/button';
 import { Link } from '../ui/link';
+import { DEPARTMENT_GRID_CLASS } from './home-layout';
 
 export interface DepartmentProducts {
   slug: string;
@@ -49,7 +50,7 @@ export function DepartmentTabs({
             value={department.slug}
             className="rounded-xl outline-offset-4 data-[state=active]:animate-fade-in"
           >
-            <ul className="grid grid-cols-2 gap-x-2 gap-y-5 sm:gap-x-4 md:grid-cols-3 xl:grid-cols-6">
+            <ul className={DEPARTMENT_GRID_CLASS}>
               {department.products.map((product) => (
                 <li key={product.slug}>
                   <ProductCard product={product} />

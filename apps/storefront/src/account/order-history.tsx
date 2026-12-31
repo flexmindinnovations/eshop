@@ -16,6 +16,7 @@ import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
 import { Card } from '../ui/card';
 import { Link } from '../ui/link';
+import { OrderHistorySkeleton } from './account-skeletons';
 
 const STATUS_LABELS: Record<
   OrderStatus,
@@ -104,7 +105,7 @@ export function OrderHistory() {
     );
   }
   if (orders === null) {
-    return <p className="py-6 text-foreground-muted">Loading your orders…</p>;
+    return <OrderHistorySkeleton />;
   }
   if (orders.length === 0) {
     return (

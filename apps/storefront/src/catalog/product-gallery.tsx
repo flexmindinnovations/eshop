@@ -14,9 +14,7 @@ import { cn } from '../core/cn';
 import { Button } from '../ui/button';
 import { getPictureTransitionName } from '../ui/page-transition';
 import { ProductImage } from './product-image';
-
-/** The shape of the picture on a product page, for photos, videos and drawings alike. */
-export const PRODUCT_STAGE_CLASS = 'aspect-6/5 w-full rounded-xl';
+import { PRODUCT_STAGE_CLASS } from './product-layout';
 
 interface ProductGalleryProps {
   productSlug: string;

@@ -52,6 +52,23 @@ async def test_pages_cover_every_active_product_once(client: AsyncClient) -> Non
     assert slugs(first).isdisjoint(slugs(second))
 
 
+@pytest.mark.parametrize(
+    "params",
+    [
+        [("page_size", "12"), ("page", "2")],
+        [("on_sale", "true"), ("sort", "price_asc")],
+        [("category", "clothing"), ("option", "Colour:Navy")],
+        [("q", "no such product")],
+    ],
+)
+async def test_product_cards_match_the_product_list(
+    client: AsyncClient, params: list[tuple[str, str]]
+) -> None:
+    response = await client.get("/catalog/product-cards", params=params)
+    assert response.status_code == 200
+    assert response.json() == (await get_list(client, params))["items"]
+
+
 async def test_drafts_are_hidden(client: AsyncClient) -> None:
     body = await get_list(client, [("q", "charging pad")])
     detail = await client.get("/catalog/products/magnetic-wireless-charging-pad")

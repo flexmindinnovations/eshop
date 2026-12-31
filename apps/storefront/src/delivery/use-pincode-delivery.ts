@@ -30,10 +30,9 @@ export function usePincodeDelivery(pincode: string): {
     async function load() {
       try {
         setDelivery(
-          await getJson<PincodeDelivery>(
-            `/delivery/pincodes/${pincode}`,
-            request.signal,
-          ),
+          await getJson<PincodeDelivery>(`/delivery/pincodes/${pincode}`, {
+            signal: request.signal,
+          }),
         );
         setFailedPincode('');
       } catch {

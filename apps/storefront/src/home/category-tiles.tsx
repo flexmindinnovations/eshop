@@ -1,7 +1,9 @@
 import { CategoryVisual } from '../catalog/category-visual';
 import { buildProductsHref } from '../catalog/product-filters';
+import { cn } from '../core/cn';
 import type { Department } from '../layout/department';
 import { Link } from '../ui/link';
+import { CATEGORY_GRID_CLASS, CATEGORY_PICTURE_CLASS } from './home-layout';
 
 /** Picture links to every subcategory, in one row on wide screens. */
 export function CategoryTiles({ departments }: { departments: Department[] }) {
@@ -17,7 +19,7 @@ export function CategoryTiles({ departments }: { departments: Department[] }) {
       <h2 id="categories-heading" className="mb-3 text-3xl">
         Shop by category
       </h2>
-      <ul className="grid grid-cols-4 gap-x-2 gap-y-3 sm:gap-x-4 lg:grid-cols-8">
+      <ul className={CATEGORY_GRID_CLASS}>
         {subcategories.map((category) => (
           <li key={category.slug}>
             <Link
@@ -26,7 +28,10 @@ export function CategoryTiles({ departments }: { departments: Department[] }) {
             >
               <CategoryVisual
                 categorySlug={category.slug}
-                className="mb-1.5 aspect-square w-full rounded-xl *:transition-transform *:duration-slow *:ease-standard group-hover:*:scale-106 sm:aspect-4/3"
+                className={cn(
+                  CATEGORY_PICTURE_CLASS,
+                  '*:transition-transform *:duration-slow *:ease-standard group-hover:*:scale-106',
+                )}
               />
               {category.name}
             </Link>

@@ -25,6 +25,16 @@ export class ApiError extends Error {
   }
 }
 
+interface RequestOptions {
+  signal?: AbortSignal;
+  /**
+   * Lets the storefront's server reuse the answer for this long. After that it still answers
+   * with the old one, and asks the API again in the background. Never use it for anything
+   * with a price or stock.
+   */
+  cacheSeconds?: number;
+}
+
 async function readApiError(
   response: Response,
   path: string,
@@ -41,14 +51,16 @@ async function readApiError(
 
 /**
  * Reads JSON from the API. Works on the server and in the browser.
- * Responses are not cached, because they carry prices and stock.
+ * Responses are not cached unless asked, because most carry prices and stock.
  */
 export async function getJson<ResponseBody>(
   path: string,
-  signal?: AbortSignal,
+  { signal, cacheSeconds }: RequestOptions = {},
 ): Promise<ResponseBody> {
   const response = await fetch(`${API_URL}${path}`, {
-    cache: 'no-store',
+    ...(cacheSeconds === undefined
+      ? { cache: 'no-store' }
+      : { next: { revalidate: cacheSeconds } }),
     headers: { Accept: 'application/json' },
     signal: signal ?? AbortSignal.timeout(REQUEST_TIMEOUT_MS),
   });

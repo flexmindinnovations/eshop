@@ -7,7 +7,8 @@ import { PincodeCheck } from '../delivery/pincode-check';
 import { Button } from '../ui/button';
 import { Card } from '../ui/card';
 import { Link } from '../ui/link';
-import { CartLines } from './cart-line';
+import { PriceSkeleton } from '../ui/skeleton';
+import { CartLines, CartLineSkeleton } from './cart-line';
 import { CartLoadError, EmptyCart } from './cart-messages';
 import { useCart } from './cart-provider';
 import { getCartTotals, type CartTotals } from './cart-rows';
@@ -44,7 +45,12 @@ export function CartView() {
       </p>
       {hasFailed && <CartLoadError onRetry={retry} />}
 
-      {!isHydrated && <p className="py-12 text-center">Loading your cart…</p>}
+      {/* The server cannot know what is in the cart, so it shows one row. */}
+      {!isHydrated && (
+        <div className="border-y border-border py-3 lg:mr-98">
+          <CartLineSkeleton />
+        </div>
+      )}
       {isHydrated && rows.length === 0 && (
         <Card>
           <EmptyCart />
@@ -60,7 +66,10 @@ export function CartView() {
             />
           </div>
           <div className="space-y-3 lg:sticky lg:top-28">
-            <PriceSummary totals={isLoading ? null : getCartTotals(rows)} />
+            <PriceSummary
+              totals={isLoading ? null : getCartTotals(rows)}
+              hasFailed={hasFailed}
+            />
             <Card>
               <h2 className="mb-2 text-xl">Delivery</h2>
               <PincodeCheck />
@@ -73,7 +82,13 @@ export function CartView() {
 }
 
 /** `totals` is null while prices are loading. */
-function PriceSummary({ totals }: { totals: CartTotals | null }) {
+function PriceSummary({
+  totals,
+  hasFailed,
+}: {
+  totals: CartTotals | null;
+  hasFailed: boolean;
+}) {
   const savings =
     totals === null ? 0 : totals.fullPricePaise - totals.subtotalPaise;
 
@@ -87,7 +102,13 @@ function PriceSummary({ totals }: { totals: CartTotals | null }) {
             {totals !== null &&
               `(${totals.itemCount} ${totals.itemCount === 1 ? 'item' : 'items'})`}
           </dt>
-          <dd>{totals === null ? '…' : formatPrice(totals.fullPricePaise)}</dd>
+          <dd>
+            {totals === null ? (
+              <PriceSkeleton hasFailed={hasFailed} />
+            ) : (
+              formatPrice(totals.fullPricePaise)
+            )}
+          </dd>
         </div>
         {savings > 0 && (
           <div className="flex justify-between text-offer">
@@ -97,7 +118,13 @@ function PriceSummary({ totals }: { totals: CartTotals | null }) {
         )}
         <div className="flex justify-between border-t border-border pt-3 text-lg font-semibold">
           <dt>Subtotal</dt>
-          <dd>{totals === null ? '…' : formatPrice(totals.subtotalPaise)}</dd>
+          <dd>
+            {totals === null ? (
+              <PriceSkeleton hasFailed={hasFailed} />
+            ) : (
+              formatPrice(totals.subtotalPaise)
+            )}
+          </dd>
         </div>
       </dl>
       <p className="mt-1 mb-5 text-sm text-foreground-muted">Includes GST</p>

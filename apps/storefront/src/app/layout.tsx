@@ -8,6 +8,7 @@ import { groupByDepartment, type Department } from '../layout/department';
 import { Footer } from '../layout/footer';
 import { Header } from '../layout/header';
 import { NavigationProgress } from '../layout/navigation-progress';
+import { OpenAtTop } from '../layout/open-at-top';
 import { PullToRefresh } from '../layout/pull-to-refresh';
 import { SplashScreen } from '../layout/splash-screen';
 import { Providers } from './providers';
@@ -41,7 +42,8 @@ export default async function RootLayout({
 }) {
   // Render on each request. `next build` runs without the API.
   await connection();
-  const departments = await loadDepartments();
+  // Not awaited, so the page shows before the departments are there.
+  const departments = loadDepartments();
   const festival = getActiveFestival();
 
   return (
@@ -58,6 +60,7 @@ export default async function RootLayout({
         </a>
         <Providers>
           <NavigationProgress />
+          <OpenAtTop />
           <Header departments={departments} festival={festival} />
           <main id="main-content" tabIndex={-1} className="outline-none">
             <PullToRefresh>{children}</PullToRefresh>

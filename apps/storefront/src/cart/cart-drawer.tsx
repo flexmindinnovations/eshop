@@ -5,6 +5,7 @@ import { formatPrice } from '@eshop/utils';
 import { Button } from '../ui/button';
 import { Link } from '../ui/link';
 import { Sheet } from '../ui/sheet';
+import { PriceSkeleton } from '../ui/skeleton';
 import { CartLines } from './cart-line';
 import { CartLoadError, EmptyCart } from './cart-messages';
 import { useCart } from './cart-provider';
@@ -39,9 +40,11 @@ export function CartDrawer() {
             <div className="flex items-baseline justify-between">
               <span className="font-semibold">Subtotal</span>
               <span className="price text-xl font-bold">
-                {isLoading
-                  ? '…'
-                  : formatPrice(getCartTotals(rows).subtotalPaise)}
+                {isLoading ? (
+                  <PriceSkeleton hasFailed={hasFailed} />
+                ) : (
+                  formatPrice(getCartTotals(rows).subtotalPaise)
+                )}
               </span>
             </div>
             <p className="mt-1 mb-3 text-sm text-foreground-muted">

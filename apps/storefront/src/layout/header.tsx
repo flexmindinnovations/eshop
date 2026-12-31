@@ -1,4 +1,5 @@
 import { Heart } from 'lucide-react';
+import { Suspense } from 'react';
 import { AccountMenu } from '../auth/account-menu';
 import { CartButton } from '../cart/cart-button';
 import { cn } from '../core/cn';
@@ -7,6 +8,7 @@ import { FestivalStripe } from '../festivals/festival-stripe';
 import type { FestivalTheme } from '../festivals/festivals';
 import { Button } from '../ui/button';
 import { Link } from '../ui/link';
+import { LoadingArea, Skeleton } from '../ui/skeleton';
 import type { Department } from './department';
 import { DepartmentMenu } from './department-menu';
 import { DepartmentRow } from './department-row';
@@ -15,8 +17,8 @@ import { MobileMenu } from './mobile-menu';
 import { SearchBox } from './search-box';
 
 interface HeaderProps {
-  /** Empty when the API could not be reached. */
-  departments: Department[];
+  /** Still loading when the header shows. Empty when the API could not be reached. */
+  departments: Promise<Department[]>;
   festival: FestivalTheme | null;
 }
 
@@ -72,16 +74,46 @@ export function Header({ departments, festival }: HeaderProps) {
           </div>
         </div>
       </div>
-      {departments.length > 0 && (
-        <DepartmentRow>
-          <div className="page-width flex h-full items-center">
-            {/* The text of the first link lines up with the logo. */}
-            <div className="-ml-3">
-              <DepartmentMenu departments={departments} />
-            </div>
-          </div>
-        </DepartmentRow>
-      )}
+      <DepartmentRow>
+        <Suspense fallback={<DepartmentMenuSkeleton />}>
+          <LoadedDepartmentMenu departments={departments} />
+        </Suspense>
+      </DepartmentRow>
     </header>
+  );
+}
+
+async function LoadedDepartmentMenu({
+  departments,
+}: {
+  departments: Promise<Department[]>;
+}) {
+  const loaded = await departments;
+  if (loaded.length === 0) {
+    return null;
+  }
+  return (
+    <div className="page-width flex h-full items-center">
+      {/* The text of the first link lines up with the logo. */}
+      <div className="-ml-3">
+        <DepartmentMenu departments={loaded} />
+      </div>
+    </div>
+  );
+}
+
+function DepartmentMenuSkeleton() {
+  return (
+    <div className="page-width flex h-full items-center">
+      <LoadingArea
+        label="Loading departments"
+        className="flex items-center gap-6"
+      >
+        <Skeleton className="h-3.5 w-16 bg-border" />
+        <Skeleton className="h-3.5 w-16 bg-border" />
+        <Skeleton className="h-3.5 w-12 bg-border" />
+        <Skeleton className="h-3.5 w-20 bg-border" />
+      </LoadingArea>
+    </div>
   );
 }

@@ -6,6 +6,8 @@ import { Alert } from '../ui/alert';
 import { Button } from '../ui/button';
 import { Card } from '../ui/card';
 import { Link } from '../ui/link';
+import { PriceSkeleton } from '../ui/skeleton';
+import { OrderedLinesSkeleton } from './checkout-skeletons';
 import type { OrderedLine } from './checkout-attempt';
 import { OrderedLines } from './ordered-lines';
 
@@ -50,9 +52,7 @@ export function OrderSummary({
       </div>
 
       {hasFailed && <CartLoadError onRetry={onRetry} />}
-      {isLoading && !hasFailed && (
-        <p className="py-6 text-foreground-muted">Loading your items…</p>
-      )}
+      {isLoading && !hasFailed && <OrderedLinesSkeleton />}
       <OrderedLines lines={lines} />
       {!isLoading && leftOut > 0 && (
         <Alert className="my-2">
@@ -70,7 +70,13 @@ export function OrderSummary({
       <dl className="price mt-1 space-y-2 border-t border-border pt-3">
         <div className="flex justify-between">
           <dt>Price</dt>
-          <dd>{isLoading ? '…' : formatPrice(totals.fullPricePaise)}</dd>
+          <dd>
+            {isLoading ? (
+              <PriceSkeleton hasFailed={hasFailed} />
+            ) : (
+              formatPrice(totals.fullPricePaise)
+            )}
+          </dd>
         </div>
         {savings > 0 && (
           <div className="flex justify-between text-offer">
@@ -84,7 +90,13 @@ export function OrderSummary({
         </div>
         <div className="flex justify-between border-t border-border pt-3 text-lg font-semibold">
           <dt>Total</dt>
-          <dd>{isLoading ? '…' : formatPrice(totalPaise)}</dd>
+          <dd>
+            {isLoading ? (
+              <PriceSkeleton hasFailed={hasFailed} />
+            ) : (
+              formatPrice(totalPaise)
+            )}
+          </dd>
         </div>
       </dl>
       <p className="mt-1 mb-4 text-sm text-foreground-muted">Includes GST</p>

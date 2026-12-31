@@ -16,12 +16,17 @@ import {
 // The most products the API returns at once.
 const MAX_PAGE_SIZE = 48;
 const SUGGESTION_COUNT = 6;
+// Categories carry no prices or stock, and every page needs them for its header.
+const CATEGORIES_CACHE_SECONDS = 300;
 
 // cache() shares one request between the layout, the page and its metadata.
 export const fetchCategories = cache((): Promise<CategorySummary[]> => {
-  return getJson<CategorySummary[]>('/catalog/categories');
+  return getJson<CategorySummary[]>('/catalog/categories', {
+    cacheSeconds: CATEGORIES_CACHE_SECONDS,
+  });
 });
 
+/** One page of products, with the total and the filters that can narrow it further. */
 export function fetchProducts(
   filters: ProductFilters,
   pageSize: number,
@@ -29,6 +34,17 @@ export function fetchProducts(
   const query = toApiQuery(filters);
   query.set('page_size', String(pageSize));
   return getJson<ProductListResponse>(`/catalog/products?${query}`);
+}
+
+/** Only the products. Much quicker than `fetchProducts`, because the API counts no filters. */
+export function fetchProductCards(
+  filters: ProductFilters,
+  pageSize: number,
+  signal?: AbortSignal,
+): Promise<ProductCard[]> {
+  const query = toApiQuery(filters);
+  query.set('page_size', String(pageSize));
+  return getJson<ProductCard[]>(`/catalog/product-cards?${query}`, { signal });
 }
 
 /** Cards for these products, in the given order. Ones no longer on sale are left out. */
@@ -40,27 +56,25 @@ export async function fetchProductsBySlug(
   for (const slug of slugs.slice(0, MAX_PAGE_SIZE)) {
     query.append('slug', slug);
   }
-  const listing = await getJson<ProductListResponse>(
-    `/catalog/products?${query}`,
-    signal,
+  const products = await getJson<ProductCard[]>(
+    `/catalog/product-cards?${query}`,
+    { signal },
   );
-  return listing.items.sort(
+  return products.sort(
     (first, second) => slugs.indexOf(first.slug) - slugs.indexOf(second.slug),
   );
 }
 
 /** Matches for the text in the search box, while the shopper is still typing. */
-export async function fetchSuggestions(
+export function fetchSuggestions(
   search: string,
   signal: AbortSignal,
 ): Promise<ProductCard[]> {
-  const query = toApiQuery({ ...EMPTY_FILTERS, search });
-  query.set('page_size', String(SUGGESTION_COUNT));
-  const listing = await getJson<ProductListResponse>(
-    `/catalog/products?${query}`,
+  return fetchProductCards(
+    { ...EMPTY_FILTERS, search },
+    SUGGESTION_COUNT,
     signal,
   );
-  return listing.items;
 }
 
 /** The product, or null when nothing on sale has this slug. */
@@ -91,5 +105,5 @@ export function fetchCartVariants(
   for (const variantId of variantIds) {
     query.append('id', variantId);
   }
-  return getJson<CartVariant[]>(`/catalog/variants?${query}`, signal);
+  return getJson<CartVariant[]>(`/catalog/variants?${query}`, { signal });
 }

@@ -2,15 +2,34 @@
 
 import useEmblaCarousel from 'embla-carousel-react';
 import { ArrowLeft, ArrowRight, Pause, Play } from 'lucide-react';
-import { useEffect, useRef, useState, type FocusEvent } from 'react';
+import {
+  Suspense,
+  use,
+  useEffect,
+  useRef,
+  useState,
+  type FocusEvent,
+} from 'react';
+import type { ProductCard } from '@eshop/shared-types';
 import { formatPrice } from '@eshop/utils';
 import { ProductVisual } from '../catalog/product-visual';
 import { cn } from '../core/cn';
 import { FestivalArt, isHanging } from '../festivals/festival-art';
 import { Button } from '../ui/button';
 import { Link } from '../ui/link';
+import { Skeleton } from '../ui/skeleton';
 import { HeaderColour } from './header-colour';
-import type { HeroSlideWithProduct } from './hero-slides';
+import type { HeroSlide } from './hero-slides';
+import { HERO_HEIGHT_CLASS } from './home-layout';
+
+interface HeroCarouselProps {
+  slides: HeroSlide[];
+  /**
+   * Still loading when the banner shows. The words of the slides are already there, and each
+   * picture follows. A product that is missing here is not on sale, so its slide has none.
+   */
+  products: Promise<ProductCard[]>;
+}
 
 /**
  * The banner that opens the home page. It moves on by itself until the shopper uses it,
@@ -18,7 +37,7 @@ import type { HeroSlideWithProduct } from './hero-slides';
  * of the slide. It stays still for people who ask their system
  * for less movement.
  */
-export function HeroCarousel({ slides }: { slides: HeroSlideWithProduct[] }) {
+export function HeroCarousel({ slides, products }: HeroCarouselProps) {
   const [viewportRef, embla] = useEmblaCarousel({
     loop: true,
     duration: 30,
@@ -189,7 +208,11 @@ export function HeroCarousel({ slides }: { slides: HeroSlideWithProduct[] }) {
                 index === selectedIndex && 'z-1',
               )}
             >
-              <Slide slide={slide} isCurrent={index === selectedIndex} />
+              <Slide
+                slide={slide}
+                products={products}
+                isCurrent={index === selectedIndex}
+              />
             </li>
           ))}
         </ul>
@@ -199,12 +222,16 @@ export function HeroCarousel({ slides }: { slides: HeroSlideWithProduct[] }) {
 }
 
 interface SlideProps {
-  slide: HeroSlideWithProduct;
-  isCurrent: boolean;
+  slide: HeroSlide;
+  products: Promise<ProductCard[]>;
 }
 
-function Slide({ slide, isCurrent }: SlideProps) {
-  const { product, decoration } = slide;
+function Slide({
+  slide,
+  products,
+  isCurrent,
+}: SlideProps & { isCurrent: boolean }) {
+  const { decoration } = slide;
 
   return (
     <div
@@ -217,7 +244,12 @@ function Slide({ slide, isCurrent }: SlideProps) {
         slide.isDark ? 'text-white' : 'text-on-stage',
       )}
     >
-      <div className="page-width relative grid h-full min-h-72 grid-cols-[minmax(0,1fr)_40%] items-center gap-x-3 gap-y-2 pt-5 pb-16 md:min-h-88 md:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] md:gap-x-8 md:py-6">
+      <div
+        className={cn(
+          HERO_HEIGHT_CLASS,
+          'page-width relative grid h-full grid-cols-[minmax(0,1fr)_40%] items-center gap-x-3 gap-y-2 pt-5 pb-16 md:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] md:gap-x-8 md:py-6',
+        )}
+      >
         <div className="relative z-1 md:self-end">
           <h2 className="text-6xl text-balance">{slide.title}</h2>
           <p className="mt-2 max-w-md text-lg max-md:text-base">{slide.text}</p>
@@ -255,39 +287,80 @@ function Slide({ slide, isCurrent }: SlideProps) {
               className="absolute top-1/2 left-1/2 size-[108%] max-w-none -translate-1/2 md:size-full"
             />
           )}
-          {product !== null && (
-            <ProductVisual
-              productSlug={slide.productSlug}
-              imageUrl={product.image_url}
-              colour={slide.colour}
-              isOnStage
-              className={cn(
-                'absolute inset-0 m-auto',
-                decoration === null ? 'size-[76%]' : 'size-[70%] md:size-[60%]',
-              )}
-            />
-          )}
+          <Suspense fallback={null}>
+            <SlidePicture slide={slide} products={products} />
+          </Suspense>
         </div>
 
-        {product !== null && (
-          <Link
-            href={`/products/${product.slug}`}
-            className="group/product relative z-1 col-span-full flex min-h-control w-fit max-w-full items-center gap-2 rounded-lg whitespace-nowrap md:col-span-1 md:col-start-1 md:row-start-2"
-          >
-            <span className="truncate font-medium group-hover/product:underline">
-              {product.name}
-            </span>
-            <span className="price font-semibold">
-              {product.has_price_range && 'From '}
-              {formatPrice(product.price_paise)}
-            </span>
-            <ArrowRight
-              aria-hidden="true"
-              className="size-4 shrink-0 transition-transform group-hover/product:translate-x-1"
-            />
-          </Link>
-        )}
+        <Suspense fallback={<SlideProductSkeleton />}>
+          <SlideProduct slide={slide} products={products} />
+        </Suspense>
       </div>
+    </div>
+  );
+}
+
+function useSlideProduct({ slide, products }: SlideProps): ProductCard | null {
+  return (
+    use(products).find((product) => product.slug === slide.productSlug) ?? null
+  );
+}
+
+function SlidePicture(props: SlideProps) {
+  const product = useSlideProduct(props);
+  if (product === null) {
+    return null;
+  }
+  return (
+    <ProductVisual
+      productSlug={product.slug}
+      imageUrl={product.image_url}
+      colour={props.slide.colour}
+      isOnStage
+      className={cn(
+        'absolute inset-0 m-auto animate-fade-in',
+        props.slide.decoration === null
+          ? 'size-[76%]'
+          : 'size-[70%] md:size-[60%]',
+      )}
+    />
+  );
+}
+
+/** The name and price of the product, which link to its page. */
+function SlideProduct(props: SlideProps) {
+  const product = useSlideProduct(props);
+  if (product === null) {
+    return null;
+  }
+  return (
+    <Link
+      href={`/products/${product.slug}`}
+      className="group/product relative z-1 col-span-full flex min-h-control w-fit max-w-full items-center gap-2 rounded-lg whitespace-nowrap md:col-span-1 md:col-start-1 md:row-start-2"
+    >
+      <span className="truncate font-medium group-hover/product:underline">
+        {product.name}
+      </span>
+      <span className="price font-semibold">
+        {product.has_price_range && 'From '}
+        {formatPrice(product.price_paise)}
+      </span>
+      <ArrowRight
+        aria-hidden="true"
+        className="size-4 shrink-0 transition-transform group-hover/product:translate-x-1"
+      />
+    </Link>
+  );
+}
+
+/** Keeps the place of the link, so the words above it do not move. */
+function SlideProductSkeleton() {
+  return (
+    <div
+      aria-hidden="true"
+      className="col-span-full flex min-h-control animate-pulse items-center md:col-span-1 md:col-start-1 md:row-start-2"
+    >
+      <Skeleton className="h-4 w-48 bg-current opacity-20" />
     </div>
   );
 }

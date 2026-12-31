@@ -15,6 +15,7 @@ import { Card } from '../ui/card';
 import { Link } from '../ui/link';
 import { getPlacedOrder, type PlacedOrder } from './checkout-attempt';
 import { fetchOrderStatus } from './checkout-api';
+import { OrderStatusSkeleton } from './checkout-skeletons';
 import { OrderedLines } from './ordered-lines';
 
 // The webhook usually arrives within seconds. Then ask less often, and stop after a while.
@@ -95,9 +96,7 @@ export function OrderStatusView({ orderId }: { orderId: string }) {
         </Button>
       </Alert>
     ) : (
-      <p role="status" className="py-12 text-center">
-        Loading your order…
-      </p>
+      <OrderStatusSkeleton />
     );
   }
 

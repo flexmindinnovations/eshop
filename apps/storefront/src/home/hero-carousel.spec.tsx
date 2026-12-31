@@ -1,7 +1,22 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from '@testing-library/react';
+import type { ProductCard } from '@eshop/shared-types';
 import { FESTIVALS } from '../festivals/festivals';
 import { HeroCarousel } from './hero-carousel';
-import { addProducts, getHeroSlides } from './hero-slides';
+import { getHeroSlides } from './hero-slides';
+
+const SLIDES = getHeroSlides(FESTIVALS.holi);
+
+async function renderCarousel(products: Promise<ProductCard[]>) {
+  await act(async () => {
+    render(<HeroCarousel slides={SLIDES} products={products} />);
+  });
+}
 
 beforeEach(() => {
   // jsdom has neither of these, and Embla needs both.
@@ -25,10 +40,31 @@ afterEach(() => {
 });
 
 describe('HeroCarousel', () => {
-  it('can be stopped and started', () => {
-    render(
-      <HeroCarousel slides={addProducts(getHeroSlides(FESTIVALS.holi), [])} />,
-    );
+  it('shows its words first and the products when they arrive', async () => {
+    const product = {
+      slug: SLIDES[0].productSlug,
+      name: 'Loaded product',
+      price_paise: 129900,
+      has_price_range: false,
+      image_url: null,
+    } as ProductCard;
+    let finishLoading: (products: ProductCard[]) => void = () => undefined;
+    const products = new Promise<ProductCard[]>((resolve) => {
+      finishLoading = resolve;
+    });
+
+    await renderCarousel(products);
+    expect(screen.getByText('Happy Holi')).toBeTruthy();
+    expect(screen.queryByText('Loaded product')).toBeNull();
+
+    // The other slides have no product here, as when one is no longer on sale.
+    await act(async () => finishLoading([product]));
+    expect(screen.getByText('Loaded product')).toBeTruthy();
+    expect(screen.getByText(SLIDES[1].title)).toBeTruthy();
+  });
+
+  it('can be stopped and started', async () => {
+    await renderCarousel(Promise.resolve([]));
     expect(screen.getByText('Happy Holi')).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'Stop the slides' }));
@@ -37,10 +73,8 @@ describe('HeroCarousel', () => {
     ).toBeTruthy();
   });
 
-  it('stops when the shopper picks a slide', () => {
-    render(
-      <HeroCarousel slides={addProducts(getHeroSlides(FESTIVALS.holi), [])} />,
-    );
+  it('stops when the shopper picks a slide', async () => {
+    await renderCarousel(Promise.resolve([]));
 
     fireEvent.click(screen.getByRole('button', { name: 'Next slide' }));
     expect(

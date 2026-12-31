@@ -11,6 +11,7 @@ import { Card } from '../ui/card';
 import { getCheckoutAttempt } from './checkout-attempt';
 import { getInitialDetails, type CheckoutDetails } from './checkout-details';
 import { CheckoutForm } from './checkout-form';
+import { CheckoutSkeleton } from './checkout-skeletons';
 import { releaseCheckout } from './finish-checkout';
 
 async function loadLastOrder(): Promise<DeliveryDetails | null> {
@@ -96,7 +97,7 @@ export function CheckoutView() {
     );
   }
   if (initialDetails === null) {
-    return <p className="py-12 text-center">Preparing your checkout…</p>;
+    return <CheckoutSkeleton />;
   }
   if (lines.length === 0) {
     return (

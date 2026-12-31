@@ -1,8 +1,8 @@
 'use client';
 
 import { Heart } from 'lucide-react';
+import { ProductGridSkeleton } from '../catalog/catalog-skeletons';
 import { ProductGrid } from '../catalog/product-card';
-import { cn } from '../core/cn';
 import { useBrowserStore } from '../core/browser-store';
 import { hasSignedInStore } from '../auth/auth-session';
 import { useIsHydrated } from '../core/use-is-hydrated';
@@ -10,11 +10,14 @@ import { Alert } from '../ui/alert';
 import { Button } from '../ui/button';
 import { Card } from '../ui/card';
 import { Link } from '../ui/link';
+import { LoadingArea } from '../ui/skeleton';
 import { wishlistStore } from './saved-products';
 import { useSavedProducts } from './use-saved-products';
 
 /** No filters sit beside this grid, so it has room for one more column. */
 const WISHLIST_COLUMNS = 'md:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6';
+
+const UNKNOWN_COUNT = 2;
 
 export function WishlistView() {
   const isHydrated = useIsHydrated();
@@ -22,7 +25,13 @@ export function WishlistView() {
   const { products, status } = useSavedProducts(savedSlugs);
 
   if (!isHydrated || status === 'loading') {
-    return <WishlistPlaceholder count={savedSlugs.length} />;
+    // The server cannot know how many products are saved in the browser.
+    const count = isHydrated ? savedSlugs.length : UNKNOWN_COUNT;
+    return (
+      <LoadingArea label="Loading your wishlist" className="min-h-96">
+        <ProductGridSkeleton count={count} className={WISHLIST_COLUMNS} />
+      </LoadingArea>
+    );
   }
   if (status === 'failed') {
     return (
@@ -66,28 +75,5 @@ function SignInHint() {
       </Button>
       to see your wishlist on all your devices.
     </p>
-  );
-}
-
-/** Grey tiles in the place of the cards, so the page keeps its shape while they load. */
-function WishlistPlaceholder({ count }: { count: number }) {
-  return (
-    <div role="status" className="min-h-96">
-      <span className="sr-only">Loading your wishlist</span>
-      <ul
-        aria-hidden="true"
-        className={cn(
-          'grid grid-cols-2 gap-x-2 gap-y-5 sm:gap-x-4 sm:gap-y-6',
-          WISHLIST_COLUMNS,
-        )}
-      >
-        {Array.from({ length: count }, (_, index) => (
-          <li
-            key={index}
-            className="aspect-square animate-pulse rounded-xl bg-surface-sunken"
-          />
-        ))}
-      </ul>
-    </div>
   );
 }

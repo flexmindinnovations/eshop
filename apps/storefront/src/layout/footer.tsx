@@ -1,7 +1,9 @@
+import { Suspense } from 'react';
 import { buildProductsHref } from '../catalog/product-filters';
 import { cn } from '../core/cn';
 import { Button } from '../ui/button';
 import { Link } from '../ui/link';
+import { Skeleton } from '../ui/skeleton';
 import type { Department } from './department';
 
 // 44px tall for fingers, and closer together where there is a mouse.
@@ -20,7 +22,11 @@ const SHOPPING_LINKS = [
   { label: 'Offers', href: buildProductsHref({ onSale: true }) },
 ];
 
-export function Footer({ departments }: { departments: Department[] }) {
+export function Footer({
+  departments,
+}: {
+  departments: Promise<Department[]>;
+}) {
   return (
     // The dark theme gives everything inside its light text and focus rings.
     <footer
@@ -41,33 +47,9 @@ export function Footer({ departments }: { departments: Department[] }) {
         </div>
 
         <div className="grid grid-cols-2 gap-x-6 gap-y-4 md:grid-cols-5">
-          {departments.map(({ category, subcategories }) => (
-            <nav
-              key={category.slug}
-              aria-labelledby={`footer-${category.slug}`}
-            >
-              <h2 id={`footer-${category.slug}`} className={headingClass}>
-                <Link
-                  href={buildProductsHref({ category: category.slug })}
-                  className={linkClass}
-                >
-                  {category.name}
-                </Link>
-              </h2>
-              <ul>
-                {subcategories.map((subcategory) => (
-                  <li key={subcategory.slug}>
-                    <Link
-                      href={buildProductsHref({ category: subcategory.slug })}
-                      className={quietLinkClass}
-                    >
-                      {subcategory.name}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-          ))}
+          <Suspense fallback={<FooterDepartmentsSkeleton />}>
+            <FooterDepartments departments={departments} />
+          </Suspense>
           {/* On phones this fifth group takes a whole row, with its links side by side. */}
           <nav
             aria-labelledby="footer-shopping"
@@ -101,4 +83,56 @@ export function Footer({ departments }: { departments: Department[] }) {
       </div>
     </footer>
   );
+}
+
+async function FooterDepartments({
+  departments,
+}: {
+  departments: Promise<Department[]>;
+}) {
+  const loaded = await departments;
+  return (
+    <>
+      {loaded.map(({ category, subcategories }) => (
+        <nav key={category.slug} aria-labelledby={`footer-${category.slug}`}>
+          <h2 id={`footer-${category.slug}`} className={headingClass}>
+            <Link
+              href={buildProductsHref({ category: category.slug })}
+              className={linkClass}
+            >
+              {category.name}
+            </Link>
+          </h2>
+          <ul>
+            {subcategories.map((subcategory) => (
+              <li key={subcategory.slug}>
+                <Link
+                  href={buildProductsHref({ category: subcategory.slug })}
+                  className={quietLinkClass}
+                >
+                  {subcategory.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      ))}
+    </>
+  );
+}
+
+const DEPARTMENT_COUNT = 4;
+
+function FooterDepartmentsSkeleton() {
+  return Array.from({ length: DEPARTMENT_COUNT }, (_, index) => (
+    <div
+      key={index}
+      aria-hidden="true"
+      className="min-h-33 animate-pulse space-y-4 pt-3 pointer-fine:min-h-21 pointer-fine:pt-1.5"
+    >
+      <Skeleton className="h-4 w-20 bg-border" />
+      <Skeleton className="h-3.5 w-28 bg-border" />
+      <Skeleton className="h-3.5 w-24 bg-border" />
+    </div>
+  ));
 }
