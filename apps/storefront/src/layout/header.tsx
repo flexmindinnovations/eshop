@@ -9,6 +9,7 @@ import { Button } from '../ui/button';
 import { Link } from '../ui/link';
 import type { Department } from './department';
 import { DepartmentMenu } from './department-menu';
+import { HEADER_ID, HeaderLayers } from './header-layers';
 import { MobileMenu } from './mobile-menu';
 import { SearchBox } from './search-box';
 
@@ -22,7 +23,9 @@ interface HeaderProps {
 export function Header({ departments, festival }: HeaderProps) {
   return (
     // On a festival the header takes its deep colour, with light text from the dark theme.
+    // On the home page it takes the colour of the current slide: home/header-colour.tsx.
     <header
+      id={HEADER_ID}
       data-theme={festival === null ? undefined : 'dark'}
       className={cn(
         '[view-transition-name:site-header] glass-strong sticky top-0 z-40 border-x-0! border-t-0! border-b-border shadow-none',
@@ -30,6 +33,7 @@ export function Header({ departments, festival }: HeaderProps) {
         festival !== null && 'border-b-0!',
       )}
     >
+      <HeaderLayers />
       {festival !== null && <FestivalStripe festival={festival} />}
       <div className="page-width flex flex-wrap items-center gap-x-2 py-2 md:flex-nowrap lg:gap-x-5">
         <div className="-ml-3 lg:hidden">

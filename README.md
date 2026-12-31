@@ -59,7 +59,8 @@ fetch data and put the pieces together.
 - The whole shop takes the colours of a festival by itself, using today's date in India: header, buttons,
   links, page tint, footer and the banner on the home page. `festivals/shop-theme.ts` works the colours out
   from two that each festival sets, and replaces the normal design tokens. The dates are in
-  `festivals/festival-calendar.ts`. Festivals that follow the moon need new dates each year; 2027 is filled in.
+  `festivals/festival-calendar.ts`. On the home page the header follows the colour of the banner's current
+  slide (`home/header-colour.tsx`). Festivals that follow the moon need new dates each year; 2027 is filled in.
   Set `STORE_DATE=2027-10-29` in `.env` and restart to see the shop on another day.
 - The storefront reads everything from the API, so run `pnpm dev`, not `pnpm dev:storefront` alone.
 - Build every page from the controls in `ui/`. They follow the shadcn/ui pattern: Radix UI for keyboard
