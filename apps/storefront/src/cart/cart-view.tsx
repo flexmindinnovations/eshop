@@ -59,7 +59,7 @@ export function CartView() {
               onRemove={handleRemove}
             />
           </div>
-          <div className="space-y-3 lg:sticky lg:top-18">
+          <div className="space-y-3 lg:sticky lg:top-28">
             <PriceSummary totals={isLoading ? null : getCartTotals(rows)} />
             <Card>
               <h2 className="mb-2 text-xl">Delivery</h2>

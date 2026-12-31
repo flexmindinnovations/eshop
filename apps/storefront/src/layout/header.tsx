@@ -1,5 +1,5 @@
 import { Heart } from 'lucide-react';
-import { AccountLink } from '../auth/account-link';
+import { AccountMenu } from '../auth/account-menu';
 import { CartButton } from '../cart/cart-button';
 import { cn } from '../core/cn';
 import { DeliveryLocation } from '../delivery/delivery-location';
@@ -19,7 +19,7 @@ interface HeaderProps {
   festival: FestivalTheme | null;
 }
 
-/** One quiet row. On phones the search box gets a row of its own. */
+/** The search box and the shopper's own things, with the departments in a second row. */
 export function Header({ departments, festival }: HeaderProps) {
   return (
     // On a festival the header takes its deep colour, with light text from the dark theme.
@@ -45,19 +45,15 @@ export function Header({ departments, festival }: HeaderProps) {
         >
           eShop<span className="sr-only"> home</span>
         </Link>
-        {departments.length > 0 && (
-          <div className="hidden lg:block">
-            <DepartmentMenu departments={departments} />
-          </div>
-        )}
-        <div className="order-last mt-1 w-full min-w-0 md:order-none md:mt-0 md:ml-auto md:max-w-2xl md:flex-1">
+        {/* On phones it gets a row of its own. */}
+        <div className="order-last mt-1 w-full min-w-0 md:order-none md:mt-0 md:flex-1">
           <SearchBox departments={departments} />
         </div>
         <div className="-mr-3 ml-auto flex items-center md:ml-0">
-          <div className="hidden sm:block lg:hidden xl:block">
+          <div className="hidden sm:block">
             <DeliveryLocation />
           </div>
-          <AccountLink />
+          <AccountMenu />
           <Button asChild variant="ghost" size="icon">
             <Link href="/wishlist" aria-label="Wishlist">
               <Heart aria-hidden="true" className="size-5" />
@@ -66,6 +62,14 @@ export function Header({ departments, festival }: HeaderProps) {
           <CartButton />
         </div>
       </div>
+      {departments.length > 0 && (
+        <div className="page-width hidden pb-1.5 lg:block">
+          {/* The text of the first link lines up with the logo. */}
+          <div className="-ml-3">
+            <DepartmentMenu departments={departments} />
+          </div>
+        </div>
+      )}
     </header>
   );
 }
