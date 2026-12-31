@@ -6,7 +6,7 @@ import type { Department } from './department';
 
 // 44px tall for fingers, and closer together where there is a mouse.
 const linkClass =
-  'inline-flex min-h-11 min-w-11 items-center rounded-md underline-offset-4 hover:underline pointer-fine:min-h-8';
+  'inline-flex min-h-11 min-w-11 items-center rounded-md underline-offset-4 hover:underline pointer-fine:min-h-7';
 const quietLinkClass = cn(
   linkClass,
   'text-foreground-muted transition-colors hover:text-foreground',
@@ -26,20 +26,20 @@ export function Footer({ departments }: { departments: Department[] }) {
       data-theme="dark"
       className="mt-auto bg-surface-sunken text-foreground"
     >
-      <div className="page-width grid gap-x-16 gap-y-10 pt-12 pb-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,2.5fr)]">
+      <div className="page-width grid gap-x-12 gap-y-6 pt-8 pb-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,2.5fr)]">
         <div>
-          <p className="font-heading text-3xl font-bold tracking-tighter">
+          <p className="font-heading text-2xl font-bold tracking-tighter">
             eShop
           </p>
-          <p className="mt-2 max-w-xs text-foreground-muted">
+          <p className="mt-1 max-w-xs text-foreground-muted">
             Clothing, footwear, home and electronics.
           </p>
-          <Button asChild className="mt-5">
+          <Button asChild className="mt-3">
             <Link href="/products">Shop all products</Link>
           </Button>
         </div>
 
-        <div className="grid grid-cols-2 gap-x-6 gap-y-6 md:grid-cols-5">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-4 md:grid-cols-5">
           {departments.map(({ category, subcategories }) => (
             <nav
               key={category.slug}
@@ -76,7 +76,7 @@ export function Footer({ departments }: { departments: Department[] }) {
               id="footer-shopping"
               className={cn(
                 headingClass,
-                'flex min-h-11 items-center pointer-fine:min-h-8',
+                'flex min-h-11 items-center pointer-fine:min-h-7',
               )}
             >
               Your shopping
@@ -94,7 +94,7 @@ export function Footer({ departments }: { departments: Department[] }) {
         </div>
       </div>
       <div className="page-width">
-        <p className="border-t border-border py-5 text-sm text-foreground-muted">
+        <p className="border-t border-border py-3 text-xs text-foreground-muted">
           All prices are in Indian rupees and include GST.
         </p>
       </div>

@@ -29,7 +29,7 @@ export function AccordionTrigger({
     <AccordionPrimitive.Header className="flex">
       <AccordionPrimitive.Trigger
         className={cn(
-          'group flex min-h-14 flex-1 cursor-pointer items-center justify-between gap-4 rounded-md text-left font-sans font-medium',
+          'group flex min-h-12 flex-1 pointer-fine:min-h-11 cursor-pointer items-center justify-between gap-4 rounded-md text-left font-sans font-medium',
           className,
         )}
         {...props}
@@ -50,7 +50,7 @@ export function AccordionContent({
 }: ComponentProps<typeof AccordionPrimitive.Content>) {
   return (
     <AccordionPrimitive.Content
-      className={cn('pb-4 data-[state=open]:animate-fade-in', className)}
+      className={cn('pb-3 data-[state=open]:animate-fade-in', className)}
       {...props}
     />
   );

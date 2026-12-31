@@ -59,7 +59,7 @@ export function Carousel({
 
   return (
     <div role="region" aria-roledescription="carousel" aria-label={label}>
-      <div className="mb-8 flex items-end justify-between gap-4">
+      <div className="mb-3 flex items-end justify-between gap-4">
         {header}
         {position.count > 1 && (
           <div className="hidden shrink-0 gap-2 sm:flex">
@@ -86,12 +86,12 @@ export function Carousel({
       </div>
       {/* The padding leaves room for focus rings, which would be cut off. */}
       <div ref={viewportRef} className="-m-2 overflow-hidden p-2">
-        <ul className="-ml-3 flex touch-pan-y sm:-ml-5">
+        <ul className="-ml-2 flex touch-pan-y sm:-ml-4">
           {slides.map((slide) => (
             <li
               key={slide.key}
               className={cn(
-                'min-w-0 shrink-0 grow-0 pl-3 sm:pl-5',
+                'min-w-0 shrink-0 grow-0 pl-2 sm:pl-4',
                 slideClassName,
               )}
             >

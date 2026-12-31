@@ -1,4 +1,5 @@
 import type { CategorySummary } from '@eshop/shared-types';
+import { cn } from '../core/cn';
 import { Link } from '../ui/link';
 import { buildProductsHref } from './product-filters';
 
@@ -36,6 +37,9 @@ export function getCategoryTrail(
   ];
 }
 
+/** Longer trails wrap on a phone, so there the current page is left to the heading. */
+const PHONE_TRAIL_LENGTH = 4;
+
 /** The last entry is the current page. */
 export function Breadcrumbs({ trail }: { trail: Breadcrumb[] }) {
   return (
@@ -44,12 +48,18 @@ export function Breadcrumbs({ trail }: { trail: Breadcrumb[] }) {
         {trail.map((breadcrumb, index) => {
           const isCurrent = index === trail.length - 1;
           return (
-            <li key={breadcrumb.href} className="flex items-center">
+            <li
+              key={breadcrumb.href}
+              className={cn(
+                'flex items-center',
+                index >= PHONE_TRAIL_LENGTH && 'max-md:hidden',
+              )}
+            >
               {index > 0 && <span aria-hidden="true">/</span>}
               <Link
                 href={breadcrumb.href}
                 aria-current={isCurrent ? 'page' : undefined}
-                className="inline-flex min-h-11 items-center rounded-md px-2 transition-colors hover:text-foreground aria-[current=page]:text-foreground"
+                className="inline-flex min-h-control items-center rounded-md px-2 transition-colors hover:text-foreground aria-[current=page]:text-foreground"
               >
                 {breadcrumb.label}
               </Link>

@@ -24,10 +24,10 @@ export function ProductShelf({ title, products, href }: ProductShelfProps) {
     <section aria-labelledby={headingId}>
       <Carousel
         label={`${title}, products`}
-        slideClassName="basis-[68%] sm:basis-[40%] lg:basis-1/4 2xl:basis-1/5"
+        slideClassName="basis-[42%] sm:basis-[30%] md:basis-1/4 lg:basis-1/5 xl:basis-1/6"
         header={
-          <div className="flex flex-wrap items-baseline gap-x-6 gap-y-1">
-            <h2 id={headingId} className="text-4xl">
+          <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+            <h2 id={headingId} className="text-3xl">
               {title}
             </h2>
             {href !== undefined && (

@@ -16,7 +16,7 @@ import { getPictureTransitionName } from '../ui/page-transition';
 import { ProductImage } from './product-image';
 
 /** The shape of the picture on a product page, for photos, videos and drawings alike. */
-export const PRODUCT_STAGE_CLASS = 'aspect-6/5 w-full rounded-3xl';
+export const PRODUCT_STAGE_CLASS = 'aspect-6/5 w-full rounded-xl';
 
 interface ProductGalleryProps {
   productSlug: string;
@@ -178,7 +178,7 @@ export function ProductGallery({
                 type="button"
                 aria-label={`Show ${item.kind === 'VIDEO' ? 'video' : 'photo'} ${index + 1} of ${media.length}`}
                 aria-current={index === selectedIndex}
-                className="relative block size-16 cursor-pointer overflow-hidden rounded-2xl border-2 border-transparent bg-tile opacity-60 transition-[opacity,border-color] hover:opacity-100 focus-visible:opacity-100 aria-current:border-primary aria-current:opacity-100"
+                className="relative block size-16 cursor-pointer overflow-hidden rounded-lg border-2 border-transparent bg-tile opacity-60 transition-[opacity,border-color] hover:opacity-100 focus-visible:opacity-100 aria-current:border-primary aria-current:opacity-100"
                 onClick={() => embla?.scrollTo(index)}
               >
                 {item.thumbnail_url === null ? (
@@ -258,7 +258,7 @@ function GalleryVideo({
         <button
           type="button"
           aria-label={`Play ${label}`}
-          className="group absolute inset-0 flex cursor-pointer items-center justify-center rounded-3xl -outline-offset-4"
+          className="group absolute inset-0 flex cursor-pointer items-center justify-center rounded-xl -outline-offset-4"
           onClick={handlePlay}
         >
           <span className="flex size-18 items-center justify-center rounded-full bg-primary text-on-primary transition-transform group-hover:scale-106 group-active:scale-97">

@@ -55,8 +55,8 @@ export function ProductView({ product }: { product: ProductDetail }) {
 
   return (
     <>
-      <div className="mt-4 grid gap-x-8 gap-y-10 md:grid-cols-2 lg:grid-cols-[minmax(0,36rem)_minmax(0,1fr)] lg:gap-x-16">
-        <div className="relative md:sticky md:top-24 md:self-start">
+      <div className="mt-1 grid gap-x-8 gap-y-5 md:grid-cols-2 lg:grid-cols-[minmax(0,33rem)_minmax(0,1fr)] lg:gap-x-12">
+        <div className="relative md:sticky md:top-18 md:self-start">
           {product.media.length > 0 ? (
             <ProductGallery
               productSlug={product.slug}
@@ -84,21 +84,21 @@ export function ProductView({ product }: { product: ProductDetail }) {
           <WishlistButton
             productSlug={product.slug}
             productName={product.name}
-            className="absolute top-4 right-4"
+            className="absolute top-3 right-3"
           />
         </div>
 
-        <div className="space-y-8 lg:max-w-xl">
+        <div className="space-y-5 lg:max-w-xl">
           <div>
             <p className="text-foreground-muted">{product.brand}</p>
-            <h1 className="mt-2 text-4xl">{product.name}</h1>
-            <div className="mt-6">
+            <h1 className="mt-0.5 text-4xl">{product.name}</h1>
+            <div className="mt-3">
               <ProductPrice
                 pricePaise={selected.price_paise}
                 compareAtPricePaise={selected.compare_at_price_paise}
                 size="large"
               />
-              <p className="mt-1 text-sm text-foreground-muted">
+              <p className="text-xs text-foreground-muted">
                 Price includes GST
               </p>
             </div>
@@ -110,7 +110,7 @@ export function ProductView({ product }: { product: ProductDetail }) {
             onSelect={handleSelect}
           />
 
-          <div className="space-y-4">
+          <div className="space-y-3">
             <div role="status">
               <StockMessage availableQuantity={selected.available_quantity} />
             </div>
@@ -130,11 +130,11 @@ export function ProductView({ product }: { product: ProductDetail }) {
 
           <section
             aria-labelledby="delivery-heading"
-            className="border-t border-border pt-6"
+            className="border-t border-border pt-4"
           >
             <h2
               id="delivery-heading"
-              className="mb-3 font-sans text-base font-medium"
+              className="mb-2 font-sans text-base font-medium"
             >
               Delivery
             </h2>
@@ -145,7 +145,7 @@ export function ProductView({ product }: { product: ProductDetail }) {
 
       <ProductDetails product={product} selected={selected} />
 
-      <div className="sticky bottom-0 z-30 -mx-gutter border-t border-border bg-surface-raised px-gutter py-3 sm:hidden">
+      <div className="sticky bottom-0 z-30 -mx-gutter border-t border-border bg-surface-raised px-gutter py-2 sm:hidden">
         {addToCartButton}
       </div>
     </>
@@ -155,20 +155,20 @@ export function ProductView({ product }: { product: ProductDetail }) {
 function StockMessage({ availableQuantity }: { availableQuantity: number }) {
   if (availableQuantity === 0) {
     return (
-      <Badge variant="danger" className="text-sm">
+      <Badge variant="danger" className="text-xs">
         Sold out
       </Badge>
     );
   }
   if (availableQuantity <= LOW_STOCK_LIMIT) {
     return (
-      <Badge variant="warning" className="text-sm">
+      <Badge variant="warning" className="text-xs">
         Only {availableQuantity} left
       </Badge>
     );
   }
   return (
-    <Badge variant="success" className="text-sm">
+    <Badge variant="success" className="text-xs">
       In stock
     </Badge>
   );
@@ -192,24 +192,24 @@ function ProductDetails({
   ];
 
   return (
-    <div className="mt-section grid gap-x-16 gap-y-12 md:grid-cols-2">
+    <div className="mt-section grid gap-x-12 gap-y-6 border-t border-border pt-6 md:grid-cols-2">
       <section aria-labelledby="description-heading">
-        <h2 id="description-heading" className="mb-5 text-3xl">
+        <h2 id="description-heading" className="mb-2 text-2xl">
           About this product
         </h2>
-        <p className="max-w-prose text-lg text-foreground-muted">
+        <p className="max-w-prose text-foreground-muted">
           {product.description}
         </p>
       </section>
       <section aria-labelledby="specifications-heading">
-        <h2 id="specifications-heading" className="mb-3 text-3xl">
+        <h2 id="specifications-heading" className="mb-1 text-2xl">
           Specifications
         </h2>
         <dl className="divide-y divide-border">
           {specifications.map((specification) => (
             <div
               key={specification.name}
-              className="grid grid-cols-[8rem_1fr] gap-4 py-4"
+              className="grid grid-cols-[8rem_1fr] gap-4 py-2"
             >
               <dt className="text-foreground-muted">{specification.name}</dt>
               <dd>{specification.value}</dd>

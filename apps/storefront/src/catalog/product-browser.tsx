@@ -136,7 +136,7 @@ export function ProductBrowser({
   }
 
   return (
-    <div className="gap-12 lg:grid lg:grid-cols-[16rem_minmax(0,1fr)] xl:gap-16 lg:items-start">
+    <div className="gap-8 lg:grid lg:grid-cols-[14rem_minmax(0,1fr)] lg:items-start">
       <aside aria-label="Filters" className="hidden lg:block">
         <h2 className="sr-only">Filters</h2>
         {/* Phones only have the drawer, so they do not work on a hidden second panel. */}
@@ -150,7 +150,7 @@ export function ProductBrowser({
       </aside>
 
       <div>
-        <div className="mb-6 flex flex-wrap items-center gap-3">
+        <div className="mb-3 flex flex-wrap items-center gap-3">
           <p
             ref={resultCountRef}
             role="status"

@@ -63,7 +63,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
 
   return (
     <PageTransition>
-      <div className="page-width space-y-section pt-4 pb-section">
+      <div className="page-width space-y-section pt-2 pb-section">
         <div>
           <Breadcrumbs trail={trail} />
           {/* The key resets the chosen variant when the shopper opens another product. */}

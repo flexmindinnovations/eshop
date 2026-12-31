@@ -175,7 +175,7 @@ function ResultCount({ count }: { count: number }) {
 }
 
 const rowClass =
-  'flex min-h-11 cursor-pointer items-center gap-3 rounded-md transition-colors hover:text-foreground-muted';
+  'flex min-h-control cursor-pointer items-center gap-3 rounded-md transition-colors hover:text-foreground-muted';
 
 function FilterCheckbox({
   label,

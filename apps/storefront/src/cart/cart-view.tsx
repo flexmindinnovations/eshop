@@ -33,7 +33,7 @@ export function CartView() {
       <h1
         ref={headingRef}
         tabIndex={-1}
-        className="mt-4 mb-10 text-5xl focus-visible:shadow-none focus-visible:outline-none"
+        className="mt-1 mb-4 text-4xl focus-visible:shadow-none focus-visible:outline-none"
       >
         Your cart
       </h1>
@@ -42,14 +42,14 @@ export function CartView() {
       </p>
       {hasFailed && <CartLoadError onRetry={retry} />}
 
-      {!isHydrated && <p className="py-16 text-center">Loading your cart…</p>}
+      {!isHydrated && <p className="py-12 text-center">Loading your cart…</p>}
       {isHydrated && rows.length === 0 && (
         <Card>
           <EmptyCart />
         </Card>
       )}
       {isHydrated && rows.length > 0 && (
-        <div className="grid grid-cols-1 items-start gap-x-16 gap-y-10 lg:grid-cols-[minmax(0,1fr)_26rem]">
+        <div className="grid grid-cols-1 items-start gap-x-10 gap-y-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
           <div className="border-y border-border">
             <CartLines
               rows={rows}
@@ -57,10 +57,10 @@ export function CartView() {
               onRemove={handleRemove}
             />
           </div>
-          <div className="space-y-4 lg:sticky lg:top-24">
+          <div className="space-y-3 lg:sticky lg:top-18">
             <PriceSummary totals={isLoading ? null : getCartTotals(rows)} />
             <Card>
-              <h2 className="mb-4 text-xl">Delivery</h2>
+              <h2 className="mb-2 text-xl">Delivery</h2>
               <PincodeCheck />
             </Card>
           </div>
@@ -77,8 +77,8 @@ function PriceSummary({ totals }: { totals: CartTotals | null }) {
 
   return (
     <Card>
-      <h2 className="mb-5 text-xl">Price details</h2>
-      <dl className="price space-y-3">
+      <h2 className="mb-3 text-xl">Price details</h2>
+      <dl className="price space-y-2">
         <div className="flex justify-between">
           <dt>
             Price{' '}

@@ -31,13 +31,13 @@ export function DepartmentTabs({
       <Tabs.Root defaultValue={departments[0].slug}>
         <Tabs.List
           aria-labelledby="departments-heading"
-          className="mb-8 flex flex-wrap gap-x-6 gap-y-1 sm:gap-x-10"
+          className="mb-3 flex flex-wrap gap-x-5 sm:gap-x-7"
         >
           {departments.map((department) => (
             <Tabs.Trigger
               key={department.slug}
               value={department.slug}
-              className="min-h-11 cursor-pointer rounded-md font-heading text-2xl font-semibold text-foreground-muted decoration-2 underline-offset-8 transition-colors hover:text-foreground data-[state=active]:text-foreground data-[state=active]:underline sm:text-4xl"
+              className="min-h-control cursor-pointer rounded-md font-heading text-xl font-semibold text-foreground-muted decoration-2 underline-offset-6 transition-colors hover:text-foreground data-[state=active]:text-foreground data-[state=active]:underline sm:text-3xl"
             >
               {department.name}
             </Tabs.Trigger>
@@ -47,16 +47,16 @@ export function DepartmentTabs({
           <Tabs.Content
             key={department.slug}
             value={department.slug}
-            className="rounded-3xl outline-offset-8 data-[state=active]:animate-fade-in"
+            className="rounded-xl outline-offset-4 data-[state=active]:animate-fade-in"
           >
-            <ul className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 lg:grid-cols-4">
+            <ul className="grid grid-cols-2 gap-x-2 gap-y-5 sm:gap-x-4 md:grid-cols-3 xl:grid-cols-6">
               {department.products.map((product) => (
                 <li key={product.slug}>
                   <ProductCard product={product} />
                 </li>
               ))}
             </ul>
-            <Button asChild variant="outline" className="mt-10">
+            <Button asChild variant="outline" className="mt-5">
               <Link href={buildProductsHref({ category: department.slug })}>
                 All {department.name.toLowerCase()}
               </Link>

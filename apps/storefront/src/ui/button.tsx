@@ -17,9 +17,9 @@ export const buttonVariants = cva(
         link: 'text-link underline decoration-border-strong decoration-1 underline-offset-6 hover:decoration-current',
       },
       size: {
-        default: 'px-5',
-        large: 'min-h-14 px-8',
-        icon: 'size-11 p-0',
+        default: 'px-4',
+        large: 'min-h-12 px-6 pointer-fine:min-h-11',
+        icon: 'size-control p-0',
         text: 'px-2',
       },
     },

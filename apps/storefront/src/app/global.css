@@ -94,6 +94,18 @@
   }
 }
 
+/* Fills the bar of the current slide in home/hero-carousel.tsx. */
+@utility slide-timer {
+  transform-origin: left;
+  animation: slide-timer 6s linear both;
+}
+
+@keyframes slide-timer {
+  from {
+    transform: scaleX(0);
+  }
+}
+
 /* The same width and side padding for every page. */
 @utility page-width {
   width: 100%;
@@ -105,7 +117,7 @@
 @layer base {
   html {
     /* Keeps anchors and focused elements clear of the sticky header. */
-    scroll-padding-top: 8rem;
+    scroll-padding-top: 7rem;
     /* layout/pull-to-refresh.tsx takes the place of the browser's own gesture. */
     overscroll-behavior-y: contain;
   }
@@ -181,7 +193,7 @@ body:not(:has(> [data-radix-popper-content-wrapper]))
   animation-duration: 350ms;
   animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
   /* The snapshots are square corners outside the picture's own, so round them here. */
-  border-radius: 1.5rem;
+  border-radius: 0.75rem;
   overflow: clip;
 }
 ::view-transition-old(.picture),

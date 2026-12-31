@@ -9,7 +9,7 @@ import { Link } from '../ui/link';
 import type { Department } from './department';
 
 const itemClass =
-  'flex h-11 items-center rounded-full px-3.5 text-sm font-medium whitespace-nowrap transition-colors hover:bg-surface-sunken data-[state=open]:bg-surface-sunken';
+  'flex h-control items-center rounded-full px-3 text-base font-medium whitespace-nowrap transition-colors hover:bg-surface-sunken data-[state=open]:bg-surface-sunken';
 
 /** The row of departments under the header, with a panel of subcategories for each. */
 export function DepartmentMenu({ departments }: { departments: Department[] }) {
@@ -37,7 +37,7 @@ export function DepartmentMenu({ departments }: { departments: Department[] }) {
               >
                 {category.name}
               </NavigationMenu.Trigger>
-              <NavigationMenu.Content className="popover-motion absolute top-full left-0 z-50 mt-2 w-88 rounded-3xl border border-border bg-surface-raised p-2 text-foreground shadow-xl">
+              <NavigationMenu.Content className="popover-motion absolute top-full left-0 z-50 mt-2 w-80 rounded-2xl border border-border bg-surface-raised p-2 text-foreground shadow-xl">
                 <ul>
                   {subcategories.map((subcategory) => (
                     <li key={subcategory.slug}>
@@ -46,11 +46,11 @@ export function DepartmentMenu({ departments }: { departments: Department[] }) {
                           href={buildProductsHref({
                             category: subcategory.slug,
                           })}
-                          className="flex items-center gap-4 rounded-2xl p-2 transition-colors hover:bg-surface-sunken"
+                          className="flex items-center gap-3 rounded-xl p-2 transition-colors hover:bg-surface-sunken"
                         >
                           <CategoryVisual
                             categorySlug={subcategory.slug}
-                            className="size-16 shrink-0 rounded-xl"
+                            className="size-12 shrink-0 rounded-xl"
                           />
                           <span>
                             <span className="block font-medium">
@@ -68,7 +68,7 @@ export function DepartmentMenu({ departments }: { departments: Department[] }) {
                     <NavigationMenu.Link asChild>
                       <Link
                         href={buildProductsHref({ category: category.slug })}
-                        className="flex min-h-11 items-center rounded-2xl px-3 font-medium transition-colors hover:bg-surface-sunken"
+                        className="flex min-h-control items-center rounded-xl px-3 font-medium transition-colors hover:bg-surface-sunken"
                       >
                         All {category.name.toLowerCase()}
                       </Link>

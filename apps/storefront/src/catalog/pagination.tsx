@@ -30,7 +30,7 @@ export function Pagination({ filters, pageCount }: PaginationProps) {
   const pages = getVisiblePages(filters.page, pageCount);
 
   return (
-    <nav aria-label="Pages" className="mt-8">
+    <nav aria-label="Pages" className="mt-6">
       <ul className="flex flex-wrap items-center justify-center gap-1">
         {filters.page > 1 && (
           <li>

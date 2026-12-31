@@ -22,7 +22,7 @@ export function SplashScreen() {
         aria-hidden="true"
         className="splash pointer-events-none fixed inset-0 z-60 flex items-center justify-center bg-stage-orange text-on-stage"
       >
-        <span className="splash-name font-heading text-6xl font-bold tracking-tighter">
+        <span className="splash-name font-heading text-[4rem] font-bold tracking-tighter">
           eShop
         </span>
       </div>

@@ -18,7 +18,7 @@ Minimal, with colour used on purpose:
 3. **One bright accent**, vermilion, for offers and counts. Never for ordinary buttons or links.
 4. **One loud moment per screen**, a stage: a flat colour field with one large picture.
 5. **Space instead of boxes.** Separate blocks with `space-y-section` or a hairline, not with bordered cards or shadows.
-6. **Large, tight headings** (`text-4xl` to `text-6xl`) next to small, quiet text.
+6. **As dense as a large shop.** Text is 14px, section titles `text-3xl` and page titles `text-4xl`. Only a stage uses `text-5xl` or `text-6xl`. Gaps between products are 8px on phones and 16px on larger screens. The scale follows eBay's published design system.
 
 ## Use it in an app
 
@@ -54,7 +54,8 @@ Outside Tailwind, such as in an Angular component's CSS, use the variables: `col
 - Use a text colour only on the background it is paired with above. On glass, stick to `text-foreground`,
   `text-foreground-muted` and `text-link`. Give a status message its own `*-subtle` background.
 - Every element gets a focus ring by default. Add `focus-ring` if the element also has a `shadow-*` class.
-- Add `tap-target` to buttons, icon buttons and inputs for the 44px minimum.
+- Set the height of a control with `h-control`, `min-h-control` or `size-control`: 44px for fingers, 36px for a mouse.
+- Add `tap-target` to buttons, icon buttons and inputs for the same minimum in both directions.
 - The reduced-motion rules cover CSS only. Framer Motion needs `<MotionConfig reducedMotion="user">` as well.
 
 `contrast.spec.ts` checks these pairings in both themes, including text on glass over pure black and pure
