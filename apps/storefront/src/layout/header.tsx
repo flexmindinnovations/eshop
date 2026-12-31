@@ -1,6 +1,7 @@
 import { Heart } from 'lucide-react';
 import { AccountLink } from '../auth/account-link';
 import { CartButton } from '../cart/cart-button';
+import { cn } from '../core/cn';
 import { DeliveryLocation } from '../delivery/delivery-location';
 import { FestivalStripe } from '../festivals/festival-stripe';
 import type { FestivalTheme } from '../festivals/festivals';
@@ -23,7 +24,11 @@ export function Header({ departments, festival }: HeaderProps) {
     // On a festival the header takes its deep colour, with light text from the dark theme.
     <header
       data-theme={festival === null ? undefined : 'dark'}
-      className="[view-transition-name:site-header] glass-strong sticky top-0 z-40 border-x-0 border-t-0 border-b-border shadow-none"
+      className={cn(
+        '[view-transition-name:site-header] glass-strong sticky top-0 z-40 border-x-0! border-t-0! border-b-border shadow-none',
+        // A line would cut the header off from the banner below it.
+        festival !== null && 'border-b-0!',
+      )}
     >
       {festival !== null && <FestivalStripe festival={festival} />}
       <div className="page-width flex flex-wrap items-center gap-x-2 py-2 md:flex-nowrap lg:gap-x-5">
