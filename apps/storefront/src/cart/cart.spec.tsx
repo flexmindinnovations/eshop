@@ -28,6 +28,7 @@ const kurta: CartVariant = {
   product_name: 'Handloom Cotton Kurta',
   brand: 'Tarini Weaves',
   category_slug: 'mens-clothing',
+  image_url: null,
 };
 const soldOutShirt: CartVariant = {
   ...kurta,

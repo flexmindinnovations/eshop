@@ -22,6 +22,11 @@ x-api: &api
     CHECKOUT_EXPIRY_MINUTES: ${CHECKOUT_EXPIRY_MINUTES:-30}
     API_CORS_ORIGINS: '["http://localhost:3000","http://localhost:4200"]'
     ADMIN_DEV_TOKEN: ${ADMIN_DEV_TOKEN:-}
+    MEDIA_DIR: /app/uploads
+    MEDIA_URL: http://localhost:8000/media
+  volumes:
+    # The same folder as `pnpm dev`, because both use the same database.
+    - ../uploads:/app/uploads
 
 services:
   # Brings the tables up to date, then exits. The API and worker wait for it.

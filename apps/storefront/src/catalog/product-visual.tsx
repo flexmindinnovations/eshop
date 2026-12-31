@@ -1,24 +1,41 @@
 import { Package } from 'lucide-react';
 import { cn } from '../core/cn';
 import { drawProduct } from './product-illustrations';
+import { ProductImage } from './product-image';
 import { getSwatchColour } from './swatch-colours';
 
 interface ProductVisualProps {
   productSlug: string;
+  /** The product's photo. Without one, a drawing stands in for it. */
+  imageUrl?: string | null;
   /** The chosen colour, for products that come in several. */
   colour?: string;
   className?: string;
 }
 
 /**
- * Stands in for the product photo until the API has images. It is decorative, because
- * the product name is always next to it.
+ * A small picture of a product. It is decorative, because the product name is always
+ * next to it.
  */
 export function ProductVisual({
   productSlug,
+  imageUrl,
   colour,
   className,
 }: ProductVisualProps) {
+  if (imageUrl) {
+    return (
+      <div
+        className={cn(
+          'flex items-center justify-center overflow-hidden bg-white',
+          className,
+        )}
+      >
+        <ProductImage src={imageUrl} alt="" className="size-full" />
+      </div>
+    );
+  }
+
   const drawing = drawProduct(productSlug, getSwatchColour(colour ?? 'Grey'));
 
   return (

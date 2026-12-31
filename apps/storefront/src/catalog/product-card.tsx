@@ -30,8 +30,9 @@ export function ProductCard({ product }: { product: ProductCardData }) {
       <div className="relative overflow-hidden">
         <ProductVisual
           productSlug={product.slug}
+          imageUrl={product.image_url}
           colour={product.colours[0]}
-          className="aspect-square w-full [&_svg]:transition-transform [&_svg]:duration-slow group-hover:[&_svg]:scale-105"
+          className="aspect-square w-full *:transition-transform *:duration-slow group-hover:*:scale-105"
         />
         {!product.in_stock && (
           <Badge variant="danger" className="absolute bottom-3 left-3">

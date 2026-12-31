@@ -10,6 +10,7 @@ from fastapi import APIRouter, Depends, status
 
 from app.auth.dependencies import require_staff
 from app.auth.schemas import StaffUser
+from app.catalog.admin_media_router import router as media_router
 from app.catalog.admin_router import router as catalog_router
 from app.orders.admin_router import router as orders_router
 
@@ -31,4 +32,5 @@ async def get_staff_user(user: Annotated[StaffUser, Depends(require_staff)]) -> 
 
 
 router.include_router(catalog_router)
+router.include_router(media_router)
 router.include_router(orders_router)

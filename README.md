@@ -62,7 +62,7 @@ fetch data and put the pieces together.
 - The cart, wishlist, recently viewed products and pincode are saved in the browser (`core/browser-store.ts`).
   They hold ids only, and the API supplies names, prices and stock.
 - **Placeholders to replace:** delivery estimates in `apps/api/app/delivery/service.py` are made up, and
-  `product-illustrations.tsx` draws the sample products until products have photos.
+  `product-illustrations.tsx` draws the products that have no photo, the category tiles and the home banner.
 
 ## Payments and background work
 
@@ -116,6 +116,20 @@ Never set `ADMIN_DEV_TOKEN` on a public server.
 - The portal finds the API through the `api-url` tag in `apps/admin/src/index.html`.
 - Angular Material takes its colours from `libs/ui-tokens`, through `apps/admin/src/material-theme.scss`.
 
+## Product photos and videos
+
+Open a product in the admin portal to upload, describe, sort and delete them. A product can have 20.
+The first one is the main picture in lists, search and the cart.
+
+- Photos: JPEG, PNG, WebP or AVIF, up to 20 MB. The API stores them as WebP in two sizes, without
+  hidden data such as the place where they were taken.
+- Videos: MP4 or WebM, up to 200 MB. They are stored as they are, so hidden data stays in them.
+  Use H.264 for MP4, because not every browser plays H.265. The portal takes a still picture from each video.
+- Files are saved in `uploads/`, which Git ignores. Back it up together with the database.
+- The worker removes the files of deleted photos and videos.
+- To move to a cloud store, copy `uploads/` there, set `MEDIA_URL` to its address, and replace the class
+  in `apps/api/app/core/storage.py`. The database holds only the file names.
+
 ## Docker
 
 `pnpm docker:up` builds the images and starts everything at the usual addresses. Stop `pnpm dev`
@@ -129,6 +143,8 @@ It uses the same database as `pnpm dev`. For other Compose commands, use for exa
 | `admin`      | `API_URL` at start                                                                       |
 
 - Run migrations with `alembic upgrade head`, and the worker with `python -m app.outbox.worker`.
+- Uploads are kept in `uploads/`, as with `pnpm dev`. On Linux, let the container write there first:
+  `mkdir -p uploads && sudo chown 1001 uploads`.
 - The Compose files are for your computer and CI. They are not set up for a public server.
 
 ## CI/CD

@@ -17,7 +17,8 @@ import { ProductForm } from './product-form';
     >
     <h1 class="text-3xl">New product</h1>
     <p class="mt-2 mb-6 text-foreground-muted">
-      After you create it, add its variants with their prices.
+      After you create it, add its photos, videos and variants with their
+      prices.
     </p>
     <div
       class="max-w-3xl rounded-xl border border-border bg-surface-raised p-6"

@@ -17,6 +17,11 @@ class ProductStatus(StrEnum):
     ARCHIVED = "ARCHIVED"
 
 
+class MediaKind(StrEnum):
+    IMAGE = "IMAGE"
+    VIDEO = "VIDEO"
+
+
 class Category(TimestampMixin, Base):
     __tablename__ = "categories"
     __table_args__ = (CheckConstraint("parent_id <> id", name="not_own_parent"),)
@@ -64,6 +69,38 @@ class Product(TimestampMixin, Base):
         cascade="all, delete-orphan",
         passive_deletes=True,
     )
+    # In display order. The first one with a picture stands for the product in lists.
+    media: Mapped[list["ProductMedia"]] = relationship(
+        back_populates="product",
+        lazy="raise",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+        order_by="ProductMedia.position",
+    )
+
+
+class ProductMedia(TimestampMixin, Base):
+    """One photo or video of a product. The files themselves are in app/core/storage.py."""
+
+    __tablename__ = "product_media"
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    product_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("products.id", ondelete="CASCADE"), index=True
+    )
+    kind: Mapped[MediaKind] = mapped_column(
+        Enum(MediaKind, name="kind", native_enum=False, create_constraint=True, length=20)
+    )
+    # Lowest first. Gaps are fine.
+    position: Mapped[int]
+    # Describes the picture to people who cannot see it. Empty until someone writes it.
+    alt_text: Mapped[str] = mapped_column(String(300), default="")
+    # Storage keys, not addresses, for example "products/<product id>/<random id>.webp".
+    file_key: Mapped[str] = mapped_column(String(200))
+    # A small still picture. Null for a video until its poster arrives.
+    thumbnail_key: Mapped[str | None] = mapped_column(String(200))
+
+    product: Mapped[Product] = relationship(back_populates="media", lazy="raise")
 
 
 class ProductVariant(TimestampMixin, Base):

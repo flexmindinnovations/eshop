@@ -26,6 +26,13 @@
 }
 
 <div class="grid gap-6">
+  <admin-product-media
+    [productId]="details.id"
+    [productName]="details.name"
+    [media]="details.media"
+    (changed)="updateMedia($event)"
+  />
+
   <section
     aria-labelledby="variants-heading"
     class="overflow-hidden rounded-xl border border-border bg-surface-raised"

@@ -23,7 +23,7 @@ from app.catalog.admin_schemas import (
     VariantInput,
 )
 from app.catalog.models import Category, InventoryItem, Product, ProductVariant
-from app.catalog.service import variant_order
+from app.catalog.service import build_media_items, main_image_url, variant_order
 from app.core.errors import ConflictError, NotFoundError
 from app.outbox.service import add_event
 
@@ -90,6 +90,7 @@ async def list_products(session: AsyncSession, query: AdminProductQuery) -> Admi
         .outerjoin(ProductVariant, ProductVariant.product_id == Product.id)
         .outerjoin(InventoryItem, InventoryItem.variant_id == ProductVariant.id)
         .where(*conditions)
+        .options(selectinload(Product.media))
         .group_by(Product.id, Category.name)
         # The id comes last, so no product repeats or goes missing between pages.
         .order_by(Product.updated_at.desc(), Product.name, Product.id)
@@ -111,6 +112,7 @@ async def list_products(session: AsyncSession, query: AdminProductQuery) -> Admi
                 min_price_paise=min_price,
                 max_price_paise=max_price,
                 available_quantity=available,
+                image_url=main_image_url(product.media),
                 updated_at=product.updated_at,
             )
         )
@@ -123,7 +125,10 @@ async def get_product(session: AsyncSession, product_id: uuid.UUID) -> AdminProd
     product = await session.scalar(
         select(Product)
         .where(Product.id == product_id)
-        .options(selectinload(Product.variants).selectinload(ProductVariant.inventory_item))
+        .options(
+            selectinload(Product.variants).selectinload(ProductVariant.inventory_item),
+            selectinload(Product.media),
+        )
         # Read current values, even for a product this session has already loaded.
         .execution_options(populate_existing=True)
     )
@@ -157,6 +162,7 @@ async def get_product(session: AsyncSession, product_id: uuid.UUID) -> AdminProd
         created_at=product.created_at,
         updated_at=product.updated_at,
         variants=variants,
+        media=build_media_items(product.media),
     )
 
 

@@ -45,6 +45,12 @@ class Settings(BaseSettings):
     # How long an unpaid order holds its stock.
     checkout_expiry_minutes: int = 30
 
+    # Uploaded product photos and videos. The database holds only their keys, so moving them to a
+    # cloud store means copying this folder, changing MEDIA_URL and replacing app/core/storage.py.
+    media_dir: Path = REPOSITORY_ROOT / "uploads"
+    # The public address of that folder, as the shopper's browser sees it.
+    media_url: str = "http://localhost:8000/media"
+
     meili_url: str = "http://localhost:7700"
     meili_master_key: SecretStr = SecretStr("eshop_local_meili_master_key")
 

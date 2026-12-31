@@ -4,6 +4,8 @@ from typing import Annotated
 
 from pydantic import BaseModel, Field, StringConstraints
 
+from app.catalog.models import MediaKind
+
 # The most units of one variant a shopper can order. Stock above this is not revealed.
 MAX_QUANTITY_PER_LINE = 10
 
@@ -54,6 +56,16 @@ class CategorySummary(BaseModel):
     parent_slug: str | None
 
 
+class ProductMediaItem(BaseModel):
+    id: uuid.UUID
+    kind: MediaKind
+    # Empty when nobody has described it yet.
+    alt_text: str
+    url: str
+    # A small still picture. Null for a video without a poster.
+    thumbnail_url: str | None
+
+
 class ProductCard(BaseModel):
     slug: str
     name: str
@@ -67,6 +79,8 @@ class ProductCard(BaseModel):
     in_stock: bool
     # Every colour the product comes in. Those that match the filters are first.
     colours: list[str]
+    # A small photo. Null when the product has none.
+    image_url: str | None
 
 
 class FacetValue(BaseModel):
@@ -127,6 +141,8 @@ class ProductDetail(BaseModel):
     description: str
     category_slug: str
     category_name: str
+    # In display order.
+    media: list[ProductMediaItem]
     variants: list[VariantDetail]
 
 
@@ -137,3 +153,5 @@ class CartVariant(VariantDetail):
     product_name: str
     brand: str
     category_slug: str
+    # A small photo of the product. Null when it has none.
+    image_url: str | None

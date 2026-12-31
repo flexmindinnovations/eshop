@@ -10,6 +10,7 @@ import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
 import { Card } from '../ui/card';
 import { QuantityStepper } from '../ui/quantity-stepper';
+import { ProductGallery } from './product-gallery';
 import { ProductPrice } from './product-price';
 import { ProductVisual } from './product-visual';
 import { VariantPicker } from './variant-picker';
@@ -57,11 +58,15 @@ export function ProductView({ product }: { product: ProductDetail }) {
     <>
       <Card className="grid gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,4fr)] xl:grid-cols-[minmax(0,5fr)_minmax(0,4fr)_20rem]">
         <div className="relative lg:sticky lg:top-32 lg:self-start xl:row-span-2">
-          <ProductVisual
-            productSlug={product.slug}
-            colour={selected.options.Colour}
-            className="aspect-square w-full rounded-xl"
-          />
+          {product.media.length > 0 ? (
+            <ProductGallery productName={product.name} media={product.media} />
+          ) : (
+            <ProductVisual
+              productSlug={product.slug}
+              colour={selected.options.Colour}
+              className="aspect-square w-full rounded-xl"
+            />
+          )}
           <WishlistButton
             productSlug={product.slug}
             productName={product.name}

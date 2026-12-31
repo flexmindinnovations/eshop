@@ -5,10 +5,16 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app.admin import router as admin_router
+from app.catalog.media_router import router as media_router
 from app.catalog.router import router as catalog_router
 from app.checkout.router import router as checkout_router
 from app.core.config import settings
-from app.core.errors import ConflictError, NotFoundError
+from app.core.errors import (
+    ConflictError,
+    FileTooLargeError,
+    NotFoundError,
+    UnsupportedFileError,
+)
 from app.delivery.router import router as delivery_router
 from app.health.router import router as health_router
 from app.payments.router import router as payments_router
@@ -34,8 +40,19 @@ async def handle_conflict(_request: Request, error: ConflictError) -> JSONRespon
     return JSONResponse({"detail": str(error)}, status.HTTP_409_CONFLICT)
 
 
+@app.exception_handler(FileTooLargeError)
+async def handle_file_too_large(_request: Request, error: FileTooLargeError) -> JSONResponse:
+    return JSONResponse({"detail": str(error)}, status.HTTP_413_CONTENT_TOO_LARGE)
+
+
+@app.exception_handler(UnsupportedFileError)
+async def handle_unsupported_file(_request: Request, error: UnsupportedFileError) -> JSONResponse:
+    return JSONResponse({"detail": str(error)}, status.HTTP_415_UNSUPPORTED_MEDIA_TYPE)
+
+
 app.include_router(health_router)
 app.include_router(catalog_router)
+app.include_router(media_router)
 app.include_router(delivery_router)
 app.include_router(checkout_router)
 app.include_router(payments_router)

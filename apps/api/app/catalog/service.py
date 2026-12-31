@@ -16,6 +16,7 @@ from app.catalog.models import (
     Category,
     InventoryItem,
     Product,
+    ProductMedia,
     ProductStatus,
     ProductVariant,
 )
@@ -32,9 +33,11 @@ from app.catalog.schemas import (
     ProductFacets,
     ProductListQuery,
     ProductListResponse,
+    ProductMediaItem,
     ProductSort,
     VariantDetail,
 )
+from app.core.storage import storage
 
 COLOUR_OPTION = "Colour"
 
@@ -70,6 +73,32 @@ def available_quantity(variant: ProductVariant) -> int:
     if stock is None:
         return 0
     return min(stock.quantity_on_hand - stock.quantity_reserved, MAX_QUANTITY_PER_LINE)
+
+
+def build_media_items(media: list[ProductMedia]) -> list[ProductMediaItem]:
+    items = []
+    for item in media:
+        thumbnail_url = None
+        if item.thumbnail_key is not None:
+            thumbnail_url = storage.public_url(item.thumbnail_key)
+        items.append(
+            ProductMediaItem(
+                id=item.id,
+                kind=item.kind,
+                alt_text=item.alt_text,
+                url=storage.public_url(item.file_key),
+                thumbnail_url=thumbnail_url,
+            )
+        )
+    return items
+
+
+def main_image_url(media: list[ProductMedia]) -> str | None:
+    """The small picture that stands for the product in lists."""
+    for item in media:
+        if item.thumbnail_key is not None:
+            return storage.public_url(item.thumbnail_key)
+    return None
 
 
 def group_option_filters(option_filters: list[str]) -> dict[str, list[str]]:
@@ -323,6 +352,7 @@ def build_product_card(product: Product, matching_ids: set[uuid.UUID]) -> Produc
         has_price_range=highest_price > cheapest.price_paise,
         in_stock=any(available_quantity(variant) > 0 for variant in matching),
         colours=colours,
+        image_url=main_image_url(product.media),
     )
 
 
@@ -359,6 +389,7 @@ async def list_products(session: AsyncSession, query: ProductListQuery) -> Produ
         .options(
             selectinload(Product.category),
             selectinload(Product.variants).selectinload(ProductVariant.inventory_item),
+            selectinload(Product.media),
         )
     )
     products_by_id = {product.id: product for product in products}
@@ -395,6 +426,7 @@ async def find_product(session: AsyncSession, slug: str) -> ProductDetail | None
         .options(
             selectinload(Product.category),
             selectinload(Product.variants).selectinload(ProductVariant.inventory_item),
+            selectinload(Product.media),
         )
     )
     if product is None:
@@ -413,6 +445,7 @@ async def find_product(session: AsyncSession, slug: str) -> ProductDetail | None
         description=product.description,
         category_slug=product.category.slug,
         category_name=product.category.name,
+        media=build_media_items(product.media),
         variants=[
             VariantDetail(
                 id=variant.id,
@@ -439,6 +472,7 @@ async def find_cart_variants(
         .options(
             selectinload(ProductVariant.inventory_item),
             selectinload(ProductVariant.product).selectinload(Product.category),
+            selectinload(ProductVariant.product).selectinload(Product.media),
         )
     )
     return [
@@ -453,6 +487,7 @@ async def find_cart_variants(
             product_name=variant.product.name,
             brand=variant.product.brand,
             category_slug=variant.product.category.slug,
+            image_url=main_image_url(variant.product.media),
         )
         for variant in variants
     ]
