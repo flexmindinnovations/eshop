@@ -38,8 +38,12 @@ export type AccountOrder = components['schemas']['AccountOrder'];
 export type AccountOrderList = components['schemas']['AccountOrderList'];
 
 // Checkout
+export type CheckoutCancellation =
+  components['schemas']['CheckoutCancellation'];
+export type DeliveryDetails = components['schemas']['DeliveryDetails'];
 export type CheckoutRequest = components['schemas']['CheckoutRequest'];
 export type CheckoutResponse = components['schemas']['CheckoutResponse'];
+export type ShippingAddress = components['schemas']['ShippingAddress'];
 export type CheckoutProblem = components['schemas']['CheckoutProblem'];
 export type CheckoutProblemCode = components['schemas']['CheckoutProblemCode'];
 export type OrderPaymentStatus = components['schemas']['OrderPaymentStatus'];

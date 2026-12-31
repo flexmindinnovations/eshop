@@ -12,6 +12,7 @@
     "dev:admin": "nx serve admin",
     "dev:api": "nx dev api",
     "dev:worker": "nx worker api",
+    "dev:payments": "node --env-file=.env tools/razorpay-simulator.mjs",
     "build": "nx run-many -t build",
     "lint": "nx run-many -t lint",
     "test": "nx run-many -t test",

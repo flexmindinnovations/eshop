@@ -451,7 +451,7 @@ async def test_profile(shop_client: AsyncClient) -> None:
 
 
 async def test_account_needs_a_sign_in(shop_client: AsyncClient) -> None:
-    for path in ("/account", "/account/orders"):
+    for path in ("/account", "/account/orders", "/account/delivery-details"):
         assert (await shop_client.get(path)).status_code == 401
 
 
@@ -485,3 +485,21 @@ async def test_checkout_refuses_an_ended_sign_in(
         "/checkout", json=checkout_body({variant_id: 1}), headers=headers
     )
     assert response.status_code == 401
+
+
+async def test_cancelled_checkouts_are_not_listed_but_fill_in_the_next_one(
+    shop_client: AsyncClient, session_factory: SessionMaker
+) -> None:
+    variant_id = await add_variant(session_factory)
+    asha = bearer(await register(shop_client))
+    assert (await shop_client.get("/account/delivery-details", headers=asha)).json() is None
+
+    key = {"Idempotency-Key": str(uuid.uuid4())}
+    body = checkout_body({variant_id: 1})
+    await shop_client.post("/checkout", json=body, headers={**asha, **key})
+    await shop_client.post("/checkout/cancel", headers=key)
+
+    assert (await shop_client.get("/account/orders", headers=asha)).json()["total"] == 0
+    details = (await shop_client.get("/account/delivery-details", headers=asha)).json()
+    assert details["phone"] == body["phone"]
+    assert details["shipping_address"]["pincode"] == "411001"

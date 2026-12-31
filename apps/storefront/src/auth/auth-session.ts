@@ -149,11 +149,13 @@ export async function sendAsCustomer<ResponseBody>(
   method: 'GET' | 'POST' | 'PUT',
   path: string,
   body?: unknown,
+  options: { headers?: Record<string, string>; timeoutMs?: number } = {},
 ): Promise<ResponseBody> {
   const isFresh = Date.now() < accessTokenEndsAt - EXPIRY_MARGIN_MS;
   const token = isFresh ? accessToken : await refreshSignIn();
   try {
     return await sendRequest<ResponseBody>(path, {
+      ...options,
       method,
       body,
       accessToken: token,
@@ -165,6 +167,7 @@ export async function sendAsCustomer<ResponseBody>(
   }
   // The token stopped working early, for example because the API restarted. Try once more.
   return sendRequest<ResponseBody>(path, {
+    ...options,
     method,
     body,
     accessToken: await refreshSignIn(),

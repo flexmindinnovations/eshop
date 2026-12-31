@@ -12,11 +12,19 @@ METRO_PREFIXES = ("110", "400", "560", "600", "500", "700")
 REMOTE_PREFIXES = ("18", "19", "78", "79", "744")
 # Army Post Office addresses, which private couriers do not reach.
 ARMY_POST_PREFIX = "9"
+# PLACEHOLDER: delivery is free until the shop decides its delivery charges.
+SHIPPING_PAISE = 0
 
 
 def estimate_delivery(pincode: str) -> PincodeDelivery:
     if pincode.startswith(ARMY_POST_PREFIX):
-        return PincodeDelivery(pincode=pincode, is_serviceable=False, min_days=None, max_days=None)
+        return PincodeDelivery(
+            pincode=pincode,
+            is_serviceable=False,
+            min_days=None,
+            max_days=None,
+            shipping_paise=None,
+        )
 
     if pincode.startswith(METRO_PREFIXES):
         min_days, max_days = 2, 3
@@ -26,5 +34,9 @@ def estimate_delivery(pincode: str) -> PincodeDelivery:
         min_days, max_days = 4, 6
 
     return PincodeDelivery(
-        pincode=pincode, is_serviceable=True, min_days=min_days, max_days=max_days
+        pincode=pincode,
+        is_serviceable=True,
+        min_days=min_days,
+        max_days=max_days,
+        shipping_paise=SHIPPING_PAISE,
     )

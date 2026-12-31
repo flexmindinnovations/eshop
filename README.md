@@ -36,6 +36,7 @@ pnpm dev
 | `pnpm dev`                                | Runs the storefront, admin portal, API and worker together              |
 | `pnpm dev:storefront` / `:admin` / `:api` | Runs one app                                                            |
 | `pnpm dev:worker`                         | Runs only the background worker                                         |
+| `pnpm dev:payments`                       | Simulates Razorpay, to try the checkout without an account there        |
 | `pnpm build`                              | Builds the storefront and admin portal                                  |
 | `pnpm lint`                               | ESLint for TypeScript, Ruff for Python                                  |
 | `pnpm test`                               | Vitest for TypeScript, Pytest for Python                                |
@@ -51,7 +52,7 @@ pnpm dev
 
 ## Storefront
 
-Code is grouped by domain under `apps/storefront/src`: `catalog/`, `cart/`, `delivery/`, `festivals/` and `saved/`
+Code is grouped by domain under `apps/storefront/src`: `catalog/`, `cart/`, `checkout/`, `delivery/`, `festivals/` and `saved/`
 (wishlist and recently viewed), plus `home/`, `layout/`, `ui/` and `core/`. The files in `app/` only
 fetch data and put the pieces together.
 
@@ -77,17 +78,23 @@ fetch data and put the pieces together.
 
 ## Payments and background work
 
-1. The storefront calls `POST /checkout` with an `Idempotency-Key` header (a new UUID per checkout).
+1. The page `/checkout` calls `POST /checkout` with an `Idempotency-Key` header (a new random key per checkout).
    The API saves an unpaid order, reserves its stock and creates a Razorpay order.
 2. The browser opens Razorpay Checkout with the returned `razorpay_order_id`.
 3. Razorpay calls `POST /payments/razorpay/webhook`. Only this signed call marks an order as `PAID`.
-   Meanwhile the browser polls `GET /checkout/orders/{order_id}`.
+   Meanwhile the page `/checkout/orders/{order_id}` polls the API until it does.
+   A shopper who closes the payment window, or comes back to `/checkout` without having paid, releases the
+   stock at once through `POST /checkout/cancel`.
 4. The worker sends the email. It also cancels orders that stay unpaid for 30 minutes and releases
    their stock. A payment that arrives after that is refunded in full, automatically.
 
 To add background work, call `add_event` from `app/outbox/service.py` before you commit, and add a
 handler in `app/outbox/handlers.py`. A failing event is retried for about three hours, then gets the
 status `FAILED` in `outbox_events`. To run it again, set `status` to `PENDING` and `attempts` to 0.
+
+To try the checkout without a Razorpay account, put the five simulator lines from `.env.example` in `.env`,
+restart `pnpm dev`, and run `pnpm dev:payments` in a second terminal. Its payment window has buttons to pay,
+to fail and to close. The API still checks a signed webhook, as with the real Razorpay.
 
 To try real test payments:
 
@@ -98,7 +105,7 @@ To try real test payments:
   `order.paid`, `refund.processed` and `refund.failed`.
 - Keep payment capture on automatic, which is Razorpay's default.
 
-**Before launch:** delivery is free (`SHIPPING_PAISE` in `app/checkout/service.py`), and `tax_paise`
+**Before launch:** delivery is free (`SHIPPING_PAISE` in `app/delivery/service.py`), and `tax_paise`
 stays 0 until products have a GST rate.
 
 ## Accounts and sign-in

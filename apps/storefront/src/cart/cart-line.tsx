@@ -141,7 +141,7 @@ function CartLineContent({
   );
 }
 
-function describeOptions(variant: CartVariant): string {
+export function describeOptions(variant: CartVariant): string {
   return Object.entries(variant.options)
     .map(([name, value]) => `${name}: ${value}`)
     .join(', ');

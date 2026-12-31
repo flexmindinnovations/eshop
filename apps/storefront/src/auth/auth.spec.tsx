@@ -5,7 +5,6 @@ import {
   render,
   screen,
 } from '@testing-library/react';
-import { normalizePhone } from '../account/profile-form';
 import {
   forgetSignIn,
   hasSignedInStore,
@@ -15,6 +14,7 @@ import {
 } from './auth-session';
 import { getReturnPath } from './return-to';
 import { SignInForm } from './sign-in-form';
+import { normalizePhone } from './validation';
 
 const replace = vi.fn();
 const router = { replace };

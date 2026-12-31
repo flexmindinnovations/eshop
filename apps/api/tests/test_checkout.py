@@ -2,7 +2,7 @@ import asyncio
 import uuid
 
 import pytest
-from httpx2 import AsyncClient
+from httpx2 import AsyncClient, Response
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.main import app
@@ -14,6 +14,7 @@ from tests.shop import (
     checkout_body,
     load_all,
     post_checkout,
+    post_webhook,
     reserved,
 )
 
@@ -184,3 +185,70 @@ async def test_missing_keys_hold_no_stock(
 
     assert response.status_code == 503
     assert await reserved(session_factory, variant_id) == 0
+
+
+async def cancel(client: AsyncClient, key: str) -> Response:
+    return await client.post("/checkout/cancel", headers={"Idempotency-Key": key})
+
+
+async def test_cancelling_a_checkout_frees_its_stock(
+    shop_client: AsyncClient, session_factory: SessionFactory
+) -> None:
+    variant_id = await add_variant(session_factory, stock=1)
+    key = str(uuid.uuid4())
+    order = (await post_checkout(shop_client, checkout_body({variant_id: 1}), key)).json()
+
+    first = await cancel(shop_client, key)
+    second = await cancel(shop_client, key)
+
+    assert first.json() == {"order_id": order["order_id"], "status": "CANCELLED"}
+    assert second.json() == first.json()
+    assert await reserved(session_factory, variant_id) == 0
+    # The last one can be bought again.
+    assert (await post_checkout(shop_client, checkout_body({variant_id: 1}))).status_code == 200
+
+
+async def test_checkout_with_a_payment_on_the_way_is_not_cancelled(
+    shop_client: AsyncClient, session_factory: SessionFactory, razorpay: FakeRazorpay
+) -> None:
+    variant_id = await add_variant(session_factory)
+    key = str(uuid.uuid4())
+    order = (await post_checkout(shop_client, checkout_body({variant_id: 1}), key)).json()
+    payment = razorpay.pay(order["razorpay_order_id"])
+
+    # The webhook has not arrived yet.
+    assert (await cancel(shop_client, key)).json()["status"] == "PENDING_PAYMENT"
+    await post_webhook(shop_client, "payment.captured", payment)
+    assert (await cancel(shop_client, key)).json()["status"] == "PAID"
+    assert await reserved(session_factory, variant_id) == 1
+
+
+async def test_cancelling_when_razorpay_is_down_changes_nothing(
+    shop_client: AsyncClient, session_factory: SessionFactory, razorpay: FakeRazorpay
+) -> None:
+    variant_id = await add_variant(session_factory)
+    key = str(uuid.uuid4())
+    await post_checkout(shop_client, checkout_body({variant_id: 1}), key)
+    razorpay.is_down = True
+
+    assert (await cancel(shop_client, key)).status_code == 502
+    assert await reserved(session_factory, variant_id) == 1
+
+
+async def test_cancelling_an_unknown_checkout(shop_client: AsyncClient) -> None:
+    response = await cancel(shop_client, str(uuid.uuid4()))
+    assert (response.status_code, response.json()) == (200, None)
+
+
+async def test_delivery_charge_is_part_of_the_total(
+    shop_client: AsyncClient, session_factory: SessionFactory, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr("app.delivery.service.SHIPPING_PAISE", 4900)
+    variant_id = await add_variant(session_factory)
+
+    without = await post_checkout(shop_client, checkout_body({variant_id: 1}))
+    body = checkout_body({variant_id: 1}, expected_total_paise=PRICE_PAISE + 4900)
+    included = await post_checkout(shop_client, body)
+
+    assert without.json()["detail"]["code"] == "TOTAL_CHANGED"
+    assert included.json()["amount_paise"] == PRICE_PAISE + 4900

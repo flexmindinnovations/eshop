@@ -15,6 +15,17 @@ export function getNewPasswordError(password: string): string | undefined {
     : `Use at least ${MIN_PASSWORD_LENGTH} characters`;
 }
 
+/** Indian numbers are often typed with spaces, dashes or a leading 0. */
+export function normalizePhone(text: string): string {
+  return text.replace(/[\s-]/g, '').replace(/^0/, '');
+}
+
+export function getPhoneError(normalizedPhone: string): string | undefined {
+  return /^(\+91)?[6-9][0-9]{9}$/.test(normalizedPhone)
+    ? undefined
+    : 'Enter a 10-digit mobile number, such as 98765 43210';
+}
+
 export function getRequiredError(
   value: string,
   message: string,

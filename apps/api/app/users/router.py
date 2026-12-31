@@ -3,7 +3,7 @@
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query, status
-from sqlalchemy import func, select
+from sqlalchemy import and_, func, or_, select
 from sqlalchemy.orm import selectinload
 
 from app.auth import service as auth_service
@@ -11,7 +11,9 @@ from app.auth.dependencies import SessionDependency, require_customer
 from app.auth.models import AuthSession
 from app.auth.rate_limit import RateLimiter, get_rate_limiter, limit_key
 from app.auth.schemas import AccountUser, ChangePasswordRequest
-from app.orders.models import Order
+from app.checkout.schemas import DeliveryDetails
+from app.orders.models import Order, OrderStatus
+from app.payments.models import Payment
 from app.users.schemas import (
     AccountOrder,
     AccountOrderItem,
@@ -83,8 +85,18 @@ async def resend_verification_email(
 async def list_account_orders(
     query: Annotated[AccountOrderQuery, Query()], customer: Customer, session: SessionDependency
 ) -> AccountOrderList:
-    """The shopper's own orders, newest first."""
-    is_mine = Order.user_id == customer.user_id
+    """The shopper's own orders, newest first.
+
+    Leaves out checkouts that were cancelled before anything was paid.
+    """
+    was_paid = (
+        select(Payment.id)
+        .where(Payment.order_id == Order.id, Payment.captured_at.is_not(None))
+        .exists()
+    )
+    is_mine = and_(
+        Order.user_id == customer.user_id, or_(Order.status != OrderStatus.CANCELLED, was_paid)
+    )
     total = await session.scalar(select(func.count()).select_from(Order).where(is_mine))
     orders = await session.scalars(
         select(Order)
@@ -116,4 +128,22 @@ async def list_account_orders(
     ]
     return AccountOrderList(
         items=items, total=total or 0, page=query.page, page_size=query.page_size
+    )
+
+
+@router.get("/delivery-details", operation_id="getLastDeliveryDetails")
+async def get_last_delivery_details(
+    customer: Customer, session: SessionDependency
+) -> DeliveryDetails | None:
+    """The phone and address of the shopper's newest order, to fill in the next checkout."""
+    order = await session.scalar(
+        select(Order)
+        .where(Order.user_id == customer.user_id)
+        .order_by(Order.created_at.desc(), Order.id)
+        .limit(1)
+    )
+    if order is None:
+        return None
+    return DeliveryDetails.model_validate(
+        {"phone": order.customer_phone, "shipping_address": order.shipping_address}
     )

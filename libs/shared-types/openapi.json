@@ -478,7 +478,7 @@
           "account"
         ],
         "summary": "List Account Orders",
-        "description": "The shopper's own orders, newest first.",
+        "description": "The shopper's own orders, newest first.\n\nLeaves out checkouts that were cancelled before anything was paid.",
         "operationId": "listAccountOrders",
         "security": [
           {
@@ -536,6 +536,44 @@
             }
           }
         }
+      }
+    },
+    "/account/delivery-details": {
+      "get": {
+        "tags": [
+          "account"
+        ],
+        "summary": "Get Last Delivery Details",
+        "description": "The phone and address of the shopper's newest order, to fill in the next checkout.",
+        "operationId": "getLastDeliveryDetails",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/DeliveryDetails"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Response Getlastdeliverydetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
       }
     },
     "/catalog/categories": {
@@ -982,6 +1020,63 @@
           },
           "503": {
             "description": "Razorpay keys are not configured"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/checkout/cancel": {
+      "post": {
+        "tags": [
+          "checkout"
+        ],
+        "summary": "Cancel Checkout",
+        "description": "Release the stock of a checkout that the shopper left without paying.\n\nOnly the browser that started the checkout knows its key. The answer is null when the key\nmade no order, and safe to repeat.",
+        "operationId": "cancelCheckout",
+        "parameters": [
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 16,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9_-]+$",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/CheckoutCancellation"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Response Cancelcheckout"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Razorpay did not answer. Nothing changed"
           },
           "422": {
             "description": "Validation Error",
@@ -3432,6 +3527,24 @@
         ],
         "title": "ChangePasswordRequest"
       },
+      "CheckoutCancellation": {
+        "properties": {
+          "order_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Order Id"
+          },
+          "status": {
+            "$ref": "#/components/schemas/OrderStatus"
+          }
+        },
+        "type": "object",
+        "required": [
+          "order_id",
+          "status"
+        ],
+        "title": "CheckoutCancellation"
+      },
       "CheckoutItem": {
         "properties": {
           "variant_id": {
@@ -3592,6 +3705,31 @@
         ],
         "title": "CheckoutResponse",
         "description": "What the browser needs to open Razorpay Checkout."
+      },
+      "DeliveryDetails": {
+        "properties": {
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          },
+          "shipping_address": {
+            "$ref": "#/components/schemas/ShippingAddress"
+          }
+        },
+        "type": "object",
+        "required": [
+          "phone",
+          "shipping_address"
+        ],
+        "title": "DeliveryDetails",
+        "description": "Where the last order went."
       },
       "FacetValue": {
         "properties": {
@@ -3910,6 +4048,17 @@
               }
             ],
             "title": "Max Days"
+          },
+          "shipping_paise": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Shipping Paise"
           }
         },
         "type": "object",
@@ -3917,7 +4066,8 @@
           "pincode",
           "is_serviceable",
           "min_days",
-          "max_days"
+          "max_days",
+          "shipping_paise"
         ],
         "title": "PincodeDelivery"
       },

@@ -4,9 +4,11 @@ import { useRef, useState } from 'react';
 import { formatPrice } from '@eshop/utils';
 import { useIsHydrated } from '../core/use-is-hydrated';
 import { PincodeCheck } from '../delivery/pincode-check';
+import { Button } from '../ui/button';
 import { Card } from '../ui/card';
+import { Link } from '../ui/link';
 import { CartLines } from './cart-line';
-import { CartLoadError, CheckoutButton, EmptyCart } from './cart-messages';
+import { CartLoadError, EmptyCart } from './cart-messages';
 import { useCart } from './cart-provider';
 import { getCartTotals, type CartTotals } from './cart-rows';
 import { useCartRows } from './use-cart-rows';
@@ -99,7 +101,13 @@ function PriceSummary({ totals }: { totals: CartTotals | null }) {
         </div>
       </dl>
       <p className="mt-1 mb-5 text-sm text-foreground-muted">Includes GST</p>
-      <CheckoutButton />
+      {totals !== null && totals.itemCount === 0 ? (
+        <p>Nothing in your cart can be ordered right now.</p>
+      ) : (
+        <Button asChild size="large" className="w-full">
+          <Link href="/checkout">Checkout</Link>
+        </Button>
+      )}
     </Card>
   );
 }
