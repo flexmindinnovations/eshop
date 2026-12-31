@@ -66,6 +66,11 @@ export function MobileMenu({
                 Your wishlist
               </Link>
             </li>
+            <li>
+              <Link href="/account" className={linkClass} onClick={close}>
+                Your account
+              </Link>
+            </li>
           </ul>
         </nav>
       </Sheet>

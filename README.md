@@ -36,6 +36,7 @@ pnpm dev
 | `pnpm dev`                                | Runs the storefront, admin portal, API and worker together              |
 | `pnpm dev:storefront` / `:admin` / `:api` | Runs one app                                                            |
 | `pnpm dev:worker`                         | Runs only the background worker                                         |
+| `pnpm dev:payments`                       | Simulates Razorpay, to try the checkout without an account there        |
 | `pnpm build`                              | Builds the storefront and admin portal                                  |
 | `pnpm lint`                               | ESLint for TypeScript, Ruff for Python                                  |
 | `pnpm test`                               | Vitest for TypeScript, Pytest for Python                                |
@@ -51,14 +52,15 @@ pnpm dev
 
 ## Storefront
 
-Code is grouped by domain under `apps/storefront/src`: `catalog/`, `cart/`, `delivery/`, `festivals/` and `saved/`
+Code is grouped by domain under `apps/storefront/src`: `catalog/`, `cart/`, `checkout/`, `delivery/`, `festivals/` and `saved/`
 (wishlist and recently viewed), plus `home/`, `layout/`, `ui/` and `core/`. The files in `app/` only
 fetch data and put the pieces together.
 
 - The whole shop takes the colours of a festival by itself, using today's date in India: header, buttons,
   links, page tint, footer and the banner on the home page. `festivals/shop-theme.ts` works the colours out
   from two that each festival sets, and replaces the normal design tokens. The dates are in
-  `festivals/festival-calendar.ts`. Festivals that follow the moon need new dates each year; 2027 is filled in.
+  `festivals/festival-calendar.ts`. On the home page the header follows the colour of the banner's current
+  slide (`home/header-colour.tsx`). Festivals that follow the moon need new dates each year; 2027 is filled in.
   Set `STORE_DATE=2027-10-29` in `.env` and restart to see the shop on another day.
 - The storefront reads everything from the API, so run `pnpm dev`, not `pnpm dev:storefront` alone.
 - Build every page from the controls in `ui/`. They follow the shadcn/ui pattern: Radix UI for keyboard
@@ -69,25 +71,39 @@ fetch data and put the pieces together.
 - The product filters live in the page address, for example `/products?category=clothing&option=Colour:Navy`.
 - Link with `ui/link.tsx`, not `next/link`, and wrap each page in `ui/page-transition.tsx`. They give every page
   the same transition and progress line. The splash screen and pull to refresh are in `layout/`.
+- The page shows before its data. Load data in a component of its own inside `<Suspense>`, with a skeleton
+  from `catalog/catalog-skeletons.tsx` or one built from `ui/skeleton.tsx` as the fallback. A page that
+  must wait for its data has a `loading.tsx`. Give a skeleton the size of the real thing, so nothing jumps.
+- A skeleton does not make data arrive sooner, and React keeps one on the screen for at least 300ms. So a first
+  load waits up to 150ms for quick data before it shows one: see `core/page-data.tsx`.
+- For products without filters use `fetchProductCards`. It is about four times as quick as `fetchProducts`.
+- Categories are cached for 5 minutes, because they carry no prices. Never cache anything with a price or stock.
 - Data that the browser loads by itself must load again when `useRefreshCount()` changes (`core/refresh.ts`).
 - The cart, wishlist, recently viewed products and pincode are saved in the browser (`core/browser-store.ts`).
+  The wishlist of a signed-in shopper is also saved in their account (`saved/wishlist-sync.ts`).
   They hold ids only, and the API supplies names, prices and stock.
 - **Placeholders to replace:** delivery estimates in `apps/api/app/delivery/service.py` are made up, and
   `product-illustrations.tsx` draws the products that have no photo, the category tiles and the cookware band on the home page.
 
 ## Payments and background work
 
-1. The storefront calls `POST /checkout` with an `Idempotency-Key` header (a new UUID per checkout).
+1. The page `/checkout` calls `POST /checkout` with an `Idempotency-Key` header (a new random key per checkout).
    The API saves an unpaid order, reserves its stock and creates a Razorpay order.
 2. The browser opens Razorpay Checkout with the returned `razorpay_order_id`.
 3. Razorpay calls `POST /payments/razorpay/webhook`. Only this signed call marks an order as `PAID`.
-   Meanwhile the browser polls `GET /checkout/orders/{order_id}`.
+   Meanwhile the page `/checkout/orders/{order_id}` polls the API until it does.
+   A shopper who closes the payment window, or comes back to `/checkout` without having paid, releases the
+   stock at once through `POST /checkout/cancel`.
 4. The worker sends the email. It also cancels orders that stay unpaid for 30 minutes and releases
    their stock. A payment that arrives after that is refunded in full, automatically.
 
 To add background work, call `add_event` from `app/outbox/service.py` before you commit, and add a
 handler in `app/outbox/handlers.py`. A failing event is retried for about three hours, then gets the
 status `FAILED` in `outbox_events`. To run it again, set `status` to `PENDING` and `attempts` to 0.
+
+To try the checkout without a Razorpay account, put the five simulator lines from `.env.example` in `.env`,
+restart `pnpm dev`, and run `pnpm dev:payments` in a second terminal. Its payment window has buttons to pay,
+to fail and to close. The API still checks a signed webhook, as with the real Razorpay.
 
 To try real test payments:
 
@@ -98,25 +114,48 @@ To try real test payments:
   `order.paid`, `refund.processed` and `refund.failed`.
 - Keep payment capture on automatic, which is Razorpay's default.
 
-**Before launch:** delivery is free (`SHIPPING_PAISE` in `app/checkout/service.py`), and `tax_paise`
+**Before launch:** delivery is free (`SHIPPING_PAISE` in `app/delivery/service.py`), and `tax_paise`
 stays 0 until products have a GST rate.
+
+## Accounts and sign-in
+
+We run our own login. The code is in `apps/api/app/auth`, `apps/storefront/src/auth` and `apps/admin/src/app/auth`.
+
+- **Two parts.** The page keeps an access token (a JWT, 15 minutes) in memory. A cookie that scripts cannot
+  read gets the next one from `POST /auth/{client}/refresh`. The storefront and the admin portal each have
+  their own cookie.
+- **Sessions** are rows in `auth_sessions`. The API reads the row and the user on every request, so signing out,
+  a new role or `is_active = false` works at once. Shoppers stay signed in for 30 days after their last visit,
+  staff for 12 hours.
+- **Passwords** are hashed with Argon2id. Changing one signs out the other devices, and a reset signs out all of them.
+- **Emails** (confirm address, reset password, password changed) go through the outbox, so the worker must run.
+  Locally they arrive in Mailpit, at http://localhost:8025. Staff reset their password on the storefront too.
+- **Attempts are limited** in Redis. If Redis is down, sign-in keeps working without the limits.
+- To guard an endpoint, use `require_customer`, `find_customer` (guests too), `require_staff` or `require_admin`
+  from `app/auth/dependencies.py`. In the storefront, call the API with `sendAsCustomer`.
+
+**Before launch:**
+
+- Set `AUTH_JWT_SECRET`, `STOREFRONT_URL` and `API_CORS_ORIGINS`. Serve the storefront, the portal and the API over https
+  on one domain, such as `shop.example.com` and `api.example.com`. Browsers do not send the cookie across domains.
+- Behind a proxy, start Uvicorn with `--proxy-headers --forwarded-allow-ips <proxy address>`. Otherwise all shoppers
+  share one address, and so one limit.
 
 ## Admin portal
 
 Orders, products and inventory, at http://localhost:4200. Code is grouped by domain under
 `apps/admin/src/app`. Its endpoints are under `/admin` in the API.
 
-**Signing in.** Every admin endpoint is closed until a login provider is connected. For local
-development, put a random value in `ADMIN_DEV_TOKEN` in `.env`, restart the API, and sign in with it:
+**Signing in.** Staff use an email address and a password. Create the first account from a terminal.
+It asks for the email, name and password:
 
 ```sh
-node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+pnpm staff:create                 # an ADMIN
+pnpm staff:create --role STAFF
 ```
 
-Never set `ADMIN_DEV_TOKEN` on a public server.
-
-**Connecting a login provider.** Replace the body of `authenticate_staff` in
-`apps/api/app/auth/service.py`, and call `AuthService.signIn()` in the portal with the provider's token.
+Run it again with the same email to change the role or the password. It also turns a customer's account into
+a staff one. With Docker, use `pnpm docker:staff`.
 
 | Role    | Can do                                                                          |
 | ------- | ------------------------------------------------------------------------------- |

@@ -50,11 +50,18 @@ export function CartDrawer() {
             <p className="mt-1 mb-3 text-sm text-foreground-muted">
               Includes GST
             </p>
-            <Button asChild size="large" className="w-full">
-              <Link href="/cart" onClick={closeCart}>
-                View cart
-              </Link>
-            </Button>
+            <div className="grid grid-cols-2 gap-2">
+              <Button asChild variant="outline" size="large">
+                <Link href="/cart" onClick={closeCart}>
+                  View cart
+                </Link>
+              </Button>
+              <Button asChild size="large">
+                <Link href="/checkout" onClick={closeCart}>
+                  Checkout
+                </Link>
+              </Button>
+            </div>
           </>
         ) : undefined
       }

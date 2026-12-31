@@ -18,6 +18,7 @@ def test_serviceable_pincodes(pincode: str, min_days: int, max_days: int) -> Non
         "is_serviceable": True,
         "min_days": min_days,
         "max_days": max_days,
+        "shipping_paise": 0,
     }
 
 

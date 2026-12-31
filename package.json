@@ -12,6 +12,7 @@
     "dev:admin": "nx serve admin",
     "dev:api": "nx dev api",
     "dev:worker": "nx worker api",
+    "dev:payments": "node --env-file=.env tools/razorpay-simulator.mjs",
     "build": "nx run-many -t build",
     "lint": "nx run-many -t lint",
     "test": "nx run-many -t test",
@@ -21,12 +22,14 @@
     "check:images": "node tools/check-images.mjs",
     "db:migrate": "nx db-migrate api",
     "db:seed": "nx db-seed api",
+    "staff:create": "uv --directory apps/api run python -m scripts.create_staff",
     "infra:up": "docker compose --env-file .env -f infra/docker-compose.yml up -d --wait",
     "infra:down": "docker compose --env-file .env -f infra/docker-compose.yml down",
     "infra:logs": "docker compose --env-file .env -f infra/docker-compose.yml logs -f",
     "docker": "docker compose --env-file .env -f infra/docker-compose.yml -f infra/docker-compose.apps.yml",
     "docker:up": "pnpm docker up -d --build --wait",
     "docker:seed": "pnpm docker exec api python -m scripts.seed --allow-remote",
+    "docker:staff": "pnpm docker exec api python -m scripts.create_staff",
     "docker:down": "pnpm docker down"
   },
   "dependencies": {

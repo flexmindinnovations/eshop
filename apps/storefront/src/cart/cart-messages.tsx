@@ -27,12 +27,3 @@ export function CartLoadError({ onRetry }: { onRetry: () => void }) {
     </Alert>
   );
 }
-
-/** Replace with a link to /checkout when that page exists. */
-export function CheckoutButton() {
-  return (
-    <Button size="large" className="w-full" aria-disabled="true">
-      Checkout is coming soon
-    </Button>
-  );
-}

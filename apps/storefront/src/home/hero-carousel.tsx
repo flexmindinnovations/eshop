@@ -2,7 +2,14 @@
 
 import useEmblaCarousel from 'embla-carousel-react';
 import { ArrowLeft, ArrowRight, Pause, Play } from 'lucide-react';
-import { Suspense, use, useEffect, useState, type FocusEvent } from 'react';
+import {
+  Suspense,
+  use,
+  useEffect,
+  useRef,
+  useState,
+  type FocusEvent,
+} from 'react';
 import type { ProductCard } from '@eshop/shared-types';
 import { formatPrice } from '@eshop/utils';
 import { ProductVisual } from '../catalog/product-visual';
@@ -11,6 +18,7 @@ import { FestivalArt, isHanging } from '../festivals/festival-art';
 import { Button } from '../ui/button';
 import { Link } from '../ui/link';
 import { Skeleton } from '../ui/skeleton';
+import { HeaderColour } from './header-colour';
 import type { HeroSlide } from './hero-slides';
 import { HERO_HEIGHT_CLASS } from './home-layout';
 
@@ -25,7 +33,8 @@ interface HeroCarouselProps {
 
 /**
  * The banner that opens the home page. It moves on by itself until the shopper uses it,
- * and waits while the mouse is over it. It stays still for people who ask their system
+ * and waits while the mouse is over it or it is off the screen. The header takes the colour
+ * of the slide. It stays still for people who ask their system
  * for less movement.
  */
 export function HeroCarousel({ slides, products }: HeroCarouselProps) {
@@ -36,6 +45,22 @@ export function HeroCarousel({ slides, products }: HeroCarouselProps) {
   });
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(true);
+  const sectionRef = useRef<HTMLElement>(null);
+  const [isOnScreen, setIsOnScreen] = useState(true);
+
+  useEffect(() => {
+    if (sectionRef.current === null) {
+      return;
+    }
+    // Otherwise the header would keep changing colour while the shopper reads further down.
+    const observer = new IntersectionObserver(
+      ([entry]) => setIsOnScreen(entry.isIntersecting),
+      // The part under the sticky header does not count.
+      { rootMargin: '-112px 0px 0px 0px' },
+    );
+    observer.observe(sectionRef.current);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     if (embla === undefined) {
@@ -80,11 +105,13 @@ export function HeroCarousel({ slides, products }: HeroCarouselProps) {
 
   return (
     <section
+      ref={sectionRef}
       aria-roledescription="carousel"
       aria-label="Featured"
       className="group/hero relative"
       onFocus={handleFocus}
     >
+      <HeaderColour slides={slides} selectedIndex={selectedIndex} />
       {/* First in the page order, so the keyboard reaches the pause button before the slides. */}
       <div className="page-width pointer-events-none absolute inset-x-0 bottom-3 z-10 flex md:bottom-4 md:justify-end">
         <div className="pointer-events-auto flex items-center rounded-full bg-white/90 text-on-stage motion-reduce:pl-2">
@@ -127,6 +154,7 @@ export function HeroCarousel({ slides, products }: HeroCarouselProps) {
                         'block size-full rounded-full bg-neutral-950',
                         isPlaying &&
                           'slide-timer group-hover/hero:[animation-play-state:paused] motion-reduce:animate-none',
+                        !isOnScreen && '[animation-play-state:paused]',
                       )}
                       // The bar is the clock. When it is full, the next slide comes.
                       onAnimationEnd={() => embla?.scrollNext()}

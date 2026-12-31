@@ -6,19 +6,8 @@ from typing import Annotated
 from pydantic import BaseModel, EmailStr, Field, StringConstraints, field_validator
 
 from app.catalog.schemas import MAX_QUANTITY_PER_LINE
+from app.core.fields import IndianMobile, OptionalText, RequiredText
 from app.orders.models import OrderStatus
-
-# No control characters. PostgreSQL rejects NUL, and line breaks do not belong in these fields.
-NO_CONTROL_CHARACTERS = r"^[^\x00-\x1f\x7f]*$"
-RequiredText = Annotated[
-    str,
-    StringConstraints(
-        strip_whitespace=True, min_length=1, max_length=200, pattern=NO_CONTROL_CHARACTERS
-    ),
-]
-OptionalText = Annotated[
-    str, StringConstraints(strip_whitespace=True, max_length=200, pattern=NO_CONTROL_CHARACTERS)
-]
 
 
 class CheckoutItem(BaseModel):
@@ -35,11 +24,17 @@ class ShippingAddress(BaseModel):
     pincode: Annotated[str, StringConstraints(pattern=r"^[1-9][0-9]{5}$")]
 
 
+class DeliveryDetails(BaseModel):
+    """Where the last order went."""
+
+    phone: str | None
+    shipping_address: ShippingAddress
+
+
 class CheckoutRequest(BaseModel):
     items: list[CheckoutItem] = Field(min_length=1, max_length=50)
     email: EmailStr
-    # An Indian mobile number, with or without +91.
-    phone: Annotated[str, StringConstraints(pattern=r"^(\+91)?[6-9][0-9]{9}$")]
+    phone: IndianMobile
     shipping_address: ShippingAddress
     # The total the shopper saw. Checkout stops if prices changed since then.
     expected_total_paise: int = Field(gt=0)
@@ -87,6 +82,12 @@ class CheckoutProblem(BaseModel):
 
 class CheckoutProblemResponse(BaseModel):
     detail: CheckoutProblem
+
+
+class CheckoutCancellation(BaseModel):
+    order_id: uuid.UUID
+    # CANCELLED, or what the order is instead because it was paid or a payment is on the way.
+    status: OrderStatus
 
 
 class OrderPaymentStatus(BaseModel):

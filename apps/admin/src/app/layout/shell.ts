@@ -1,5 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import {
   Router,
   RouterLink,
@@ -13,6 +14,7 @@ import {
   LucideWarehouse,
 } from '@lucide/angular';
 import { AuthService } from '../auth/auth.service';
+import { errorMessage } from '../core/error-message';
 
 /** The header and navigation around every signed-in page. */
 @Component({
@@ -31,10 +33,17 @@ import { AuthService } from '../auth/auth.service';
 })
 export class Shell {
   private readonly router = inject(Router);
+  private readonly snackBar = inject(MatSnackBar);
   protected readonly auth = inject(AuthService);
 
   protected async signOut(): Promise<void> {
-    this.auth.signOut();
+    try {
+      await this.auth.signOut();
+    } catch (error) {
+      // Still signed in, because the API did not end the session.
+      this.snackBar.open(errorMessage(error), 'Close', { duration: 6000 });
+      return;
+    }
     await this.router.navigate(['/sign-in']);
   }
 

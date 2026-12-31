@@ -6,7 +6,8 @@ import { toast } from 'sonner';
 import { useBrowserStore } from '../core/browser-store';
 import { cn } from '../core/cn';
 import { Button } from '../ui/button';
-import { toggleWishlist, wishlistStore } from './saved-products';
+import { wishlistStore } from './saved-products';
+import { changeWishlist } from './wishlist-sync';
 
 interface WishlistButtonProps {
   productSlug: string;
@@ -26,7 +27,7 @@ export function WishlistButton({
 
   function handleClick() {
     setWasPressed(true);
-    const isNowSaved = toggleWishlist(productSlug);
+    const isNowSaved = changeWishlist(productSlug);
     toast(
       isNowSaved ? 'Saved to your wishlist' : 'Removed from your wishlist',
       {

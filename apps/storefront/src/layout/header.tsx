@@ -1,5 +1,6 @@
 import { Heart } from 'lucide-react';
 import { Suspense } from 'react';
+import { AccountMenu } from '../auth/account-menu';
 import { CartButton } from '../cart/cart-button';
 import { cn } from '../core/cn';
 import { DeliveryLocation } from '../delivery/delivery-location';
@@ -10,6 +11,7 @@ import { Link } from '../ui/link';
 import { LoadingArea, Skeleton } from '../ui/skeleton';
 import type { Department } from './department';
 import { DepartmentMenu } from './department-menu';
+import { HEADER_ID, HeaderLayers } from './header-layers';
 import { MobileMenu } from './mobile-menu';
 import { SearchBox } from './search-box';
 
@@ -19,11 +21,13 @@ interface HeaderProps {
   festival: FestivalTheme | null;
 }
 
-/** One quiet row. On phones the search box gets a row of its own. */
+/** The search box and the shopper's own things, with the departments in a second row. */
 export function Header({ departments, festival }: HeaderProps) {
   return (
     // On a festival the header takes its deep colour, with light text from the dark theme.
+    // On the home page it takes the colour of the current slide: home/header-colour.tsx.
     <header
+      id={HEADER_ID}
       data-theme={festival === null ? undefined : 'dark'}
       className={cn(
         '[view-transition-name:site-header] glass-strong sticky top-0 z-40 border-x-0! border-t-0! border-b-border shadow-none',
@@ -31,6 +35,7 @@ export function Header({ departments, festival }: HeaderProps) {
         festival !== null && 'border-b-0!',
       )}
     >
+      <HeaderLayers />
       {festival !== null && <FestivalStripe festival={festival} />}
       <div className="page-width flex flex-wrap items-center gap-x-2 py-2 md:flex-nowrap lg:gap-x-5">
         <div className="-ml-3 lg:hidden">
@@ -42,18 +47,15 @@ export function Header({ departments, festival }: HeaderProps) {
         >
           eShop<span className="sr-only"> home</span>
         </Link>
-        <div className="hidden lg:block">
-          <Suspense fallback={<DepartmentMenuSkeleton />}>
-            <LoadedDepartmentMenu departments={departments} />
-          </Suspense>
-        </div>
-        <div className="order-last mt-1 w-full min-w-0 md:order-none md:mt-0 md:ml-auto md:max-w-2xl md:flex-1">
+        {/* On phones it gets a row of its own. */}
+        <div className="order-last mt-1 w-full min-w-0 md:order-none md:mt-0 md:flex-1">
           <SearchBox departments={departments} />
         </div>
         <div className="-mr-3 ml-auto flex items-center md:ml-0">
-          <div className="hidden sm:block lg:hidden xl:block">
+          <div className="hidden sm:block">
             <DeliveryLocation />
           </div>
+          <AccountMenu />
           <Button asChild variant="ghost" size="icon">
             <Link href="/wishlist" aria-label="Wishlist">
               <Heart aria-hidden="true" className="size-5" />
@@ -62,11 +64,16 @@ export function Header({ departments, festival }: HeaderProps) {
           <CartButton />
         </div>
       </div>
+      <Suspense fallback={<DepartmentRowSkeleton />}>
+        <DepartmentRow departments={departments} />
+      </Suspense>
     </header>
   );
 }
 
-async function LoadedDepartmentMenu({
+const departmentRowClass = 'page-width hidden pb-1.5 lg:block';
+
+async function DepartmentRow({
   departments,
 }: {
   departments: Promise<Department[]>;
@@ -75,19 +82,29 @@ async function LoadedDepartmentMenu({
   if (loaded.length === 0) {
     return null;
   }
-  return <DepartmentMenu departments={loaded} />;
+  return (
+    <div className={departmentRowClass}>
+      {/* The text of the first link lines up with the logo. */}
+      <div className="-ml-3">
+        <DepartmentMenu departments={loaded} />
+      </div>
+    </div>
+  );
 }
 
-function DepartmentMenuSkeleton() {
+/** As tall as the real row, so the page below does not move. */
+function DepartmentRowSkeleton() {
   return (
-    <LoadingArea
-      label="Loading departments"
-      className="flex h-control items-center gap-6 px-3"
-    >
-      <Skeleton className="h-3.5 w-16 bg-border" />
-      <Skeleton className="h-3.5 w-16 bg-border" />
-      <Skeleton className="h-3.5 w-12 bg-border" />
-      <Skeleton className="h-3.5 w-20 bg-border" />
-    </LoadingArea>
+    <div className={departmentRowClass}>
+      <LoadingArea
+        label="Loading departments"
+        className="flex h-control items-center gap-6"
+      >
+        <Skeleton className="h-3.5 w-16 bg-border" />
+        <Skeleton className="h-3.5 w-16 bg-border" />
+        <Skeleton className="h-3.5 w-12 bg-border" />
+        <Skeleton className="h-3.5 w-20 bg-border" />
+      </LoadingArea>
+    </div>
   );
 }

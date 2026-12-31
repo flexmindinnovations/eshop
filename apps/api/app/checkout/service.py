@@ -19,19 +19,17 @@ from app.catalog.inventory import reserve_stock
 from app.catalog.models import Product, ProductVariant
 from app.catalog.service import visible_to_shoppers
 from app.checkout.schemas import (
+    CheckoutCancellation,
     CheckoutProblemCode,
     CheckoutRequest,
     CheckoutResponse,
 )
 from app.delivery.service import estimate_delivery
-from app.orders.expiry import order_expires_at
+from app.orders.expiry import money_has_arrived, order_expires_at
 from app.orders.models import Order, OrderItem, OrderStatus
-from app.orders.service import lock_order
+from app.orders.service import cancel_unpaid_order, lock_order
 from app.payments.models import Payment
 from app.payments.razorpay_client import RazorpayClient, RazorpayError
-
-# PLACEHOLDER: delivery is free until the shop decides its delivery charges.
-SHIPPING_PAISE = 0
 
 
 class CheckoutError(Exception):
@@ -94,6 +92,8 @@ def build_order(
     idempotency_key: str,
     request: CheckoutRequest,
     variants: dict[uuid.UUID, ProductVariant],
+    user_id: uuid.UUID | None,
+    shipping_paise: int,
 ) -> Order:
     items = []
     for requested in request.items:
@@ -112,14 +112,15 @@ def build_order(
 
     subtotal_paise = sum(item.line_total_paise for item in items)
     return Order(
+        user_id=user_id,
         idempotency_key=idempotency_key,
         customer_email=request.email,
         customer_phone=request.phone,
         shipping_address=request.shipping_address.model_dump(),
         subtotal_paise=subtotal_paise,
-        shipping_paise=SHIPPING_PAISE,
+        shipping_paise=shipping_paise,
         # tax_paise stays 0 until products have a GST rate. The total already includes GST.
-        total_paise=subtotal_paise + SHIPPING_PAISE,
+        total_paise=subtotal_paise + shipping_paise,
         items=items,
     )
 
@@ -137,17 +138,22 @@ async def reserve_order_stock(session: AsyncSession, order: Order) -> None:
 
 
 async def place_order(
-    session: AsyncSession, idempotency_key: str, request: CheckoutRequest
+    session: AsyncSession,
+    idempotency_key: str,
+    request: CheckoutRequest,
+    user_id: uuid.UUID | None,
 ) -> Order:
     """Step 1: save the order with its stock reserved, or return the one this key made before."""
     order = await find_order_by_key(session, idempotency_key)
 
     if order is None:
-        if not estimate_delivery(request.shipping_address.pincode).is_serviceable:
+        delivery = estimate_delivery(request.shipping_address.pincode)
+        if delivery.shipping_paise is None:
             raise CheckoutError(
                 CheckoutProblemCode.NOT_DELIVERABLE, "We do not deliver to this pincode"
             )
-        order = build_order(idempotency_key, request, await load_variants(session, request))
+        variants = await load_variants(session, request)
+        order = build_order(idempotency_key, request, variants, user_id, delivery.shipping_paise)
         if order.total_paise != request.expected_total_paise:
             raise CheckoutError(
                 CheckoutProblemCode.TOTAL_CHANGED, "Prices changed. Review the cart and try again"
@@ -208,8 +214,9 @@ async def start_checkout(
     razorpay: RazorpayClient,
     idempotency_key: str,
     request: CheckoutRequest,
+    user_id: uuid.UUID | None = None,
 ) -> CheckoutResponse:
-    order = await place_order(session, idempotency_key, request)
+    order = await place_order(session, idempotency_key, request, user_id)
     payment = await session.scalar(select(Payment).where(Payment.order_id == order.id))
     if payment is None:
         raise LookupError(f"Order {order.id} has no payment")
@@ -243,3 +250,34 @@ async def start_checkout(
         currency=payment.currency,
         expires_at=order_expires_at(order),
     )
+
+
+async def cancel_checkout(
+    session: AsyncSession, razorpay: RazorpayClient, idempotency_key: str
+) -> CheckoutCancellation | None:
+    """Cancel the unpaid order of an abandoned checkout, so that its stock is free at once.
+
+    Returns None when the key made no order. An order that has money on the way is not
+    cancelled, and keeps the status that is returned.
+    """
+    order = await find_order_by_key(session, idempotency_key)
+    if order is None:
+        return None
+    razorpay_order_id = await session.scalar(
+        select(Payment.razorpay_order_id).where(Payment.order_id == order.id)
+    )
+    # End the read transaction, so none is open while waiting for Razorpay.
+    await session.commit()
+
+    if order.status == OrderStatus.PENDING_PAYMENT and (
+        razorpay_order_id is None or not await money_has_arrived(razorpay, razorpay_order_id)
+    ):
+        order = await lock_order(session, order.id)
+        if order is None:
+            return None
+        # The webhook may have marked the order as paid in the meantime.
+        if order.status == OrderStatus.PENDING_PAYMENT:
+            await cancel_unpaid_order(session, order)
+        await session.commit()
+
+    return CheckoutCancellation(order_id=order.id, status=order.status)

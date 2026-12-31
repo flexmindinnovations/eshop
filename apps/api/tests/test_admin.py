@@ -5,14 +5,12 @@ from collections.abc import AsyncIterator
 
 import pytest
 from httpx2 import ASGITransport, AsyncClient
-from pydantic import SecretStr, ValidationError
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth.dependencies import require_staff
 from app.auth.schemas import StaffUser
 from app.catalog.models import Category, InventoryItem, Product, ProductStatus, ProductVariant
-from app.core.config import Settings, settings
 from app.core.database import get_session
 from app.main import app
 from app.orders.models import Order, OrderItem, OrderStatus
@@ -21,8 +19,6 @@ from app.payments.models import Payment, PaymentStatus
 from app.users.models import UserRole
 
 pytestmark = pytest.mark.anyio
-
-DEV_TOKEN = "test-token-that-is-long-enough-for-the-setting"
 
 
 @pytest.fixture
@@ -145,46 +141,6 @@ async def test_every_admin_endpoint_is_closed_without_a_token(
     for method, path in operations:
         response = await anonymous_client.request(method, path)
         assert response.status_code == 401, f"{method} {path} is open"
-
-
-@pytest.mark.parametrize("token", ["", "x", "anything-at-all"])
-async def test_no_token_works_while_the_setting_is_empty(
-    anonymous_client: AsyncClient, monkeypatch: pytest.MonkeyPatch, token: str
-) -> None:
-    monkeypatch.setattr(settings, "admin_dev_token", SecretStr(""))
-    response = await anonymous_client.get("/admin/me", headers={"Authorization": f"Bearer {token}"})
-    assert response.status_code == 401
-
-
-async def test_dev_token_signs_in(
-    anonymous_client: AsyncClient, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    monkeypatch.setattr(settings, "admin_dev_token", SecretStr(DEV_TOKEN))
-
-    right = await anonymous_client.get(
-        "/admin/me", headers={"Authorization": f"Bearer {DEV_TOKEN}"}
-    )
-    wrong = await anonymous_client.get("/admin/me", headers={"Authorization": "Bearer wrong"})
-
-    assert right.status_code == 200
-    assert right.json()["role"] == "ADMIN"
-    assert wrong.status_code == 401
-
-
-def test_short_dev_token_is_refused() -> None:
-    with pytest.raises(ValidationError, match="at least 32 characters"):
-        Settings(admin_dev_token=SecretStr("short"))
-
-
-async def test_customers_are_refused(
-    anonymous_client: AsyncClient, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    async def authenticate_customer(_token: str) -> StaffUser:
-        return StaffUser(name="Asha", role=UserRole.CUSTOMER)
-
-    monkeypatch.setattr("app.auth.dependencies.authenticate_staff", authenticate_customer)
-    response = await anonymous_client.get("/admin/orders", headers={"Authorization": "Bearer x"})
-    assert response.status_code == 403
 
 
 async def test_staff_can_adjust_stock_but_not_change_prices(

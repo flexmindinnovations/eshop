@@ -1,6 +1,9 @@
 import { createBrowserStore, type BrowserStore } from '../core/browser-store';
 
-/** Lists of product slugs, newest first, kept in the browser until customers can sign in. */
+/**
+ * Lists of product slugs, newest first, kept in the browser. For signed-in shoppers the wishlist
+ * is a copy of the one in their account, see wishlist-sync.ts.
+ */
 
 const MAX_WISHLIST = 48;
 const MAX_RECENT = 12;
