@@ -26,6 +26,7 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/setup
       - run: pnpm format:check
+      - run: pnpm check:images
       - run: pnpm lint
       - name: Check that the TypeScript types match the API
         run: |

@@ -94,6 +94,18 @@
   }
 }
 
+/* Fills the bar of the current slide in home/hero-carousel.tsx. */
+@utility slide-timer {
+  transform-origin: left;
+  animation: slide-timer 6s linear both;
+}
+
+@keyframes slide-timer {
+  from {
+    transform: scaleX(0);
+  }
+}
+
 /* The same width and side padding for every page. */
 @utility page-width {
   width: 100%;
