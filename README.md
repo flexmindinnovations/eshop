@@ -70,6 +70,8 @@ fetch data and put the pieces together.
 - Staff arrange the home page in the admin portal, see [Home page sections](#home-page-sections). The products in
   its banner are listed in `home/hero-slides.ts`.
 - The product filters live in the page address, for example `/products?category=clothing&option=Colour:Navy`.
+  Picks in the filter column apply 600ms after the last one, so several make one request. The API lists every
+  filter of the search and category, with a count of 0 when nothing matches, so the column keeps its height.
 - Link with `ui/link.tsx`, not `next/link`. It shows the progress line, and lets a quick page replace the old one
   directly. Do not fade pages in: the page would be blank for a moment, which looks like a flicker.
   The splash screen and pull to refresh are in `layout/`.

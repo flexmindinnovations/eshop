@@ -98,7 +98,44 @@ async def test_facet_keeps_its_other_values_after_a_pick(client: AsyncClient) ->
     assert slugs(picked) == {"stretch-cotton-chinos"}
     assert picked["items"][0]["colours"] == ["Navy", "Khaki"]
     assert option_counts(picked, "Colour") == option_counts(everything, "Colour")
-    assert [brand["value"] for brand in picked["facets"]["brands"]] == ["Ruhaan & Co"]
+    brands = {brand["value"]: brand["count"] for brand in picked["facets"]["brands"]}
+    assert [brand for brand, count in brands.items() if count > 0] == ["Ruhaan & Co"]
+
+
+@pytest.mark.parametrize(
+    "picked_filters",
+    [
+        [("option", "Colour:Navy")],
+        [("option", "Colour:Navy"), ("option", "Size:S"), ("on_sale", "true")],
+        [("brand", "Ruhaan & Co"), ("max_price_paise", "1")],
+    ],
+)
+async def test_picking_a_filter_never_removes_another(
+    client: AsyncClient, picked_filters: list[tuple[str, str]]
+) -> None:
+    before = (await get_list(client, [("category", "clothing")]))["facets"]
+    after = (await get_list(client, [("category", "clothing"), *picked_filters]))["facets"]
+
+    def offered(facets: dict) -> dict:
+        return {
+            "categories": [category["slug"] for category in facets["categories"]],
+            "brands": [brand["value"] for brand in facets["brands"]],
+            "options": {
+                option["name"]: [value["value"] for value in option["values"]]
+                for option in facets["options"]
+            },
+            "price": facets["price"],
+        }
+
+    assert offered(after) == offered(before)
+
+
+async def test_category_counts_ignore_brands_and_options(client: AsyncClient) -> None:
+    """The shop clears them when a shopper picks another category."""
+    before = await get_list(client, [("category", "clothing")])
+    after = await get_list(client, [("category", "clothing"), ("option", "Colour:Navy")])
+
+    assert after["facets"]["categories"] == before["facets"]["categories"]
 
 
 async def test_all_filters_must_match_the_same_variant(client: AsyncClient) -> None:

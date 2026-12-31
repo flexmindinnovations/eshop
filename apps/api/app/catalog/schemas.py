@@ -85,7 +85,7 @@ class ProductCard(BaseModel):
 
 class FacetValue(BaseModel):
     value: str
-    # Products left if a shopper picks this value and keeps the other filters.
+    # Products left if a shopper picks this value and keeps the other filters. Can be 0.
     count: int
 
 
@@ -110,7 +110,7 @@ class ProductFacets(BaseModel):
     categories: list[CategoryFacet]
     brands: list[FacetValue]
     options: list[OptionFacet]
-    # Null when no product matches the other filters.
+    # Of everything in the search and category. Null when there is nothing.
     price: PriceRange | None
     in_stock_count: int
     on_sale_count: int

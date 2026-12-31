@@ -14,7 +14,7 @@ export function RadioGroupItem({
   return (
     <RadioGroupPrimitive.Item
       className={cn(
-        'size-5 shrink-0 cursor-pointer rounded-full border border-border-strong bg-surface-raised transition-colors data-[state=checked]:border-primary',
+        'size-5 shrink-0 cursor-pointer disabled:cursor-default rounded-full border border-border-strong bg-surface-raised transition-colors data-[state=checked]:border-primary',
         className,
       )}
       {...props}

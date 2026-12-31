@@ -148,6 +148,9 @@ body:not(:has(> [data-radix-popper-content-wrapper]))
 @utility top-below-header {
   top: calc(2 * var(--es-target-min) + 2.5rem);
 }
+@utility scroll-mt-below-header {
+  scroll-margin-top: calc(2 * var(--es-target-min) + 2.5rem);
+}
 
 /*
  * Splash screen. It holds for a moment, then fades out and lets the page through.
