@@ -99,7 +99,7 @@ function DeliveryEstimate({ pincode }: { pincode: string }) {
       try {
         const delivery = await getJson<PincodeDelivery>(
           `/delivery/pincodes/${pincode}`,
-          request.signal,
+          { signal: request.signal },
         );
         setEstimate({ status: 'ready', delivery });
       } catch {

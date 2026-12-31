@@ -64,6 +64,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/catalog/product-cards": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Product Cards
+         * @description The same products as /products, without the total and the filters.
+         *
+         *     Much quicker, because counting the filters takes most of the time. For rows of products,
+         *     saved products and search suggestions.
+         */
+        get: operations["listProductCards"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/catalog/products/{slug}": {
         parameters: {
             query?: never;
@@ -1304,6 +1327,48 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProductListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listProductCards: {
+        parameters: {
+            query?: {
+                q?: string | null;
+                category?: string | null;
+                brand?: string[];
+                option?: string[];
+                min_price_paise?: number | null;
+                max_price_paise?: number | null;
+                in_stock?: boolean;
+                on_sale?: boolean;
+                slug?: string[];
+                sort?: components["schemas"]["ProductSort"];
+                page?: number;
+                page_size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductCard"][];
                 };
             };
             /** @description Validation Error */

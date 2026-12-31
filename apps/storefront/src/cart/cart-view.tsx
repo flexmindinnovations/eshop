@@ -5,7 +5,8 @@ import { formatPrice } from '@eshop/utils';
 import { useIsHydrated } from '../core/use-is-hydrated';
 import { PincodeCheck } from '../delivery/pincode-check';
 import { Card } from '../ui/card';
-import { CartLines } from './cart-line';
+import { PriceSkeleton } from '../ui/skeleton';
+import { CartLines, CartLineSkeleton } from './cart-line';
 import { CartLoadError, CheckoutButton, EmptyCart } from './cart-messages';
 import { useCart } from './cart-provider';
 import { getCartTotals, type CartTotals } from './cart-rows';
@@ -42,7 +43,12 @@ export function CartView() {
       </p>
       {hasFailed && <CartLoadError onRetry={retry} />}
 
-      {!isHydrated && <p className="py-12 text-center">Loading your cart…</p>}
+      {/* The server cannot know what is in the cart, so it shows one row. */}
+      {!isHydrated && (
+        <div className="border-y border-border py-3 lg:mr-98">
+          <CartLineSkeleton />
+        </div>
+      )}
       {isHydrated && rows.length === 0 && (
         <Card>
           <EmptyCart />
@@ -85,7 +91,13 @@ function PriceSummary({ totals }: { totals: CartTotals | null }) {
             {totals !== null &&
               `(${totals.itemCount} ${totals.itemCount === 1 ? 'item' : 'items'})`}
           </dt>
-          <dd>{totals === null ? '…' : formatPrice(totals.fullPricePaise)}</dd>
+          <dd>
+            {totals === null ? (
+              <PriceSkeleton />
+            ) : (
+              formatPrice(totals.fullPricePaise)
+            )}
+          </dd>
         </div>
         {savings > 0 && (
           <div className="flex justify-between text-offer">
@@ -95,7 +107,13 @@ function PriceSummary({ totals }: { totals: CartTotals | null }) {
         )}
         <div className="flex justify-between border-t border-border pt-3 text-lg font-semibold">
           <dt>Subtotal</dt>
-          <dd>{totals === null ? '…' : formatPrice(totals.subtotalPaise)}</dd>
+          <dd>
+            {totals === null ? (
+              <PriceSkeleton />
+            ) : (
+              formatPrice(totals.subtotalPaise)
+            )}
+          </dd>
         </div>
       </dl>
       <p className="mt-1 mb-5 text-sm text-foreground-muted">Includes GST</p>

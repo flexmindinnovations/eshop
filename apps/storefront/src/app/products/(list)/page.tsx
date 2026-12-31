@@ -1,20 +1,21 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import type { CategorySummary } from '@eshop/shared-types';
-import { fetchCategories, fetchProducts } from '../../catalog/api';
-import { Breadcrumbs, getCategoryTrail } from '../../catalog/breadcrumbs';
-import { Pagination } from '../../catalog/pagination';
-import { ProductBrowser } from '../../catalog/product-browser';
+import { fetchCategories, fetchProducts } from '../../../catalog/api';
+import { Breadcrumbs, getCategoryTrail } from '../../../catalog/breadcrumbs';
+import { Pagination } from '../../../catalog/pagination';
+import { ProductBrowser } from '../../../catalog/product-browser';
 import {
   buildProductsHref,
   parseFilters,
   type ProductFilters,
   type SearchParams,
-} from '../../catalog/product-filters';
-import { ProductGrid } from '../../catalog/product-card';
-import { Button } from '../../ui/button';
-import { PageTransition } from '../../ui/page-transition';
-import { Link } from '../../ui/link';
+} from '../../../catalog/product-filters';
+import { ProductGrid } from '../../../catalog/product-card';
+import { loadPageData } from '../../../core/page-data';
+import { Button } from '../../../ui/button';
+import { PageTransition } from '../../../ui/page-transition';
+import { Link } from '../../../ui/link';
 
 // Fills whole rows with two, four or five cards.
 const PAGE_SIZE = 20;
@@ -61,10 +62,9 @@ export default async function ProductsPage({
   searchParams,
 }: ProductsPageProps) {
   const filters = parseFilters(await searchParams);
-  const [categories, listing] = await Promise.all([
-    fetchCategories(),
-    fetchProducts(filters, PAGE_SIZE),
-  ]);
+  const [categories, listing] = await loadPageData(
+    Promise.all([fetchCategories(), fetchProducts(filters, PAGE_SIZE)]),
+  );
 
   const category = findCategory(categories, filters);
   if (filters.category !== null && category === undefined) {

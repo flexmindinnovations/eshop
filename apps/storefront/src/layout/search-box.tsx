@@ -4,6 +4,8 @@ import { Command } from 'cmdk';
 import { Search } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import {
+  Suspense,
+  use,
   useEffect,
   useRef,
   useState,
@@ -18,6 +20,7 @@ import { ProductVisual } from '../catalog/product-visual';
 import { cn } from '../core/cn';
 import { useReportPending } from '../core/pending-navigation';
 import { Button } from '../ui/button';
+import { NAVIGATION_TYPE } from '../ui/page-transition';
 import type { Department } from './department';
 
 const TYPING_PAUSE_MS = 200;
@@ -26,7 +29,11 @@ const suggestionClass =
   'flex min-h-control cursor-pointer items-center gap-3 rounded-xl px-3 py-1.5 data-[selected=true]:bg-primary-subtle data-[selected=true]:text-on-primary-subtle';
 
 /** Product search. Suggests products while typing, and searching in one department only. */
-export function SearchBox({ departments }: { departments: Department[] }) {
+export function SearchBox({
+  departments,
+}: {
+  departments: Promise<Department[]>;
+}) {
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
   const [text, setText] = useState('');
@@ -64,7 +71,9 @@ export function SearchBox({ departments }: { departments: Department[] }) {
   function goTo(href: string) {
     setIsListOpen(false);
     inputRef.current?.blur();
-    startTransition(() => router.push(href));
+    startTransition(() =>
+      router.push(href, { transitionTypes: [NAVIGATION_TYPE] }),
+    );
   }
 
   function searchAll() {
@@ -166,22 +175,45 @@ export function SearchBox({ departments }: { departments: Department[] }) {
             />
           </Command.Item>
         ))}
-        {departments.map(({ category }) => (
-          <Command.Item
-            key={category.slug}
-            value={`in-${category.slug}`}
-            className={cn(suggestionClass, 'text-foreground-muted')}
-            onSelect={() =>
-              goTo(buildProductsHref({ search, category: category.slug }))
-            }
-          >
-            <Search aria-hidden="true" className="size-4 shrink-0" />
-            <span className="truncate">
-              “{search}” in {category.name}
-            </span>
-          </Command.Item>
-        ))}
+        <Suspense fallback={null}>
+          <DepartmentSuggestions
+            departments={departments}
+            search={search}
+            onChoose={goTo}
+          />
+        </Suspense>
       </Command.List>
     </Command>
+  );
+}
+
+/** Links that search for the same text in one department only. */
+function DepartmentSuggestions({
+  departments,
+  search,
+  onChoose,
+}: {
+  departments: Promise<Department[]>;
+  search: string;
+  onChoose: (href: string) => void;
+}) {
+  return (
+    <>
+      {use(departments).map(({ category }) => (
+        <Command.Item
+          key={category.slug}
+          value={`in-${category.slug}`}
+          className={cn(suggestionClass, 'text-foreground-muted')}
+          onSelect={() =>
+            onChoose(buildProductsHref({ search, category: category.slug }))
+          }
+        >
+          <Search aria-hidden="true" className="size-4 shrink-0" />
+          <span className="truncate">
+            “{search}” in {category.name}
+          </span>
+        </Command.Item>
+      ))}
+    </>
   );
 }

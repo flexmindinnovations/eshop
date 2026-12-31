@@ -8,6 +8,7 @@ import { Alert } from '../ui/alert';
 import { Button } from '../ui/button';
 import { Link } from '../ui/link';
 import { QuantityStepper } from '../ui/quantity-stepper';
+import { LoadingArea, Skeleton } from '../ui/skeleton';
 import { useCart } from './cart-provider';
 import type { CartRow } from './cart-rows';
 
@@ -42,18 +43,16 @@ function CartLineContent({
   const { setQuantity } = useCart();
 
   if (row.status === 'loading') {
-    // As tall as a loaded row, so nothing jumps when the details arrive.
+    if (!hasFailed) {
+      return <CartLineSkeleton />;
+    }
     return (
       <div className="flex min-h-32 items-center justify-between gap-4">
-        <p className="text-foreground-muted">
-          {hasFailed ? 'Details not loaded' : 'Loading item…'}
-        </p>
-        {hasFailed && (
-          <RemoveButton
-            name="item"
-            onRemove={() => onRemove(row.variantId, 'Item')}
-          />
-        )}
+        <p className="text-foreground-muted">Details not loaded</p>
+        <RemoveButton
+          name="item"
+          onRemove={() => onRemove(row.variantId, 'Item')}
+        />
       </div>
     );
   }
@@ -138,6 +137,23 @@ function CartLineContent({
         )}
       </div>
     </div>
+  );
+}
+
+/** As tall as a loaded row, so nothing jumps when the details arrive. */
+export function CartLineSkeleton() {
+  return (
+    <LoadingArea label="Loading item" className="flex min-h-32 gap-4">
+      <Skeleton className="size-20 shrink-0 rounded-lg sm:size-24" />
+      <div className="flex-1">
+        <Skeleton className="mt-3 h-4 w-3/5" />
+        <Skeleton className="mt-3 h-3.5 w-2/5" />
+        <div className="mt-6 flex items-center justify-between gap-4">
+          <Skeleton className="h-9 w-28 rounded-full" />
+          <Skeleton className="h-5 w-20" />
+        </div>
+      </div>
+    </LoadingArea>
   );
 }
 

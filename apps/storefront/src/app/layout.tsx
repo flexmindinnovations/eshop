@@ -41,7 +41,8 @@ export default async function RootLayout({
 }) {
   // Render on each request. `next build` runs without the API.
   await connection();
-  const departments = await loadDepartments();
+  // Not awaited, so the page shows before the departments are there.
+  const departments = loadDepartments();
   const festival = getActiveFestival();
 
   return (

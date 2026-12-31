@@ -7,6 +7,8 @@ import { WishlistButton } from '../saved/wishlist-button';
 import { Badge } from '../ui/badge';
 import { getPictureTransitionName } from '../ui/page-transition';
 import { Link } from '../ui/link';
+import { rememberOpenedProduct } from './opened-product';
+import { PRODUCT_GRID_CLASS } from './product-layout';
 import { ProductPrice } from './product-price';
 import { ProductVisual } from './product-visual';
 import { getSwatchColour } from './swatch-colours';
@@ -22,12 +24,7 @@ export function ProductGrid({
   className?: string;
 }) {
   return (
-    <ul
-      className={cn(
-        'grid grid-cols-2 gap-x-2 gap-y-5 sm:gap-x-4 sm:gap-y-6 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5',
-        className,
-      )}
-    >
+    <ul className={cn(PRODUCT_GRID_CLASS, className)}>
       {products.map((product) => (
         <li key={product.slug}>
           <ProductCard product={product} />
@@ -41,6 +38,13 @@ export function ProductGrid({
 export function ProductCard({ product }: { product: ProductCardData }) {
   // Only the opened card is named. The same product can be on a page twice, and a name cannot.
   const [isOpening, setIsOpening] = useState(false);
+
+  function handleNavigate() {
+    setIsOpening(true);
+    // The product page shows this card's picture, name and price while it loads the rest.
+    rememberOpenedProduct(product);
+  }
+
   const hiddenColours = product.colours.length - MAX_SWATCHES;
 
   // The link covers the whole card, so the focus outline goes around the card as well.
@@ -70,7 +74,7 @@ export function ProductCard({ product }: { product: ProductCardData }) {
         <h3 className="order-1 line-clamp-2 font-sans text-sm leading-snug font-normal sm:text-base">
           <Link
             href={`/products/${product.slug}`}
-            onNavigate={() => setIsOpening(true)}
+            onNavigate={handleNavigate}
             className="after:absolute after:inset-0 focus-visible:shadow-none focus-visible:outline-none"
           >
             {product.name}

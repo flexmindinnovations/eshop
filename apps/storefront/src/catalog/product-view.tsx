@@ -10,7 +10,8 @@ import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
 import { getPictureTransitionName } from '../ui/page-transition';
 import { QuantityStepper } from '../ui/quantity-stepper';
-import { PRODUCT_STAGE_CLASS, ProductGallery } from './product-gallery';
+import { ProductGallery } from './product-gallery';
+import { PRODUCT_COLUMNS_CLASS, PRODUCT_STAGE_CLASS } from './product-layout';
 import { ProductPrice } from './product-price';
 import { ProductVisual } from './product-visual';
 import { VariantPicker } from './variant-picker';
@@ -55,7 +56,7 @@ export function ProductView({ product }: { product: ProductDetail }) {
 
   return (
     <>
-      <div className="mt-1 grid gap-x-8 gap-y-5 md:grid-cols-2 lg:grid-cols-[minmax(0,33rem)_minmax(0,1fr)] lg:gap-x-12">
+      <div className={PRODUCT_COLUMNS_CLASS}>
         <div className="relative md:sticky md:top-18 md:self-start">
           {product.media.length > 0 ? (
             <ProductGallery

@@ -356,7 +356,8 @@ def build_product_card(product: Product, matching_ids: set[uuid.UUID]) -> Produc
     )
 
 
-async def list_products(session: AsyncSession, query: ProductListQuery) -> ProductListResponse:
+async def list_product_cards(session: AsyncSession, query: ProductListQuery) -> list[ProductCard]:
+    """One page of products, without the total and the filters."""
     matches = matching_variants(query)
     lowest_price = func.min(matches.c.price_paise)
 
@@ -369,8 +370,6 @@ async def list_products(session: AsyncSession, query: ProductListQuery) -> Produ
         order_by = [Product.name, Product.id]
     else:
         order_by = [Product.created_at.desc(), Product.name, Product.id]
-
-    total = await session.scalar(select(func.count(matches.c.product_id.distinct())))
 
     page_rows = (
         await session.execute(
@@ -394,11 +393,18 @@ async def list_products(session: AsyncSession, query: ProductListQuery) -> Produ
     )
     products_by_id = {product.id: product for product in products}
 
+    return [
+        build_product_card(products_by_id[product_id], set(variant_ids))
+        for product_id, variant_ids in page_rows
+    ]
+
+
+async def list_products(session: AsyncSession, query: ProductListQuery) -> ProductListResponse:
+    matches = matching_variants(query)
+    total = await session.scalar(select(func.count(matches.c.product_id.distinct())))
+
     return ProductListResponse(
-        items=[
-            build_product_card(products_by_id[product_id], set(variant_ids))
-            for product_id, variant_ids in page_rows
-        ],
+        items=await list_product_cards(session, query),
         total=total or 0,
         page=query.page,
         page_size=query.page_size,

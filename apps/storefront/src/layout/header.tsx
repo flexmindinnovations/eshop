@@ -1,4 +1,5 @@
 import { Heart } from 'lucide-react';
+import { Suspense } from 'react';
 import { CartButton } from '../cart/cart-button';
 import { cn } from '../core/cn';
 import { DeliveryLocation } from '../delivery/delivery-location';
@@ -6,14 +7,15 @@ import { FestivalStripe } from '../festivals/festival-stripe';
 import type { FestivalTheme } from '../festivals/festivals';
 import { Button } from '../ui/button';
 import { Link } from '../ui/link';
+import { LoadingArea, Skeleton } from '../ui/skeleton';
 import type { Department } from './department';
 import { DepartmentMenu } from './department-menu';
 import { MobileMenu } from './mobile-menu';
 import { SearchBox } from './search-box';
 
 interface HeaderProps {
-  /** Empty when the API could not be reached. */
-  departments: Department[];
+  /** Still loading when the header shows. Empty when the API could not be reached. */
+  departments: Promise<Department[]>;
   festival: FestivalTheme | null;
 }
 
@@ -40,11 +42,11 @@ export function Header({ departments, festival }: HeaderProps) {
         >
           eShop<span className="sr-only"> home</span>
         </Link>
-        {departments.length > 0 && (
-          <div className="hidden lg:block">
-            <DepartmentMenu departments={departments} />
-          </div>
-        )}
+        <div className="hidden lg:block">
+          <Suspense fallback={<DepartmentMenuSkeleton />}>
+            <LoadedDepartmentMenu departments={departments} />
+          </Suspense>
+        </div>
         <div className="order-last mt-1 w-full min-w-0 md:order-none md:mt-0 md:ml-auto md:max-w-2xl md:flex-1">
           <SearchBox departments={departments} />
         </div>
@@ -61,5 +63,31 @@ export function Header({ departments, festival }: HeaderProps) {
         </div>
       </div>
     </header>
+  );
+}
+
+async function LoadedDepartmentMenu({
+  departments,
+}: {
+  departments: Promise<Department[]>;
+}) {
+  const loaded = await departments;
+  if (loaded.length === 0) {
+    return null;
+  }
+  return <DepartmentMenu departments={loaded} />;
+}
+
+function DepartmentMenuSkeleton() {
+  return (
+    <LoadingArea
+      label="Loading departments"
+      className="flex h-control items-center gap-6 px-3"
+    >
+      <Skeleton className="h-3.5 w-16 bg-border" />
+      <Skeleton className="h-3.5 w-16 bg-border" />
+      <Skeleton className="h-3.5 w-12 bg-border" />
+      <Skeleton className="h-3.5 w-20 bg-border" />
+    </LoadingArea>
   );
 }

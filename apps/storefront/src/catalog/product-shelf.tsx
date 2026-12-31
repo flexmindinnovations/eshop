@@ -4,6 +4,7 @@ import { Button } from '../ui/button';
 import { Carousel } from '../ui/carousel';
 import { Link } from '../ui/link';
 import { ProductCard } from './product-card';
+import { SHELF_SLIDE_CLASS } from './product-layout';
 
 interface ProductShelfProps {
   title: string;
@@ -24,7 +25,7 @@ export function ProductShelf({ title, products, href }: ProductShelfProps) {
     <section aria-labelledby={headingId}>
       <Carousel
         label={`${title}, products`}
-        slideClassName="basis-[42%] sm:basis-[30%] md:basis-1/4 lg:basis-1/5 xl:basis-1/6"
+        slideClassName={SHELF_SLIDE_CLASS}
         header={
           <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
             <h2 id={headingId} className="text-3xl">

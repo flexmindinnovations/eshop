@@ -1,4 +1,3 @@
-import type { ProductCard } from '@eshop/shared-types';
 import { buildProductsHref } from '../catalog/product-filters';
 import type {
   FestivalArtName,
@@ -6,7 +5,7 @@ import type {
   ProductPick,
 } from '../festivals/festivals';
 
-/** One slide of the home page banner, before its product is loaded. */
+/** One slide of the home page banner. Its product is loaded separately. */
 export interface HeroSlide {
   title: string;
   text: string;
@@ -18,11 +17,6 @@ export interface HeroSlide {
   isDark: boolean;
   /** Drawn behind the product. */
   decoration: { art: FestivalArtName; colours: string[] } | null;
-}
-
-export interface HeroSlideWithProduct extends HeroSlide {
-  /** Null when the product is not on sale. The slide then shows without it. */
-  product: ProductCard | null;
 }
 
 type SlideContent = Pick<
@@ -180,15 +174,5 @@ export function getHeroSlides(festival: FestivalTheme | null): HeroSlide[] {
     background: festival.backgrounds[index],
     isDark: festival.isDark,
     decoration: { art: festival.art, colours: festival.colours },
-  }));
-}
-
-export function addProducts(
-  slides: HeroSlide[],
-  products: ProductCard[],
-): HeroSlideWithProduct[] {
-  return slides.map((slide) => ({
-    ...slide,
-    product: products.find((item) => item.slug === slide.productSlug) ?? null,
   }));
 }
