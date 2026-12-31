@@ -5,7 +5,8 @@ import type { FestivalArtName } from './festivals';
 /**
  * Decorations behind the product in the home page banner, one for each kind of festival.
  * Each one is drawn on a 400 x 400 canvas. The product covers the middle, so the drawing
- * keeps to the outside. None shows a deity or the national flag.
+ * keeps to the outside. Keep every shape inside the canvas, or the banner cuts it off. Only
+ * strings may leave it at the top, to hang from the edge. None shows a deity or the national flag.
  */
 type Art = (colours: string[]) => ReactNode;
 
@@ -72,13 +73,13 @@ const kites: Art = ([first, second, third]) => {
   const shapes = [
     { x: 70, y: 90, size: 52, turn: -18, colour: first, inner: second },
     { x: 330, y: 70, size: 44, turn: 20, colour: second, inner: third },
-    { x: 345, y: 290, size: 36, turn: 12, colour: third, inner: first },
-    { x: 50, y: 300, size: 32, turn: -10, colour: second, inner: first },
+    { x: 345, y: 262, size: 36, turn: 12, colour: third, inner: first },
+    { x: 50, y: 270, size: 32, turn: -10, colour: second, inner: first },
   ];
   return shapes.map(({ x, y, size, turn, colour, inner }) => (
     <g key={`${x}-${y}`} transform={`translate(${x} ${y}) rotate(${turn})`}>
       <path
-        d={`M0 ${size}q24 34 -6 62t6 58`}
+        d={`M0 ${size}q${size * 0.46} ${size * 0.65} ${size * -0.12} ${size * 1.2}t${size * 0.12} ${size * 1.1}`}
         fill="none"
         stroke="#0a0a0a"
         strokeOpacity="0.35"
@@ -172,7 +173,7 @@ const colours: Art = (palette) => {
     { x: 80, y: 300, size: 78 },
     { x: 200, y: 50, size: 50 },
   ];
-  return clouds.map(({ x, y, size }, index) => {
+  const drawing = clouds.map(({ x, y, size }, index) => {
     const colour = palette[index % palette.length];
     return (
       <g key={`${x}-${y}`} fill={colour}>
@@ -211,6 +212,8 @@ const colours: Art = (palette) => {
       </g>
     );
   });
+  // The powder spreads past the canvas, so it is drawn a little smaller.
+  return <g transform="translate(28 28) scale(0.86)">{drawing}</g>;
 };
 
 function marigold(
