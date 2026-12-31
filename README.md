@@ -128,6 +128,7 @@ The first one is the main picture in lists, search and the cart.
 
 - Photos: JPEG, PNG, WebP or AVIF, up to 20 MB. The API stores them as WebP in two sizes, without
   hidden data such as the place where they were taken.
+- The product page shows them in a carousel at 6:5. Other shapes fit inside it, with a grey edge.
 - Videos: MP4 or WebM, up to 200 MB. They are stored as they are, so hidden data stays in them.
   Use H.264 for MP4, because not every browser plays H.265. The portal takes a still picture from each video.
 - Files are saved in `uploads/`, which Git ignores. Back it up together with the database.
