@@ -36,7 +36,7 @@ export function Header({ departments, festival }: HeaderProps) {
       id={HEADER_ID}
       data-theme={festival === null ? undefined : 'dark'}
       className={cn(
-        '[view-transition-name:site-header] glass-strong group/header sticky top-0 z-40 border-x-0! border-t-0! border-b-border shadow-none',
+        'glass-strong group/header sticky top-0 z-40 border-x-0! border-t-0! border-b-border shadow-none',
         '[--department-row:calc(var(--es-target-min)+0.5rem)]',
         'transition-transform duration-250 ease-out lg:has-data-[department-row=hidden]:-translate-y-(--department-row)',
         // A line would cut the header off from the banner below it.

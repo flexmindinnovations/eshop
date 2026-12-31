@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, ViewTransition } from 'react';
+import { useState } from 'react';
 import type { ProductDetail, VariantDetail } from '@eshop/shared-types';
 import { useCart } from '../cart/cart-provider';
 import { cn } from '../core/cn';
@@ -8,7 +8,6 @@ import { PincodeCheck } from '../delivery/pincode-check';
 import { WishlistButton } from '../saved/wishlist-button';
 import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
-import { getPictureTransitionName } from '../ui/page-transition';
 import { QuantityStepper } from '../ui/quantity-stepper';
 import { ProductGallery } from './product-gallery';
 import { PRODUCT_COLUMNS_CLASS, PRODUCT_STAGE_CLASS } from './product-layout';
@@ -65,22 +64,16 @@ export function ProductView({ product }: { product: ProductDetail }) {
               media={product.media}
             />
           ) : (
-            <ViewTransition
-              name={getPictureTransitionName(product.slug)}
-              share="picture"
-              default="none"
-            >
-              <div>
-                <ProductVisual
-                  productSlug={product.slug}
-                  colour={selected.options.Colour}
-                  className={cn(
-                    PRODUCT_STAGE_CLASS,
-                    'transition-colors duration-slow *:size-auto *:h-[86%]',
-                  )}
-                />
-              </div>
-            </ViewTransition>
+            <div>
+              <ProductVisual
+                productSlug={product.slug}
+                colour={selected.options.Colour}
+                className={cn(
+                  PRODUCT_STAGE_CLASS,
+                  'transition-colors duration-slow *:size-auto *:h-[86%]',
+                )}
+              />
+            </div>
           )}
           <WishlistButton
             productSlug={product.slug}

@@ -1,5 +1,4 @@
 import { connection } from 'next/server';
-import { loadPageData } from '../../core/page-data';
 import { HomePageTitle } from '../../home/home-page-title';
 import { HomeSections } from '../../home/home-sections';
 import { fetchHomeSections } from '../../home/pages-api';
@@ -14,10 +13,7 @@ export default async function HomePage() {
   return (
     <PageTransition>
       <HomePageTitle />
-      <HomeSections
-        sections={sections}
-        onLoading={(data) => void loadPageData(data)}
-      />
+      <HomeSections sections={sections} />
     </PageTransition>
   );
 }

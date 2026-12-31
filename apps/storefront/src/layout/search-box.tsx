@@ -20,7 +20,6 @@ import { ProductVisual } from '../catalog/product-visual';
 import { cn } from '../core/cn';
 import { useReportPending } from '../core/pending-navigation';
 import { Button } from '../ui/button';
-import { NAVIGATION_TYPE } from '../ui/page-transition';
 import type { Department } from './department';
 
 const TYPING_PAUSE_MS = 200;
@@ -71,9 +70,7 @@ export function SearchBox({
   function goTo(href: string) {
     setIsListOpen(false);
     inputRef.current?.blur();
-    startTransition(() =>
-      router.push(href, { transitionTypes: [NAVIGATION_TYPE] }),
-    );
+    startTransition(() => router.push(href));
   }
 
   function searchAll() {

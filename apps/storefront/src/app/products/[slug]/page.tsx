@@ -15,7 +15,6 @@ import {
 } from '../../../catalog/product-filters';
 import { ProductShelf } from '../../../catalog/product-shelf';
 import { ProductView } from '../../../catalog/product-view';
-import { loadPageData } from '../../../core/page-data';
 import {
   RecentlyViewed,
   RecordProductView,
@@ -45,9 +44,10 @@ export async function generateMetadata({
 
 export default async function ProductPage({ params }: ProductPageProps) {
   const { slug } = await params;
-  const [product, categories] = await loadPageData(
-    Promise.all([fetchProduct(slug), fetchCategories()]),
-  );
+  const [product, categories] = await Promise.all([
+    fetchProduct(slug),
+    fetchCategories(),
+  ]);
   if (product === null) {
     notFound();
   }

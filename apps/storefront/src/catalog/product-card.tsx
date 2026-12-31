@@ -1,11 +1,9 @@
 'use client';
 
-import { useState, ViewTransition } from 'react';
 import type { ProductCard as ProductCardData } from '@eshop/shared-types';
 import { cn } from '../core/cn';
 import { WishlistButton } from '../saved/wishlist-button';
 import { Badge } from '../ui/badge';
-import { getPictureTransitionName } from '../ui/page-transition';
 import { Link } from '../ui/link';
 import { rememberOpenedProduct } from './opened-product';
 import { PRODUCT_GRID_CLASS } from './product-layout';
@@ -36,11 +34,7 @@ export function ProductGrid({
 
 /** A large picture with a few quiet lines below it. No box: the picture is the card. */
 export function ProductCard({ product }: { product: ProductCardData }) {
-  // Only the opened card is named. The same product can be on a page twice, and a name cannot.
-  const [isOpening, setIsOpening] = useState(false);
-
   function handleNavigate() {
-    setIsOpening(true);
     // The product page shows this card's picture, name and price while it loads the rest.
     rememberOpenedProduct(product);
   }
@@ -50,25 +44,19 @@ export function ProductCard({ product }: { product: ProductCardData }) {
   // The link covers the whole card, so the focus outline goes around the card as well.
   return (
     <article className="group relative flex h-full flex-col rounded-xl outline-offset-2 has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-focus">
-      <ViewTransition
-        name={isOpening ? getPictureTransitionName(product.slug) : undefined}
-        share="picture"
-        default="none"
-      >
-        <div className="relative overflow-hidden rounded-xl transition-transform group-has-[a:active]:scale-98">
-          <ProductVisual
-            productSlug={product.slug}
-            imageUrl={product.image_url}
-            colour={product.colours[0]}
-            className="aspect-square w-full *:transition-transform *:duration-slow *:ease-standard group-hover:*:scale-106"
-          />
-          {!product.in_stock && (
-            <Badge variant="danger" className="absolute bottom-2 left-2">
-              Sold out
-            </Badge>
-          )}
-        </div>
-      </ViewTransition>
+      <div className="relative overflow-hidden rounded-xl transition-transform group-has-[a:active]:scale-98">
+        <ProductVisual
+          productSlug={product.slug}
+          imageUrl={product.image_url}
+          colour={product.colours[0]}
+          className="aspect-square w-full *:transition-transform *:duration-slow *:ease-standard group-hover:*:scale-106"
+        />
+        {!product.in_stock && (
+          <Badge variant="danger" className="absolute bottom-2 left-2">
+            Sold out
+          </Badge>
+        )}
+      </div>
 
       <div className="flex flex-1 flex-col pt-2">
         <h3 className="order-1 line-clamp-2 font-sans text-sm leading-snug font-normal sm:text-base">
