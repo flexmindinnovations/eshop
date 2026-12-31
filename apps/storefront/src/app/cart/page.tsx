@@ -9,7 +9,8 @@ export const metadata: Metadata = { title: 'Your cart' };
 export default function CartPage() {
   return (
     <PageTransition>
-      <div className="page-width space-y-section pt-2 pb-section">
+      {/* A screen high, so the footer does not show and then jump while the cart loads. */}
+      <div className="page-width min-h-dvh space-y-section pt-2 pb-section">
         <div>
           <Breadcrumbs
             trail={[
