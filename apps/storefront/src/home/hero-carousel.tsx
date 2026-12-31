@@ -1,0 +1,252 @@
+'use client';
+
+import useEmblaCarousel from 'embla-carousel-react';
+import { ArrowLeft, ArrowRight, Pause, Play } from 'lucide-react';
+import { useEffect, useState, type FocusEvent } from 'react';
+import { formatPrice } from '@eshop/utils';
+import { ProductVisual } from '../catalog/product-visual';
+import { cn } from '../core/cn';
+import { FestivalArt, isHanging } from '../festivals/festival-art';
+import { Button } from '../ui/button';
+import { Link } from '../ui/link';
+import type { HeroSlideWithProduct } from './hero-slides';
+
+/**
+ * The banner that opens the home page. It moves on by itself until the shopper uses it,
+ * and waits while the mouse is over it. It stays still for people who ask their system
+ * for less movement.
+ */
+export function HeroCarousel({ slides }: { slides: HeroSlideWithProduct[] }) {
+  const [viewportRef, embla] = useEmblaCarousel({
+    loop: true,
+    duration: 30,
+    breakpoints: { '(prefers-reduced-motion: reduce)': { duration: 0 } },
+  });
+  const [selectedIndex, setSelectedIndex] = useState(0);
+  const [isPlaying, setIsPlaying] = useState(true);
+
+  useEffect(() => {
+    if (embla === undefined) {
+      return;
+    }
+    const carousel = embla;
+    function handleSelect() {
+      setSelectedIndex(carousel.selectedScrollSnap());
+    }
+    function stopPlaying() {
+      setIsPlaying(false);
+    }
+    carousel.on('select', handleSelect);
+    carousel.on('pointerDown', stopPlaying);
+    return () => {
+      carousel.off('select', handleSelect);
+      carousel.off('pointerDown', stopPlaying);
+    };
+  }, [embla]);
+
+  function handleFocus(event: FocusEvent<HTMLElement>) {
+    // Only for the keyboard. A click on the pause button must not count as focus first.
+    if (event.target.matches(':focus-visible')) {
+      setIsPlaying(false);
+    }
+  }
+
+  function showSlide(index: number) {
+    setIsPlaying(false);
+    embla?.scrollTo(index);
+  }
+
+  function showPrevious() {
+    setIsPlaying(false);
+    embla?.scrollPrev();
+  }
+
+  function showNext() {
+    setIsPlaying(false);
+    embla?.scrollNext();
+  }
+
+  return (
+    <section
+      aria-roledescription="carousel"
+      aria-label="Featured"
+      className="group/hero relative"
+      onFocus={handleFocus}
+    >
+      {/* First in the page order, so the keyboard reaches the pause button before the slides. */}
+      <div className="page-width pointer-events-none absolute inset-x-0 bottom-3 z-10 flex md:bottom-4 md:justify-end">
+        <div className="pointer-events-auto flex items-center rounded-full bg-white/90 text-on-stage motion-reduce:pl-2">
+          <Button
+            variant="ghost"
+            size="icon"
+            className="hover:bg-transparent motion-reduce:hidden"
+            aria-label={isPlaying ? 'Stop the slides' : 'Play the slides'}
+            onClick={() => setIsPlaying(!isPlaying)}
+          >
+            {isPlaying ? (
+              <Pause aria-hidden="true" className="size-4 fill-current" />
+            ) : (
+              <Play aria-hidden="true" className="size-4 fill-current" />
+            )}
+          </Button>
+          <div role="group" aria-label="Choose a slide" className="flex">
+            {slides.map((slide, index) => (
+              <button
+                key={slide.title}
+                type="button"
+                aria-label={`Show slide ${index + 1} of ${slides.length}: ${slide.title}`}
+                aria-current={index === selectedIndex}
+                className="flex h-control min-w-6 cursor-pointer items-center rounded-full px-1"
+                onClick={() => showSlide(index)}
+              >
+                <span
+                  className={cn(
+                    'block h-1.5 overflow-hidden rounded-full',
+                    index === selectedIndex
+                      ? 'w-8 bg-neutral-400'
+                      : 'w-4 bg-neutral-500',
+                  )}
+                >
+                  {index === selectedIndex && (
+                    <span
+                      // Without the key, the bar would not start again after a pause.
+                      key={isPlaying ? 'playing' : 'stopped'}
+                      className={cn(
+                        'block size-full rounded-full bg-neutral-950',
+                        isPlaying &&
+                          'slide-timer group-hover/hero:[animation-play-state:paused] motion-reduce:animate-none',
+                      )}
+                      // The bar is the clock. When it is full, the next slide comes.
+                      onAnimationEnd={() => embla?.scrollNext()}
+                    />
+                  )}
+                </span>
+              </button>
+            ))}
+          </div>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="hover:bg-transparent"
+            aria-label="Previous slide"
+            onClick={showPrevious}
+          >
+            <ArrowLeft aria-hidden="true" className="size-4" />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="-ml-1 hover:bg-transparent"
+            aria-label="Next slide"
+            onClick={showNext}
+          >
+            <ArrowRight aria-hidden="true" className="size-4" />
+          </Button>
+        </div>
+      </div>
+
+      <div
+        ref={viewportRef}
+        className="cursor-grab overflow-hidden active:cursor-grabbing"
+      >
+        <ul
+          className="flex touch-pan-y"
+          aria-live={isPlaying ? 'off' : 'polite'}
+        >
+          {slides.map((slide, index) => (
+            <li
+              key={slide.title}
+              // Keeps the keyboard and screen readers out of the slides that are not in view.
+              inert={index !== selectedIndex}
+              className="min-w-0 shrink-0 grow-0 basis-full"
+            >
+              <Slide slide={slide} />
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+function Slide({ slide }: { slide: HeroSlideWithProduct }) {
+  const { product, decoration } = slide;
+
+  return (
+    <div
+      style={{ backgroundColor: slide.background }}
+      className={cn(
+        'h-full overflow-hidden',
+        slide.isDark ? 'text-white' : 'text-on-stage',
+      )}
+    >
+      <div className="page-width relative grid h-full min-h-72 grid-cols-[minmax(0,1fr)_40%] items-center gap-x-3 gap-y-2 pt-5 pb-16 md:min-h-84 md:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] md:gap-x-8 md:py-6">
+        <div className="relative z-1 md:self-end">
+          <h2 className="text-6xl text-balance">{slide.title}</h2>
+          <p className="mt-2 max-w-md text-lg max-md:text-base">{slide.text}</p>
+          <Button
+            asChild
+            size="large"
+            className={cn(
+              'mt-4',
+              slide.isDark &&
+                'bg-white text-on-stage not-aria-disabled:hover:bg-neutral-200',
+            )}
+          >
+            <Link href={slide.href}>{slide.linkLabel}</Link>
+          </Button>
+        </div>
+
+        {decoration !== null && isHanging(decoration.art) && (
+          // Starts at the top of the slide, in the column of the product.
+          <FestivalArt
+            art={decoration.art}
+            colours={decoration.colours}
+            className="absolute top-0 left-1/2 col-start-2 col-end-3 w-[125%] max-w-none -translate-x-[38%] md:w-104 md:-translate-x-1/2"
+          />
+        )}
+        <div
+          aria-hidden="true"
+          // On a phone it moves into the page margin, so the decoration stays off the text.
+          className="relative mx-auto aspect-square w-full max-md:translate-x-[12%] md:row-span-2 md:max-w-72"
+        >
+          {decoration !== null && !isHanging(decoration.art) && (
+            <FestivalArt
+              art={decoration.art}
+              colours={decoration.colours}
+              className="absolute top-1/2 left-1/2 size-[125%] max-w-none -translate-1/2 md:size-[165%]"
+            />
+          )}
+          {product !== null && (
+            <ProductVisual
+              productSlug={slide.productSlug}
+              imageUrl={product.image_url}
+              colour={slide.colour}
+              isOnStage
+              className="absolute inset-0 m-auto size-[88%]"
+            />
+          )}
+        </div>
+
+        {product !== null && (
+          <Link
+            href={`/products/${product.slug}`}
+            className="group/product relative z-1 col-span-full flex min-h-control w-fit max-w-full items-center gap-2 rounded-lg whitespace-nowrap md:col-span-1 md:col-start-1 md:row-start-2"
+          >
+            <span className="truncate font-medium group-hover/product:underline">
+              {product.name}
+            </span>
+            <span className="price font-semibold">
+              {product.has_price_range && 'From '}
+              {formatPrice(product.price_paise)}
+            </span>
+            <ArrowRight
+              aria-hidden="true"
+              className="size-4 shrink-0 transition-transform group-hover/product:translate-x-1"
+            />
+          </Link>
+        )}
+      </div>
+    </div>
+  );
+}

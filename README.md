@@ -41,6 +41,7 @@ pnpm dev
 | `pnpm test`                               | Vitest for TypeScript, Pytest for Python                                |
 | `pnpm openapi-types`                      | Exports the API schema and regenerates the types in `libs/shared-types` |
 | `pnpm format` / `format:check`            | Prettier                                                                |
+| `pnpm check:images`                       | Fails when a picture in the repository is not WebP                      |
 | `pnpm db:migrate`                         | Brings the database tables up to date                                   |
 | `pnpm db:seed`                            | Runs the migrations, then adds any missing sample products              |
 | `pnpm infra:up` / `:down` / `:logs`       | Controls PostgreSQL, Redis, Meilisearch and Mailpit                     |
@@ -50,10 +51,15 @@ pnpm dev
 
 ## Storefront
 
-Code is grouped by domain under `apps/storefront/src`: `catalog/`, `cart/`, `delivery/` and `saved/`
+Code is grouped by domain under `apps/storefront/src`: `catalog/`, `cart/`, `delivery/`, `festivals/` and `saved/`
 (wishlist and recently viewed), plus `home/`, `layout/`, `ui/` and `core/`. The files in `app/` only
 fetch data and put the pieces together.
 
+- The whole shop takes the colours of a festival by itself, using today's date in India: header, buttons,
+  links, page tint, footer and the banner on the home page. `festivals/shop-theme.ts` works the colours out
+  from two that each festival sets, and replaces the normal design tokens. The dates are in
+  `festivals/festival-calendar.ts`. Festivals that follow the moon need new dates each year; 2027 is filled in.
+  Set `STORE_DATE=2027-10-29` in `.env` and restart to see the shop on another day.
 - The storefront reads everything from the API, so run `pnpm dev`, not `pnpm dev:storefront` alone.
 - Build every page from the controls in `ui/`. They follow the shadcn/ui pattern: Radix UI for keyboard
   and screen reader behaviour, styled with the tokens from `libs/ui-tokens`. Do not use a native
@@ -150,7 +156,8 @@ Open a product in the admin portal to upload, describe, sort and delete them. A 
 The first one is the main picture in lists, search and the cart.
 
 - Photos: JPEG, PNG, WebP or AVIF, up to 20 MB. The API stores them as WebP in two sizes, without
-  hidden data such as the place where they were taken.
+  hidden data such as the place where they were taken. Shoppers only ever get WebP.
+- Pictures added to the code must be WebP too. CI checks it. Drawings can be SVG.
 - The product page shows them in a carousel at 6:5. Other shapes fit inside it, with a grey edge.
 - Videos: MP4 or WebM, up to 200 MB. They are stored as they are, so hidden data stays in them.
   Use H.264 for MP4, because not every browser plays H.265. The portal takes a still picture from each video.
