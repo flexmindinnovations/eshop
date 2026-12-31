@@ -104,14 +104,16 @@ async function LoadedDepartmentMenu({
 
 function DepartmentMenuSkeleton() {
   return (
-    <LoadingArea
-      label="Loading departments"
-      className="page-width flex h-full items-center gap-6"
-    >
-      <Skeleton className="h-3.5 w-16 bg-border" />
-      <Skeleton className="h-3.5 w-16 bg-border" />
-      <Skeleton className="h-3.5 w-12 bg-border" />
-      <Skeleton className="h-3.5 w-20 bg-border" />
-    </LoadingArea>
+    <div className="page-width flex h-full items-center">
+      <LoadingArea
+        label="Loading departments"
+        className="flex items-center gap-6"
+      >
+        <Skeleton className="h-3.5 w-16 bg-border" />
+        <Skeleton className="h-3.5 w-16 bg-border" />
+        <Skeleton className="h-3.5 w-12 bg-border" />
+        <Skeleton className="h-3.5 w-20 bg-border" />
+      </LoadingArea>
+    </div>
   );
 }
