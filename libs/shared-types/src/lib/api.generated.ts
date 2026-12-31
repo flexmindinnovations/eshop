@@ -248,8 +248,30 @@ export interface paths {
         /**
          * List Account Orders
          * @description The shopper's own orders, newest first.
+         *
+         *     Leaves out checkouts that were cancelled before anything was paid.
          */
         get: operations["listAccountOrders"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/account/delivery-details": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Last Delivery Details
+         * @description The phone and address of the shopper's newest order, to fill in the next checkout.
+         */
+        get: operations["getLastDeliveryDetails"];
         put?: never;
         post?: never;
         delete?: never;
@@ -426,6 +448,29 @@ export interface paths {
          *     Guests can check out too. With an access token, the order appears in that person's account.
          */
         post: operations["startCheckout"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/checkout/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancel Checkout
+         * @description Release the stock of a checkout that the shopper left without paying.
+         *
+         *     Only the browser that started the checkout knows its key. The answer is null when the key
+         *     made no order, and safe to repeat.
+         */
+        post: operations["cancelCheckout"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1200,6 +1245,15 @@ export interface components {
             /** New Password */
             new_password: string;
         };
+        /** CheckoutCancellation */
+        CheckoutCancellation: {
+            /**
+             * Order Id
+             * Format: uuid
+             */
+            order_id: string;
+            status: components["schemas"]["OrderStatus"];
+        };
         /** CheckoutItem */
         CheckoutItem: {
             /**
@@ -1271,6 +1325,15 @@ export interface components {
              * Format: date-time
              */
             expires_at: string;
+        };
+        /**
+         * DeliveryDetails
+         * @description Where the last order went.
+         */
+        DeliveryDetails: {
+            /** Phone */
+            phone: string | null;
+            shipping_address: components["schemas"]["ShippingAddress"];
         };
         /** FacetValue */
         FacetValue: {
@@ -1402,6 +1465,8 @@ export interface components {
             min_days: number | null;
             /** Max Days */
             max_days: number | null;
+            /** Shipping Paise */
+            shipping_paise: number | null;
         };
         /** PriceRange */
         PriceRange: {
@@ -2131,6 +2196,33 @@ export interface operations {
             };
         };
     };
+    getLastDeliveryDetails: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeliveryDetails"] | null;
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     getWishlist: {
         parameters: {
             query?: never;
@@ -2494,6 +2586,44 @@ export interface operations {
             };
             /** @description Razorpay keys are not configured */
             503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    cancelCheckout: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CheckoutCancellation"] | null;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Razorpay did not answer. Nothing changed */
+            502: {
                 headers: {
                     [name: string]: unknown;
                 };

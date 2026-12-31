@@ -8,7 +8,6 @@ from pydantic import BaseModel, SecretStr, ValidationError
 
 from app.core.config import settings
 
-API_URL = "https://api.razorpay.com/v1"
 TIMEOUT_SECONDS = 10
 
 
@@ -68,7 +67,7 @@ class RazorpayClient:
         try:
             response = await self.http.request(
                 method,
-                f"{API_URL}{path}",
+                f"{settings.razorpay_api_url}{path}",
                 params=params,
                 json=json,
                 headers=headers,

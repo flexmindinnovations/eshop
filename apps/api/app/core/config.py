@@ -1,12 +1,14 @@
 """Application settings, read from environment variables and the root .env file."""
 
 from pathlib import Path
+from typing import Self
 
-from pydantic import SecretStr, field_validator
+from pydantic import SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # apps/api/app/core/config.py -> repository root
 REPOSITORY_ROOT = Path(__file__).resolve().parents[4]
+RAZORPAY_API_URL = "https://api.razorpay.com/v1"
 
 
 class Settings(BaseSettings):
@@ -48,6 +50,8 @@ class Settings(BaseSettings):
     razorpay_key_secret: SecretStr | None = None
     # Webhooks are refused until this is set.
     razorpay_webhook_secret: SecretStr | None = None
+    # Only changed on a developer's computer, to use tools/razorpay-simulator.mjs.
+    razorpay_api_url: str = RAZORPAY_API_URL
 
     # How long an unpaid order holds its stock.
     checkout_expiry_minutes: int = 30
@@ -82,6 +86,14 @@ class Settings(BaseSettings):
         if value in ("", "replace_me", "rzp_test_replace_me"):
             return None
         return value
+
+    @model_validator(mode="after")
+    def keep_live_keys_at_razorpay(self) -> Self:
+        """A shop that takes real money must never talk to the simulator."""
+        is_live = self.razorpay_key_id is not None and self.razorpay_key_id.startswith("rzp_live_")
+        if is_live and self.razorpay_api_url != RAZORPAY_API_URL:
+            raise ValueError("RAZORPAY_API_URL cannot be changed when a live key is set")
+        return self
 
 
 settings = Settings()

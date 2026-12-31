@@ -24,6 +24,13 @@ class ShippingAddress(BaseModel):
     pincode: Annotated[str, StringConstraints(pattern=r"^[1-9][0-9]{5}$")]
 
 
+class DeliveryDetails(BaseModel):
+    """Where the last order went."""
+
+    phone: str | None
+    shipping_address: ShippingAddress
+
+
 class CheckoutRequest(BaseModel):
     items: list[CheckoutItem] = Field(min_length=1, max_length=50)
     email: EmailStr
@@ -75,6 +82,12 @@ class CheckoutProblem(BaseModel):
 
 class CheckoutProblemResponse(BaseModel):
     detail: CheckoutProblem
+
+
+class CheckoutCancellation(BaseModel):
+    order_id: uuid.UUID
+    # CANCELLED, or what the order is instead because it was paid or a payment is on the way.
+    status: OrderStatus
 
 
 class OrderPaymentStatus(BaseModel):

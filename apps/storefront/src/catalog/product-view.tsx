@@ -56,7 +56,7 @@ export function ProductView({ product }: { product: ProductDetail }) {
   return (
     <>
       <div className="mt-1 grid gap-x-8 gap-y-5 md:grid-cols-2 lg:grid-cols-[minmax(0,33rem)_minmax(0,1fr)] lg:gap-x-12">
-        <div className="relative md:sticky md:top-18 md:self-start">
+        <div className="relative md:sticky md:top-18 lg:top-28 md:self-start">
           {product.media.length > 0 ? (
             <ProductGallery
               productSlug={product.slug}

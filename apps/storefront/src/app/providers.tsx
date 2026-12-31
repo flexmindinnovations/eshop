@@ -18,7 +18,7 @@ export function Providers({ children }: { children: ReactNode }) {
         <Toaster
           // At the top, clear of the buttons at the bottom of the drawers and phone screens.
           position="top-center"
-          offset={88}
+          offset={112}
           mobileOffset={16}
           toastOptions={{
             className:

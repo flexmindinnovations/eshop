@@ -4,22 +4,16 @@ import { useState, type FormEvent } from 'react';
 import { toast } from 'sonner';
 import type { AccountUser, ProfileInput } from '@eshop/shared-types';
 import { sendAsCustomer, setSignedInUser } from '../auth/auth-session';
-import { focusFirstError, getRequiredError } from '../auth/validation';
+import {
+  focusFirstError,
+  getPhoneError,
+  getRequiredError,
+  normalizePhone,
+} from '../auth/validation';
 import { getErrorMessage } from '../core/api-client';
 import { Alert } from '../ui/alert';
 import { Button } from '../ui/button';
 import { TextField } from '../ui/text-field';
-
-/** Indian numbers are often typed with spaces, dashes or a leading 0. */
-export function normalizePhone(text: string): string {
-  return text.replace(/[\s-]/g, '').replace(/^0/, '');
-}
-
-function getPhoneError(phone: string): string | undefined {
-  return phone === '' || /^(\+91)?[6-9][0-9]{9}$/.test(phone)
-    ? undefined
-    : 'Enter a 10-digit mobile number, such as 98765 43210';
-}
 
 export function ProfileForm({ user }: { user: AccountUser }) {
   const [fullName, setFullName] = useState(user.full_name);
@@ -38,7 +32,8 @@ export function ProfileForm({ user }: { user: AccountUser }) {
     const normalizedPhone = normalizePhone(phone);
     const newErrors = {
       fullName: getRequiredError(fullName, 'Enter your name'),
-      phone: getPhoneError(normalizedPhone),
+      phone:
+        normalizedPhone === '' ? undefined : getPhoneError(normalizedPhone),
     };
     setErrors(newErrors);
     setFailure(null);

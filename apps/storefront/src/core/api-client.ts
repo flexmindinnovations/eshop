@@ -17,18 +17,25 @@ export class ApiError extends Error {
     path: string,
     /** The API's own explanation, which can be shown to the shopper. */
     readonly detail: string | null = null,
+    /** What the API sent when that is more than a sentence, such as a CheckoutProblem. */
+    readonly problem: unknown = null,
   ) {
     super(`The API answered ${status} for ${path}`);
     this.name = 'ApiError';
   }
 }
 
-async function readDetail(response: Response): Promise<string | null> {
+async function readApiError(
+  response: Response,
+  path: string,
+): Promise<ApiError> {
   try {
-    const body = (await response.json()) as { detail?: unknown };
-    return typeof body.detail === 'string' ? body.detail : null;
+    const { detail } = (await response.json()) as { detail?: unknown };
+    return typeof detail === 'string'
+      ? new ApiError(response.status, path, detail)
+      : new ApiError(response.status, path, null, detail);
   } catch {
-    return null;
+    return new ApiError(response.status, path);
   }
 }
 
@@ -61,14 +68,26 @@ interface ApiRequest {
   accessToken?: string;
   /** Sends and accepts the sign-in cookie. Only the /auth addresses use it. */
   withCookie?: boolean;
+  headers?: Record<string, string>;
+  timeoutMs?: number;
 }
 
 /** Sends a request from the browser. The answer is undefined when the API returns no content. */
 export async function sendRequest<ResponseBody>(
   path: string,
-  { method, body, accessToken, withCookie = false }: ApiRequest,
+  {
+    method,
+    body,
+    accessToken,
+    withCookie = false,
+    headers: extraHeaders,
+    timeoutMs = REQUEST_TIMEOUT_MS,
+  }: ApiRequest,
 ): Promise<ResponseBody> {
-  const headers: Record<string, string> = { Accept: 'application/json' };
+  const headers: Record<string, string> = {
+    Accept: 'application/json',
+    ...extraHeaders,
+  };
   if (body !== undefined) {
     headers['Content-Type'] = 'application/json';
   }
@@ -82,11 +101,11 @@ export async function sendRequest<ResponseBody>(
     credentials: withCookie ? 'include' : 'omit',
     headers,
     body: body === undefined ? undefined : JSON.stringify(body),
-    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+    signal: AbortSignal.timeout(timeoutMs),
   });
 
   if (!response.ok) {
-    throw new ApiError(response.status, path, await readDetail(response));
+    throw await readApiError(response, path);
   }
   if (response.status === 204) {
     return undefined as ResponseBody;
