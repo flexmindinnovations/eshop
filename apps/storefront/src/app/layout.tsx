@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { connection } from 'next/server';
 import type { ReactNode } from 'react';
 import { fetchCategories } from '../catalog/api';
+import { getActiveFestival } from '../festivals/festivals';
 import { groupByDepartment, type Department } from '../layout/department';
 import { Footer } from '../layout/footer';
 import { Header } from '../layout/header';
@@ -48,7 +49,7 @@ export default async function RootLayout({
         </a>
         <Providers>
           <NavigationProgress />
-          <Header departments={departments} />
+          <Header departments={departments} festival={getActiveFestival()} />
           <main id="main-content" tabIndex={-1} className="outline-none">
             <PullToRefresh>{children}</PullToRefresh>
           </main>

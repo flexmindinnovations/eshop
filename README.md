@@ -50,10 +50,13 @@ pnpm dev
 
 ## Storefront
 
-Code is grouped by domain under `apps/storefront/src`: `catalog/`, `cart/`, `delivery/` and `saved/`
+Code is grouped by domain under `apps/storefront/src`: `catalog/`, `cart/`, `delivery/`, `festivals/` and `saved/`
 (wishlist and recently viewed), plus `home/`, `layout/`, `ui/` and `core/`. The files in `app/` only
 fetch data and put the pieces together.
 
+- The home page banner changes with the festivals by itself, using today's date in India. The dates are in
+  `festivals/festival-calendar.ts`. Festivals that follow the moon need new dates each year; 2027 is filled in.
+  Set `STORE_DATE=2027-10-29` in `.env` and restart to see the shop on another day.
 - The storefront reads everything from the API, so run `pnpm dev`, not `pnpm dev:storefront` alone.
 - Build every page from the controls in `ui/`. They follow the shadcn/ui pattern: Radix UI for keyboard
   and screen reader behaviour, styled with the tokens from `libs/ui-tokens`. Do not use a native
