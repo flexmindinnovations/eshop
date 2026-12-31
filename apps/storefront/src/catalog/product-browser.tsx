@@ -16,6 +16,7 @@ import { formatPrice } from '@eshop/utils';
 import { cn } from '../core/cn';
 import { keepPlaceFor } from '../core/kept-places';
 import { useReportPending } from '../core/pending-navigation';
+import { useFitWindow } from '../core/use-fit-window';
 import { useIsWideScreen } from '../core/use-is-wide-screen';
 import { Button } from '../ui/button';
 import {
@@ -103,6 +104,8 @@ export function ProductBrowser({
   const router = useRouter();
   const sortLabelId = useId();
   const resultCountRef = useRef<HTMLParagraphElement>(null);
+  const filtersRef = useRef<HTMLElement>(null);
+  useFitWindow(filtersRef);
   const [isPanelOpen, setIsPanelOpen] = useState(false);
   const [isLoading, startTransition] = useTransition();
   useReportPending(isLoading);
@@ -140,21 +143,25 @@ export function ProductBrowser({
 
   return (
     <div className="gap-8 lg:grid lg:grid-cols-[14rem_minmax(0,1fr)] lg:items-start">
-      {/* Stays on screen and scrolls by itself. The padding leaves room for focus outlines. */}
-      <aside
-        aria-label="Filters"
-        className="-my-1 -ml-1 hidden py-1 pr-2 pl-1 lg:sticky lg:top-28 lg:block lg:max-h-[calc(100dvh-8rem)] lg:overflow-y-auto lg:overscroll-contain"
-      >
-        <h2 className="sr-only">Filters</h2>
-        {/* Phones only have the drawer, so they do not work on a hidden second panel. */}
-        {isWideScreen && (
-          <FilterPanel
-            filters={filters}
-            facets={facets}
-            onChange={applyFilters}
-          />
-        )}
-      </aside>
+      {/* The height keeps the page as long as it is while the filters grow, see useFitWindow. */}
+      <div className="hidden lg:block lg:min-h-[calc(100dvh-8rem)] lg:self-stretch">
+        {/* Stays on screen and scrolls by itself. The padding leaves room for focus outlines. */}
+        <aside
+          ref={filtersRef}
+          aria-label="Filters"
+          className="sticky top-below-header -my-1 -ml-1 overflow-y-auto overscroll-contain py-1 pr-2 pl-1"
+        >
+          <h2 className="sr-only">Filters</h2>
+          {/* Phones only have the drawer, so they do not work on a hidden second panel. */}
+          {isWideScreen && (
+            <FilterPanel
+              filters={filters}
+              facets={facets}
+              onChange={applyFilters}
+            />
+          )}
+        </aside>
+      </div>
 
       <div>
         <div className="mb-3 flex flex-wrap items-center gap-3">

@@ -65,7 +65,7 @@ export function CartView() {
               onRemove={handleRemove}
             />
           </div>
-          <div className="space-y-3 lg:sticky lg:top-28">
+          <div className="space-y-3 lg:sticky lg:top-below-header">
             <PriceSummary
               totals={isLoading ? null : getCartTotals(rows)}
               hasFailed={hasFailed}

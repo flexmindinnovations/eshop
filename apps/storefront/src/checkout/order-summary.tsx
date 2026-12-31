@@ -43,7 +43,7 @@ export function OrderSummary({
   const canPay = !isLoading && !isPaying && lines.length > 0;
 
   return (
-    <Card className="lg:sticky lg:top-28">
+    <Card className="lg:sticky lg:top-below-header">
       <div className="flex items-center justify-between">
         <h2 className="text-xl">Your order</h2>
         <Button asChild variant="link" size="text" className="-mr-2">

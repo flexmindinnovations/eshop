@@ -144,6 +144,11 @@ body:not(:has(> [data-radix-popper-content-wrapper]))
   pointer-events: auto;
 }
 
+/* For what stays on screen below the two rows of the header. The rows are taller on a touch screen. */
+@utility top-below-header {
+  top: calc(2 * var(--es-target-min) + 2.5rem);
+}
+
 /*
  * Splash screen. It holds for a moment, then fades out and lets the page through.
  * With reduced motion the rules in ui-tokens end it at once.
