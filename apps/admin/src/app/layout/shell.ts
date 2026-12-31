@@ -8,6 +8,7 @@ import {
   RouterOutlet,
 } from '@angular/router';
 import {
+  LucideLayoutTemplate,
   LucideLogOut,
   LucidePackage,
   LucideReceiptIndianRupee,
@@ -20,6 +21,7 @@ import { errorMessage } from '../core/error-message';
 @Component({
   selector: 'admin-shell',
   imports: [
+    LucideLayoutTemplate,
     LucideLogOut,
     LucidePackage,
     LucideReceiptIndianRupee,

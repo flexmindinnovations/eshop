@@ -67,7 +67,8 @@ fetch data and put the pieces together.
   and screen reader behaviour, styled with the tokens from `libs/ui-tokens`. Do not use a native
   `<select>`, checkbox, radio button or slider.
 - The look (black and white, colour from the products, one accent) is described in `libs/ui-tokens/README.md`.
-- The products that open the home page are listed in `home/hero-scenes.ts`.
+- Staff arrange the home page in the admin portal, see [Home page sections](#home-page-sections). The products in
+  its banner are listed in `home/hero-slides.ts`.
 - The product filters live in the page address, for example `/products?category=clothing&option=Colour:Navy`.
 - Link with `ui/link.tsx`, not `next/link`, and wrap each page in `ui/page-transition.tsx`. They give every page
   the same transition and progress line. The splash screen and pull to refresh are in `layout/`.
@@ -83,7 +84,7 @@ fetch data and put the pieces together.
   The wishlist of a signed-in shopper is also saved in their account (`saved/wishlist-sync.ts`).
   They hold ids only, and the API supplies names, prices and stock.
 - **Placeholders to replace:** delivery estimates in `apps/api/app/delivery/service.py` are made up, and
-  `product-illustrations.tsx` draws the products that have no photo, the category tiles and the cookware band on the home page.
+  `product-illustrations.tsx` draws the products that have no photo, the category tiles and the promotions on the home page.
 
 ## Payments and background work
 
@@ -143,7 +144,7 @@ We run our own login. The code is in `apps/api/app/auth`, `apps/storefront/src/a
 
 ## Admin portal
 
-Orders, products and inventory, at http://localhost:4200. Code is grouped by domain under
+Orders, products, inventory and the home page, at http://localhost:4200. Code is grouped by domain under
 `apps/admin/src/app`. Its endpoints are under `/admin` in the API.
 
 **Signing in.** Staff use an email address and a password. Create the first account from a terminal.
@@ -157,14 +158,29 @@ pnpm staff:create --role STAFF
 Run it again with the same email to change the role or the password. It also turns a customer's account into
 a staff one. With Docker, use `pnpm docker:staff`.
 
-| Role    | Can do                                                                          |
-| ------- | ------------------------------------------------------------------------------- |
-| `STAFF` | See everything, adjust stock, mark orders as shipped and delivered              |
-| `ADMIN` | The same, plus change products and prices, and cancel orders, including refunds |
+| Role    | Can do                                                                                    |
+| ------- | ----------------------------------------------------------------------------------------- |
+| `STAFF` | See everything, adjust stock, mark orders as shipped and delivered                        |
+| `ADMIN` | The same, plus change products, prices and the home page, and cancel orders with a refund |
 
 - Add new admin routers to `apps/api/app/admin.py`, not to `main.py`. That file holds the staff check.
 - The portal finds the API through the `api-url` tag in `apps/admin/src/index.html`.
 - Angular Material takes its colours from `libs/ui-tokens`, through `apps/admin/src/material-theme.scss`.
+
+## Home page sections
+
+Under "Home page" in the admin portal, staff add, remove, hide, sort and edit the sections of the shop's
+home page, with a preview beside the list.
+
+- Every change is saved to a draft at once. Shoppers see it after "Publish", at their next visit.
+- "Earlier versions" lists what was published before, and copies a version back into the draft.
+- The page is one ordered list of sections in `page_drafts` and `page_versions`. The newest version is live.
+  Until the first one is published, the shop shows `app/pages/default_sections.py`.
+- The preview is the storefront's page `/preview/home`. Its link carries a signed key that works for two hours.
+  It needs the right `STOREFRONT_URL`.
+- The banner fills itself by date, with the festivals. The header takes its colour only when it is the first section.
+- To add a section type: add it to `PageSection` in `app/pages/schemas.py` and run `pnpm openapi-types`. Then add
+  its component to `home/home-sections.tsx` in the storefront, and its name and settings to `pages/` in the portal.
 
 ## Product photos and videos
 

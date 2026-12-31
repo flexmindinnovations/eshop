@@ -13,6 +13,7 @@ from app.auth.schemas import StaffUser
 from app.catalog.admin_media_router import router as media_router
 from app.catalog.admin_router import router as catalog_router
 from app.orders.admin_router import router as orders_router
+from app.pages.admin_router import router as pages_router
 
 router = APIRouter(
     prefix="/admin",
@@ -34,3 +35,4 @@ async def get_staff_user(user: Annotated[StaffUser, Depends(require_staff)]) -> 
 router.include_router(catalog_router)
 router.include_router(media_router)
 router.include_router(orders_router)
+router.include_router(pages_router)

@@ -1,0 +1,51 @@
+<div class="mb-3 flex flex-wrap items-center justify-between gap-3">
+  <h2 class="text-xl">Preview</h2>
+  <div class="flex items-center gap-2">
+    <mat-button-toggle-group
+      aria-label="Screen"
+      hideSingleSelectionIndicator
+      [value]="screen()"
+      (valueChange)="screen.set($event)"
+    >
+      <mat-button-toggle value="desktop">
+        <span class="flex items-center gap-2">
+          <svg lucideMonitor size="18" aria-hidden="true"></svg>
+          Desktop
+        </span>
+      </mat-button-toggle>
+      <mat-button-toggle value="phone">
+        <span class="flex items-center gap-2">
+          <svg lucideSmartphone size="18" aria-hidden="true"></svg>
+          Phone
+        </span>
+      </mat-button-toggle>
+    </mat-button-toggle-group>
+    <a
+      matIconButton
+      target="_blank"
+      rel="noopener"
+      aria-label="Open the preview in a new tab"
+      [href]="url()"
+    >
+      <svg lucideExternalLink aria-hidden="true" class="size-5"></svg>
+    </a>
+  </div>
+</div>
+
+<div
+  #frameBox
+  class="h-[70dvh] overflow-hidden rounded-xl border border-border bg-surface-sunken xl:h-[calc(100dvh-11rem)]"
+>
+  @if (scale() > 0) {
+  <!-- A new frame for each screen, so that it opens at the changed section again. -->
+  @for (width of [screenWidth()]; track width) {
+  <iframe
+    title="Preview of the home page"
+    class="mx-auto block origin-top-left"
+    [src]="frameUrl()"
+    [style.width.px]="width"
+    [style.height.%]="100 / scale()"
+    [style.transform]="'scale(' + scale() + ')'"
+  ></iframe>
+  } }
+</div>

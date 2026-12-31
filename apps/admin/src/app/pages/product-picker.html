@@ -1,0 +1,71 @@
+@if (products().length > 0) {
+<p id="chosen-label" class="mb-2 font-semibold">{{ listLabel() }}</p>
+<ol aria-labelledby="chosen-label" class="mb-3 grid gap-1">
+  @for (product of products(); track product.slug; let index = $index, isFirst =
+  $first) {
+  <li class="flex items-center gap-3 rounded-lg border border-border pl-2">
+    @if (product.image_url) {
+    <img
+      [src]="product.image_url"
+      alt=""
+      class="size-9 shrink-0 rounded-md bg-white object-contain"
+    />
+    }
+    <span class="min-w-0 flex-1 truncate py-2 pl-1">
+      {{ product.name }} @if (!product.is_on_sale) {
+      <span class="text-warning">(not on sale)</span>
+      }
+    </span>
+    @if (max() > 1) {
+    <button
+      matIconButton
+      type="button"
+      disabledInteractive
+      [disabled]="isFirst"
+      [attr.aria-label]="'Move ' + product.name + ' up'"
+      (click)="moveUp($event, index)"
+    >
+      <svg lucideArrowUp aria-hidden="true" class="size-5"></svg>
+    </button>
+    }
+    <button
+      matIconButton
+      type="button"
+      [attr.aria-label]="'Remove ' + product.name"
+      (click)="remove(product.slug)"
+    >
+      <svg lucideX aria-hidden="true" class="size-5"></svg>
+    </button>
+  </li>
+  }
+</ol>
+} @if (!isFull()) {
+<mat-form-field class="w-full">
+  <mat-label>{{ searchLabel() }}</mat-label>
+  <input
+    #searchBox
+    matInput
+    maxlength="200"
+    placeholder="Type a name, brand or SKU"
+    [matAutocomplete]="suggestionList"
+    (input)="text.set(searchBox.value)"
+  />
+  <mat-hint>Only products that are on sale</mat-hint>
+  <mat-autocomplete
+    #suggestionList="matAutocomplete"
+    autoActiveFirstOption
+    (optionSelected)="choose($event)"
+  >
+    @for (product of suggestions(); track product.slug) {
+    <mat-option [value]="product.slug">
+      {{ product.name }}
+      <span class="text-foreground-muted">{{ product.brand }}</span>
+    </mat-option>
+    } @empty { @if (results.hasValue() && !results.isLoading()) {
+    <mat-option disabled>No products found</mat-option>
+    } }
+  </mat-autocomplete>
+</mat-form-field>
+} @if (results.error(); as error) {
+<admin-error-notice [message]="errorMessage(error)" />
+}

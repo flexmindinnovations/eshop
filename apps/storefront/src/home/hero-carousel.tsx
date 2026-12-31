@@ -29,15 +29,20 @@ interface HeroCarouselProps {
    * picture follows. A product that is missing here is not on sale, so its slide has none.
    */
   products: Promise<ProductCard[]>;
+  /** Gives the header the colour of the slide. Only looks right directly below the header. */
+  coloursHeader: boolean;
 }
 
 /**
  * The banner that opens the home page. It moves on by itself until the shopper uses it,
- * and waits while the mouse is over it or it is off the screen. The header takes the colour
- * of the slide. It stays still for people who ask their system
+ * and waits while the mouse is over it or it is off the screen. It stays still for people who ask their system
  * for less movement.
  */
-export function HeroCarousel({ slides, products }: HeroCarouselProps) {
+export function HeroCarousel({
+  slides,
+  products,
+  coloursHeader,
+}: HeroCarouselProps) {
   const [viewportRef, embla] = useEmblaCarousel({
     loop: true,
     duration: 30,
@@ -111,7 +116,9 @@ export function HeroCarousel({ slides, products }: HeroCarouselProps) {
       className="group/hero relative"
       onFocus={handleFocus}
     >
-      <HeaderColour slides={slides} selectedIndex={selectedIndex} />
+      {coloursHeader && (
+        <HeaderColour slides={slides} selectedIndex={selectedIndex} />
+      )}
       {/* First in the page order, so the keyboard reaches the pause button before the slides. */}
       <div className="page-width pointer-events-none absolute inset-x-0 bottom-3 z-10 flex md:bottom-4 md:justify-end">
         <div className="pointer-events-auto flex items-center rounded-full bg-white/90 text-on-stage motion-reduce:pl-2">

@@ -14,7 +14,7 @@ const SLIDES = getHeroSlides(FESTIVALS.holi);
 
 async function renderCarousel(products: Promise<ProductCard[]>) {
   await act(async () => {
-    render(<HeroCarousel slides={SLIDES} products={products} />);
+    render(<HeroCarousel slides={SLIDES} products={products} coloursHeader />);
   });
 }
 

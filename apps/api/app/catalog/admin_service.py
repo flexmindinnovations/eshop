@@ -54,7 +54,12 @@ async def list_categories(session: AsyncSession) -> list[AdminCategory]:
             visited.add(parent.id)
             parent = categories_by_id.get(parent.parent_id)
         result.append(
-            AdminCategory(id=category.id, path=" / ".join(names), is_active=category.is_active)
+            AdminCategory(
+                id=category.id,
+                slug=category.slug,
+                path=" / ".join(names),
+                is_active=category.is_active,
+            )
         )
     return sorted(result, key=lambda category: category.path)
 

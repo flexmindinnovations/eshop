@@ -41,6 +41,7 @@ class StockLevel(StrEnum):
 
 class AdminCategory(BaseModel):
     id: uuid.UUID
+    slug: str
     # Includes the parents, for example "Clothing / Shirts".
     path: str
     is_active: bool

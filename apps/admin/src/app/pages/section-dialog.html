@@ -1,0 +1,125 @@
+<h2 mat-dialog-title>
+  {{ data.section ? 'Edit' : 'Add' }}: {{ typeInfo.name }}
+</h2>
+<form [formRoot]="sectionForm">
+  <mat-dialog-content>
+    <div class="grid gap-2">
+      <mat-form-field class="mt-2">
+        <mat-label>Title</mat-label>
+        <input matInput autocomplete="off" [formField]="sectionForm.title" />
+        <mat-error>Enter a title of up to 60 characters</mat-error>
+      </mat-form-field>
+
+      @if (type === 'promo_band') {
+      <mat-form-field>
+        <mat-label>Text</mat-label>
+        <textarea
+          matInput
+          rows="2"
+          [formField]="sectionForm.text"
+          (keydown.enter)="$event.preventDefault()"
+        ></textarea>
+        <mat-hint>One or two short sentences. Optional.</mat-hint>
+        <mat-error>Keep the text under 160 characters</mat-error>
+      </mat-form-field>
+      <div class="grid gap-x-4 gap-y-2 sm:grid-cols-2">
+        <mat-form-field>
+          <mat-label>Button</mat-label>
+          <input
+            matInput
+            autocomplete="off"
+            [formField]="sectionForm.buttonLabel"
+          />
+          <mat-error>Enter up to 30 characters</mat-error>
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>The button opens</mat-label>
+          <mat-select [formField]="sectionForm.categorySlug">
+            <mat-option value="">All products</mat-option>
+            @for (category of categoryOptions(); track category.id) {
+            <mat-option [value]="category.slug">{{ category.path }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      </div>
+      <fieldset>
+        <legend id="colour-label" class="font-semibold">Colour</legend>
+        <mat-radio-group
+          aria-labelledby="colour-label"
+          class="flex flex-wrap gap-x-4"
+          [formField]="sectionForm.colour"
+        >
+          @for (colour of colours; track colour.value) {
+          <mat-radio-button [value]="colour.value">
+            <span class="flex items-center gap-2">
+              <span
+                aria-hidden="true"
+                class="size-5 rounded-full border border-border-strong"
+                [class]="colour.swatchClass"
+              ></span>
+              {{ colour.label }}
+            </span>
+          </mat-radio-button>
+          }
+        </mat-radio-group>
+        <p class="mb-3 text-sm text-foreground-muted">
+          During a festival, yellow and orange take the festival's colour.
+        </p>
+      </fieldset>
+      } @if (type === 'product_row') {
+      <mat-form-field>
+        <mat-label>Products</mat-label>
+        <mat-select [formField]="sectionForm.source">
+          @for (source of sources; track source.value) {
+          <mat-option [value]="source.value">{{ source.label }}</mat-option>
+          }
+        </mat-select>
+        @if (values().source !== 'picked') {
+        <mat-hint>The row fills itself with up to 12 products</mat-hint>
+        }
+      </mat-form-field>
+      @if (values().source === 'category') {
+      <mat-form-field>
+        <mat-label>Category</mat-label>
+        <mat-select [formField]="sectionForm.categorySlug">
+          @for (category of categoryOptions(); track category.id) {
+          <mat-option [value]="category.slug">{{ category.path }}</mat-option>
+          }
+        </mat-select>
+        <mat-error>Choose a category</mat-error>
+      </mat-form-field>
+      } } @if (type === 'promo_band' || (type === 'product_row' &&
+      values().source === 'picked')) {
+      <admin-product-picker
+        [listLabel]="type === 'promo_band' ? 'Product in the picture' : 'Products in this order'"
+        [searchLabel]="type === 'promo_band' ? 'Product in the picture' : 'Add a product'"
+        [max]="maxProducts"
+        [products]="values().products"
+        (productsChange)="setProducts($event)"
+      />
+      } @if (type === 'budget_links') {
+      <mat-form-field>
+        <mat-label>Amounts in rupees</mat-label>
+        <input
+          matInput
+          inputmode="text"
+          autocomplete="off"
+          [formField]="sectionForm.amounts"
+        />
+        <mat-hint>With commas between them. Four fit in one row.</mat-hint>
+        <mat-error>
+          Enter up to 8 different whole amounts, such as 999, 1999
+        </mat-error>
+      </mat-form-field>
+      } @if (error(); as message) {
+      <admin-error-notice [message]="message" />
+      }
+    </div>
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button matButton type="button" mat-dialog-close>Cancel</button>
+    <button matButton="filled" type="submit">
+      {{ data.section ? 'Save to draft' : 'Add to draft' }}
+    </button>
+  </mat-dialog-actions>
+</form>

@@ -1312,6 +1312,103 @@
         }
       }
     },
+    "/pages/{page}": {
+      "get": {
+        "tags": [
+          "pages"
+        ],
+        "summary": "Get Page",
+        "description": "The published sections of a page, from top to bottom.",
+        "operationId": "getPage",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/PageKey"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageContent"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pages/{page}/preview": {
+      "get": {
+        "tags": [
+          "pages"
+        ],
+        "summary": "Get Page Preview",
+        "description": "The sections that staff have not published yet.",
+        "operationId": "getPagePreview",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/PageKey"
+            }
+          },
+          {
+            "name": "token",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 1000,
+              "title": "Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageContent"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The preview link has expired"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/delivery/pincodes/{pincode}": {
       "get": {
         "tags": [
@@ -3014,6 +3111,244 @@
           }
         }
       }
+    },
+    "/admin/pages/{page}": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Get Page",
+        "description": "The draft of a page, what is live, and what was published before.",
+        "operationId": "adminGetPage",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/PageKey"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminPage"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "The role does not allow this"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/pages/{page}/draft": {
+      "put": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Save Draft",
+        "description": "Replace the draft. To undo changes or go back to an old version, send its sections.",
+        "operationId": "adminSavePageDraft",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/PageKey"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PageDraftInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminPage"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "The role does not allow this"
+          },
+          "409": {
+            "description": "Someone else changed the page first"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/pages/{page}/publish": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Publish",
+        "description": "Show the draft to shoppers.",
+        "operationId": "adminPublishPage",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/PageKey"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublishRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminPage"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "The role does not allow this"
+          },
+          "409": {
+            "description": "Someone else changed the page first"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/pages/{page}/preview-link": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Create Link",
+        "description": "An address in the storefront that shows the draft for two hours.",
+        "operationId": "adminCreatePagePreviewLink",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/PageKey"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PreviewLink"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "The role does not allow this"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -3178,6 +3513,10 @@
             "format": "uuid",
             "title": "Id"
           },
+          "slug": {
+            "type": "string",
+            "title": "Slug"
+          },
           "path": {
             "type": "string",
             "title": "Path"
@@ -3190,6 +3529,7 @@
         "type": "object",
         "required": [
           "id",
+          "slug",
           "path",
           "is_active"
         ],
@@ -3421,6 +3761,149 @@
           "created_at"
         ],
         "title": "AdminOrderRow"
+      },
+      "AdminPage": {
+        "properties": {
+          "revision": {
+            "type": "integer",
+            "title": "Revision"
+          },
+          "sections": {
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/HeroSection"
+                },
+                {
+                  "$ref": "#/components/schemas/CategoryTilesSection"
+                },
+                {
+                  "$ref": "#/components/schemas/ProductRowSection"
+                },
+                {
+                  "$ref": "#/components/schemas/PromoBandSection"
+                },
+                {
+                  "$ref": "#/components/schemas/DepartmentTabsSection"
+                },
+                {
+                  "$ref": "#/components/schemas/RecentlyViewedSection"
+                },
+                {
+                  "$ref": "#/components/schemas/BudgetLinksSection"
+                }
+              ],
+              "discriminator": {
+                "propertyName": "type",
+                "mapping": {
+                  "budget_links": "#/components/schemas/BudgetLinksSection",
+                  "category_tiles": "#/components/schemas/CategoryTilesSection",
+                  "department_tabs": "#/components/schemas/DepartmentTabsSection",
+                  "hero": "#/components/schemas/HeroSection",
+                  "product_row": "#/components/schemas/ProductRowSection",
+                  "promo_band": "#/components/schemas/PromoBandSection",
+                  "recently_viewed": "#/components/schemas/RecentlyViewedSection"
+                }
+              }
+            },
+            "type": "array",
+            "title": "Sections"
+          },
+          "has_unpublished_changes": {
+            "type": "boolean",
+            "title": "Has Unpublished Changes"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          },
+          "updated_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated By"
+          },
+          "live_sections": {
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/HeroSection"
+                },
+                {
+                  "$ref": "#/components/schemas/CategoryTilesSection"
+                },
+                {
+                  "$ref": "#/components/schemas/ProductRowSection"
+                },
+                {
+                  "$ref": "#/components/schemas/PromoBandSection"
+                },
+                {
+                  "$ref": "#/components/schemas/DepartmentTabsSection"
+                },
+                {
+                  "$ref": "#/components/schemas/RecentlyViewedSection"
+                },
+                {
+                  "$ref": "#/components/schemas/BudgetLinksSection"
+                }
+              ],
+              "discriminator": {
+                "propertyName": "type",
+                "mapping": {
+                  "budget_links": "#/components/schemas/BudgetLinksSection",
+                  "category_tiles": "#/components/schemas/CategoryTilesSection",
+                  "department_tabs": "#/components/schemas/DepartmentTabsSection",
+                  "hero": "#/components/schemas/HeroSection",
+                  "product_row": "#/components/schemas/ProductRowSection",
+                  "promo_band": "#/components/schemas/PromoBandSection",
+                  "recently_viewed": "#/components/schemas/RecentlyViewedSection"
+                }
+              }
+            },
+            "type": "array",
+            "title": "Live Sections"
+          },
+          "versions": {
+            "items": {
+              "$ref": "#/components/schemas/PublishedVersion"
+            },
+            "type": "array",
+            "title": "Versions"
+          },
+          "products": {
+            "items": {
+              "$ref": "#/components/schemas/PageProduct"
+            },
+            "type": "array",
+            "title": "Products"
+          }
+        },
+        "type": "object",
+        "required": [
+          "revision",
+          "sections",
+          "has_unpublished_changes",
+          "updated_at",
+          "updated_by",
+          "live_sections",
+          "versions",
+          "products"
+        ],
+        "title": "AdminPage"
       },
       "AdminPayment": {
         "properties": {
@@ -3753,6 +4236,53 @@
         "title": "AuthClient",
         "description": "The app somebody signs in to. A sign-in for one never opens the other."
       },
+      "BudgetLinksSection": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "is_visible": {
+            "type": "boolean",
+            "title": "Is Visible"
+          },
+          "type": {
+            "type": "string",
+            "const": "budget_links",
+            "title": "Type"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f\\x7f]*$",
+            "title": "Title"
+          },
+          "amounts_paise": {
+            "items": {
+              "type": "integer",
+              "multipleOf": 100.0,
+              "maximum": 100000000.0,
+              "minimum": 100.0
+            },
+            "type": "array",
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Amounts Paise"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "is_visible",
+          "type",
+          "title",
+          "amounts_paise"
+        ],
+        "title": "BudgetLinksSection",
+        "description": "Links to everything under a price."
+      },
       "CartVariant": {
         "properties": {
           "id": {
@@ -3904,6 +4434,40 @@
           "parent_slug"
         ],
         "title": "CategorySummary"
+      },
+      "CategoryTilesSection": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "is_visible": {
+            "type": "boolean",
+            "title": "Is Visible"
+          },
+          "type": {
+            "type": "string",
+            "const": "category_tiles",
+            "title": "Type"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f\\x7f]*$",
+            "title": "Title"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "is_visible",
+          "type",
+          "title"
+        ],
+        "title": "CategoryTilesSection",
+        "description": "Picture links to every subcategory."
       },
       "ChangePasswordRequest": {
         "properties": {
@@ -4130,6 +4694,32 @@
         "title": "DeliveryDetails",
         "description": "Where the last order went."
       },
+      "DepartmentTabsSection": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "is_visible": {
+            "type": "boolean",
+            "title": "Is Visible"
+          },
+          "type": {
+            "type": "string",
+            "const": "department_tabs",
+            "title": "Type"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "is_visible",
+          "type"
+        ],
+        "title": "DepartmentTabsSection",
+        "description": "The newest products of one department at a time. The department names are the heading."
+      },
       "FacetValue": {
         "properties": {
           "value": {
@@ -4189,6 +4779,32 @@
           "status"
         ],
         "title": "HealthResponse"
+      },
+      "HeroSection": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "is_visible": {
+            "type": "boolean",
+            "title": "Is Visible"
+          },
+          "type": {
+            "type": "string",
+            "const": "hero",
+            "title": "Type"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "is_visible",
+          "type"
+        ],
+        "title": "HeroSection",
+        "description": "The large banner. The storefront fills it by date, with the festival of the day."
       },
       "InventoryList": {
         "properties": {
@@ -4405,6 +5021,158 @@
         ],
         "title": "OrderStatus"
       },
+      "PageContent": {
+        "properties": {
+          "sections": {
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/HeroSection"
+                },
+                {
+                  "$ref": "#/components/schemas/CategoryTilesSection"
+                },
+                {
+                  "$ref": "#/components/schemas/ProductRowSection"
+                },
+                {
+                  "$ref": "#/components/schemas/PromoBandSection"
+                },
+                {
+                  "$ref": "#/components/schemas/DepartmentTabsSection"
+                },
+                {
+                  "$ref": "#/components/schemas/RecentlyViewedSection"
+                },
+                {
+                  "$ref": "#/components/schemas/BudgetLinksSection"
+                }
+              ],
+              "discriminator": {
+                "propertyName": "type",
+                "mapping": {
+                  "budget_links": "#/components/schemas/BudgetLinksSection",
+                  "category_tiles": "#/components/schemas/CategoryTilesSection",
+                  "department_tabs": "#/components/schemas/DepartmentTabsSection",
+                  "hero": "#/components/schemas/HeroSection",
+                  "product_row": "#/components/schemas/ProductRowSection",
+                  "promo_band": "#/components/schemas/PromoBandSection",
+                  "recently_viewed": "#/components/schemas/RecentlyViewedSection"
+                }
+              }
+            },
+            "type": "array",
+            "title": "Sections"
+          }
+        },
+        "type": "object",
+        "required": [
+          "sections"
+        ],
+        "title": "PageContent",
+        "description": "What a shopper sees, from top to bottom. Hidden sections are left out."
+      },
+      "PageDraftInput": {
+        "properties": {
+          "revision": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Revision"
+          },
+          "sections": {
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/HeroSection"
+                },
+                {
+                  "$ref": "#/components/schemas/CategoryTilesSection"
+                },
+                {
+                  "$ref": "#/components/schemas/ProductRowSection"
+                },
+                {
+                  "$ref": "#/components/schemas/PromoBandSection"
+                },
+                {
+                  "$ref": "#/components/schemas/DepartmentTabsSection"
+                },
+                {
+                  "$ref": "#/components/schemas/RecentlyViewedSection"
+                },
+                {
+                  "$ref": "#/components/schemas/BudgetLinksSection"
+                }
+              ],
+              "discriminator": {
+                "propertyName": "type",
+                "mapping": {
+                  "budget_links": "#/components/schemas/BudgetLinksSection",
+                  "category_tiles": "#/components/schemas/CategoryTilesSection",
+                  "department_tabs": "#/components/schemas/DepartmentTabsSection",
+                  "hero": "#/components/schemas/HeroSection",
+                  "product_row": "#/components/schemas/ProductRowSection",
+                  "promo_band": "#/components/schemas/PromoBandSection",
+                  "recently_viewed": "#/components/schemas/RecentlyViewedSection"
+                }
+              }
+            },
+            "type": "array",
+            "maxItems": 30,
+            "title": "Sections"
+          }
+        },
+        "type": "object",
+        "required": [
+          "revision",
+          "sections"
+        ],
+        "title": "PageDraftInput"
+      },
+      "PageKey": {
+        "type": "string",
+        "enum": [
+          "home"
+        ],
+        "title": "PageKey",
+        "description": "The storefront pages that staff can arrange."
+      },
+      "PageProduct": {
+        "properties": {
+          "slug": {
+            "type": "string",
+            "title": "Slug"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "image_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Image Url"
+          },
+          "is_on_sale": {
+            "type": "boolean",
+            "title": "Is On Sale"
+          }
+        },
+        "type": "object",
+        "required": [
+          "slug",
+          "name",
+          "image_url",
+          "is_on_sale"
+        ],
+        "title": "PageProduct",
+        "description": "A product that a section names, for its picture and name in the admin portal."
+      },
       "PaymentStatus": {
         "type": "string",
         "enum": [
@@ -4469,6 +5237,25 @@
           "shipping_paise"
         ],
         "title": "PincodeDelivery"
+      },
+      "PreviewLink": {
+        "properties": {
+          "url": {
+            "type": "string",
+            "title": "Url"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Expires At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "url",
+          "expires_at"
+        ],
+        "title": "PreviewLink"
       },
       "PriceRange": {
         "properties": {
@@ -4793,6 +5580,69 @@
         ],
         "title": "ProductMediaItem"
       },
+      "ProductRowSection": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "is_visible": {
+            "type": "boolean",
+            "title": "Is Visible"
+          },
+          "type": {
+            "type": "string",
+            "const": "product_row",
+            "title": "Type"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f\\x7f]*$",
+            "title": "Title"
+          },
+          "source": {
+            "$ref": "#/components/schemas/ProductSource"
+          },
+          "category_slug": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 220,
+                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category Slug"
+          },
+          "product_slugs": {
+            "items": {
+              "type": "string",
+              "maxLength": 220,
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+            },
+            "type": "array",
+            "maxItems": 24,
+            "title": "Product Slugs"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "is_visible",
+          "type",
+          "title",
+          "source",
+          "category_slug",
+          "product_slugs"
+        ],
+        "title": "ProductRowSection",
+        "description": "A row of products that scrolls sideways."
+      },
       "ProductSort": {
         "type": "string",
         "enum": [
@@ -4802,6 +5652,16 @@
           "name"
         ],
         "title": "ProductSort"
+      },
+      "ProductSource": {
+        "type": "string",
+        "enum": [
+          "on_sale",
+          "newest",
+          "category",
+          "picked"
+        ],
+        "title": "ProductSource"
       },
       "ProductStatus": {
         "type": "string",
@@ -4840,6 +5700,194 @@
           "phone"
         ],
         "title": "ProfileInput"
+      },
+      "PromoBandSection": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "is_visible": {
+            "type": "boolean",
+            "title": "Is Visible"
+          },
+          "type": {
+            "type": "string",
+            "const": "promo_band",
+            "title": "Type"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f\\x7f]*$",
+            "title": "Title"
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 0,
+            "pattern": "^[^\\x00-\\x1f\\x7f]*$",
+            "title": "Text"
+          },
+          "button_label": {
+            "type": "string",
+            "maxLength": 30,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f\\x7f]*$",
+            "title": "Button Label"
+          },
+          "category_slug": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 220,
+                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category Slug"
+          },
+          "product_slug": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 220,
+                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Product Slug"
+          },
+          "colour": {
+            "$ref": "#/components/schemas/StageColour"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "is_visible",
+          "type",
+          "title",
+          "text",
+          "button_label",
+          "category_slug",
+          "product_slug",
+          "colour"
+        ],
+        "title": "PromoBandSection",
+        "description": "A full-width colour field with a few words, a button and one product."
+      },
+      "PublishRequest": {
+        "properties": {
+          "revision": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Revision"
+          }
+        },
+        "type": "object",
+        "required": [
+          "revision"
+        ],
+        "title": "PublishRequest"
+      },
+      "PublishedVersion": {
+        "properties": {
+          "number": {
+            "type": "integer",
+            "title": "Number"
+          },
+          "published_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Published At"
+          },
+          "published_by": {
+            "type": "string",
+            "title": "Published By"
+          },
+          "sections": {
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/HeroSection"
+                },
+                {
+                  "$ref": "#/components/schemas/CategoryTilesSection"
+                },
+                {
+                  "$ref": "#/components/schemas/ProductRowSection"
+                },
+                {
+                  "$ref": "#/components/schemas/PromoBandSection"
+                },
+                {
+                  "$ref": "#/components/schemas/DepartmentTabsSection"
+                },
+                {
+                  "$ref": "#/components/schemas/RecentlyViewedSection"
+                },
+                {
+                  "$ref": "#/components/schemas/BudgetLinksSection"
+                }
+              ],
+              "discriminator": {
+                "propertyName": "type",
+                "mapping": {
+                  "budget_links": "#/components/schemas/BudgetLinksSection",
+                  "category_tiles": "#/components/schemas/CategoryTilesSection",
+                  "department_tabs": "#/components/schemas/DepartmentTabsSection",
+                  "hero": "#/components/schemas/HeroSection",
+                  "product_row": "#/components/schemas/ProductRowSection",
+                  "promo_band": "#/components/schemas/PromoBandSection",
+                  "recently_viewed": "#/components/schemas/RecentlyViewedSection"
+                }
+              }
+            },
+            "type": "array",
+            "title": "Sections"
+          }
+        },
+        "type": "object",
+        "required": [
+          "number",
+          "published_at",
+          "published_by",
+          "sections"
+        ],
+        "title": "PublishedVersion"
+      },
+      "RecentlyViewedSection": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "is_visible": {
+            "type": "boolean",
+            "title": "Is Visible"
+          },
+          "type": {
+            "type": "string",
+            "const": "recently_viewed",
+            "title": "Type"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "is_visible",
+          "type"
+        ],
+        "title": "RecentlyViewedSection",
+        "description": "Products that this shopper opened earlier. Not shown to shoppers who have none."
       },
       "RegisterRequest": {
         "properties": {
@@ -4986,6 +6034,16 @@
         ],
         "title": "StaffUser",
         "description": "The signed-in person behind an admin request."
+      },
+      "StageColour": {
+        "type": "string",
+        "enum": [
+          "orange",
+          "pink",
+          "yellow",
+          "blue"
+        ],
+        "title": "StageColour"
       },
       "StockAdjustment": {
         "properties": {
