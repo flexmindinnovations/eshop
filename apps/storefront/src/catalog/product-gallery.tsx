@@ -2,17 +2,10 @@
 
 import useEmblaCarousel from 'embla-carousel-react';
 import { ArrowLeft, ArrowRight, Film, Play } from 'lucide-react';
-import {
-  useEffect,
-  useRef,
-  useState,
-  ViewTransition,
-  type KeyboardEvent,
-} from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import type { ProductMediaItem } from '@eshop/shared-types';
 import { cn } from '../core/cn';
 import { Button } from '../ui/button';
-import { getPictureTransitionName } from '../ui/page-transition';
 import { ProductImage } from './product-image';
 import { PRODUCT_STAGE_CLASS } from './product-layout';
 
@@ -84,85 +77,79 @@ export function ProductGallery({
       aria-label={`Photos and videos of ${productName}`}
       onKeyDown={handleKeyDown}
     >
-      <ViewTransition
-        name={getPictureTransitionName(productSlug)}
-        share="picture"
-        default="none"
-      >
-        <div className="relative">
-          <div
-            ref={viewportRef}
-            className={cn(
-              PRODUCT_STAGE_CLASS,
-              'overflow-hidden bg-tile',
-              media.length > 1 && 'cursor-grab active:cursor-grabbing',
-            )}
-          >
-            <ul ref={slidesRef} className="flex h-full touch-pan-y">
-              {media.map((item, index) => (
-                <li
-                  key={item.id}
-                  // Keeps the keyboard and screen readers out of the slides that are not in view.
-                  inert={index !== selectedIndex}
-                  className="h-full min-w-0 shrink-0 grow-0 basis-full"
-                >
-                  {item.kind === 'VIDEO' ? (
-                    <GalleryVideo
-                      item={item}
-                      label={describeItem(item, index, productName)}
-                    />
-                  ) : (
-                    <ProductImage
-                      src={item.url}
-                      alt={describeItem(item, index, productName)}
-                      isUrgent={index === 0}
-                      // The next one is ready before the shopper swipes to it.
-                      isNear={Math.abs(index - selectedIndex) <= 1}
-                      className="size-full"
-                    />
-                  )}
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {media.length > 1 && (
-            <>
-              {/* Phones swipe, so the arrows do not cover the picture there. */}
-              <Button
-                variant="ghost"
-                size="icon"
-                aria-label="Previous photo or video"
-                aria-disabled={isAtStart}
-                className={cn(arrowClass, 'left-3')}
-                onClick={() => embla?.scrollPrev()}
-              >
-                <ArrowLeft aria-hidden="true" className="size-5" />
-              </Button>
-              <Button
-                variant="ghost"
-                size="icon"
-                aria-label="Next photo or video"
-                aria-disabled={isAtEnd}
-                className={cn(arrowClass, 'right-3')}
-                onClick={() => embla?.scrollNext()}
-              >
-                <ArrowRight aria-hidden="true" className="size-5" />
-              </Button>
-              <p
-                role="status"
-                className="price pointer-events-none absolute top-4 left-4 rounded-full bg-white/85 px-3 py-1 text-sm font-medium text-on-stage"
-              >
-                <span className="sr-only">Showing </span>
-                {selectedIndex + 1}
-                <span aria-hidden="true"> / </span>
-                <span className="sr-only"> of </span>
-                {media.length}
-              </p>
-            </>
+      <div className="relative">
+        <div
+          ref={viewportRef}
+          className={cn(
+            PRODUCT_STAGE_CLASS,
+            'overflow-hidden bg-tile',
+            media.length > 1 && 'cursor-grab active:cursor-grabbing',
           )}
+        >
+          <ul ref={slidesRef} className="flex h-full touch-pan-y">
+            {media.map((item, index) => (
+              <li
+                key={item.id}
+                // Keeps the keyboard and screen readers out of the slides that are not in view.
+                inert={index !== selectedIndex}
+                className="h-full min-w-0 shrink-0 grow-0 basis-full"
+              >
+                {item.kind === 'VIDEO' ? (
+                  <GalleryVideo
+                    item={item}
+                    label={describeItem(item, index, productName)}
+                  />
+                ) : (
+                  <ProductImage
+                    src={item.url}
+                    alt={describeItem(item, index, productName)}
+                    isUrgent={index === 0}
+                    // The next one is ready before the shopper swipes to it.
+                    isNear={Math.abs(index - selectedIndex) <= 1}
+                    className="size-full"
+                  />
+                )}
+              </li>
+            ))}
+          </ul>
         </div>
-      </ViewTransition>
+
+        {media.length > 1 && (
+          <>
+            {/* Phones swipe, so the arrows do not cover the picture there. */}
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label="Previous photo or video"
+              aria-disabled={isAtStart}
+              className={cn(arrowClass, 'left-3')}
+              onClick={() => embla?.scrollPrev()}
+            >
+              <ArrowLeft aria-hidden="true" className="size-5" />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label="Next photo or video"
+              aria-disabled={isAtEnd}
+              className={cn(arrowClass, 'right-3')}
+              onClick={() => embla?.scrollNext()}
+            >
+              <ArrowRight aria-hidden="true" className="size-5" />
+            </Button>
+            <p
+              role="status"
+              className="price pointer-events-none absolute top-4 left-4 rounded-full bg-white/85 px-3 py-1 text-sm font-medium text-on-stage"
+            >
+              <span className="sr-only">Showing </span>
+              {selectedIndex + 1}
+              <span aria-hidden="true"> / </span>
+              <span className="sr-only"> of </span>
+              {media.length}
+            </p>
+          </>
+        )}
+      </div>
 
       {media.length > 1 && (
         // The padding leaves room for focus rings, which would be cut off.

@@ -12,7 +12,6 @@ import {
   type SearchParams,
 } from '../../../catalog/product-filters';
 import { ProductGrid } from '../../../catalog/product-card';
-import { loadPageData } from '../../../core/page-data';
 import { Button } from '../../../ui/button';
 import { PageTransition } from '../../../ui/page-transition';
 import { Link } from '../../../ui/link';
@@ -62,9 +61,10 @@ export default async function ProductsPage({
   searchParams,
 }: ProductsPageProps) {
   const filters = parseFilters(await searchParams);
-  const [categories, listing] = await loadPageData(
-    Promise.all([fetchCategories(), fetchProducts(filters, PAGE_SIZE)]),
-  );
+  const [categories, listing] = await Promise.all([
+    fetchCategories(),
+    fetchProducts(filters, PAGE_SIZE),
+  ]);
 
   const category = findCategory(categories, filters);
   if (filters.category !== null && category === undefined) {

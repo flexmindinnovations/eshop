@@ -1,9 +1,7 @@
 'use client';
 
 import { useParams } from 'next/navigation';
-import { ViewTransition } from 'react';
 import { cn } from '../core/cn';
-import { getPictureTransitionName } from '../ui/page-transition';
 import { LoadingArea, Skeleton } from '../ui/skeleton';
 import { BreadcrumbsSkeleton } from './catalog-skeletons';
 import { getOpenedProduct } from './opened-product';
@@ -24,34 +22,26 @@ export function ProductPageSkeleton() {
     <div className="page-width min-h-dvh pt-2 pb-section">
       <BreadcrumbsSkeleton />
       <div className={PRODUCT_COLUMNS_CLASS}>
-        <ViewTransition
-          name={product === null ? undefined : getPictureTransitionName(slug)}
-          share="picture"
-          default="none"
-        >
-          <div>
-            {product === null && <Skeleton className={PRODUCT_STAGE_CLASS} />}
-            {product !== null && product.image_url === null && (
-              <ProductVisual
-                productSlug={slug}
-                colour={product.colours[0]}
-                className={cn(PRODUCT_STAGE_CLASS, '*:size-auto *:h-[86%]')}
+        <div>
+          {product === null && <Skeleton className={PRODUCT_STAGE_CLASS} />}
+          {product !== null && product.image_url === null && (
+            <ProductVisual
+              productSlug={slug}
+              colour={product.colours[0]}
+              className={cn(PRODUCT_STAGE_CLASS, '*:size-auto *:h-[86%]')}
+            />
+          )}
+          {product !== null && product.image_url !== null && (
+            <div className={cn(PRODUCT_STAGE_CLASS, 'overflow-hidden bg-tile')}>
+              <ProductImage
+                src={product.image_url}
+                alt=""
+                isUrgent
+                className="size-full"
               />
-            )}
-            {product !== null && product.image_url !== null && (
-              <div
-                className={cn(PRODUCT_STAGE_CLASS, 'overflow-hidden bg-tile')}
-              >
-                <ProductImage
-                  src={product.image_url}
-                  alt=""
-                  isUrgent
-                  className="size-full"
-                />
-              </div>
-            )}
-          </div>
-        </ViewTransition>
+            </div>
+          )}
+        </div>
 
         <div className="space-y-5 lg:max-w-xl">
           {product !== null && (

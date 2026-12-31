@@ -32,24 +32,13 @@ import { groupSections } from './section-groups';
 
 const ROW_PRODUCT_COUNT = 12;
 
-interface HomeSectionsProps {
-  sections: PageSection[];
-  /** Called with the data of the whole page, which is still loading. */
-  onLoading?: (data: Promise<unknown>) => void;
-}
-
 /** The parts of the home page, in the order that staff chose in the admin portal. */
-export function HomeSections({ sections, onLoading }: HomeSectionsProps) {
-  const loading: Promise<unknown>[] = [];
+export function HomeSections({ sections }: { sections: PageSection[] }) {
   // Every request starts here, before the first part is drawn.
   const contents = new Map<string, ReactNode>();
   for (const [index, section] of sections.entries()) {
-    const { content, data } = prepareSection(section, index === 0);
-    contents.set(section.id, content);
-    loading.push(data);
+    contents.set(section.id, prepareSection(section, index === 0));
   }
-  // Each part waits for its own data and handles its errors.
-  onLoading?.(Promise.allSettled(loading));
 
   return groupSections(sections).map((group, index) => {
     const parts = group.sections.map((section) => (
@@ -81,90 +70,64 @@ export function HomeSections({ sections, onLoading }: HomeSectionsProps) {
   });
 }
 
-interface PreparedSection {
-  content: ReactNode;
-  data: Promise<unknown>;
-}
-
 /** Starts the requests of a section, and returns what to show. */
-function prepareSection(
-  section: PageSection,
-  isFirst: boolean,
-): PreparedSection {
+function prepareSection(section: PageSection, isFirst: boolean): ReactNode {
   switch (section.type) {
     case 'hero': {
       const slides = getHeroSlides(getActiveFestival());
       const products = loadHeroProducts(slides);
-      return {
-        content: (
-          <HeroCarousel
-            slides={slides}
-            products={products}
-            coloursHeader={isFirst}
-          />
-        ),
-        data: products,
-      };
+      return (
+        <HeroCarousel
+          slides={slides}
+          products={products}
+          coloursHeader={isFirst}
+        />
+      );
     }
     case 'category_tiles': {
       const departments = loadDepartments();
-      return {
-        content: (
-          <Suspense fallback={<CategoryTilesSkeleton title={section.title} />}>
-            <Categories title={section.title} departments={departments} />
-          </Suspense>
-        ),
-        data: departments,
-      };
+      return (
+        <Suspense fallback={<CategoryTilesSkeleton title={section.title} />}>
+          <Categories title={section.title} departments={departments} />
+        </Suspense>
+      );
     }
     case 'product_row': {
       const products = loadRowProducts(section);
-      return {
-        content: (
-          <Suspense fallback={<ProductShelfSkeleton title={section.title} />}>
-            <ProductRow section={section} products={products} />
-          </Suspense>
-        ),
-        data: products,
-      };
+      return (
+        <Suspense fallback={<ProductShelfSkeleton title={section.title} />}>
+          <ProductRow section={section} products={products} />
+        </Suspense>
+      );
     }
     case 'promo_band': {
       const picture = loadPromoPicture(section);
-      return {
-        content: (
-          <Suspense fallback={<PromoBand section={section} picture={null} />}>
-            <Promo section={section} picture={picture} />
-          </Suspense>
-        ),
-        data: picture,
-      };
+      return (
+        <Suspense fallback={<PromoBand section={section} picture={null} />}>
+          <Promo section={section} picture={picture} />
+        </Suspense>
+      );
     }
     case 'department_tabs': {
       const departments = loadDepartmentProducts();
-      return {
-        content: (
-          <Suspense fallback={<DepartmentTabsSkeleton />}>
-            <NewInDepartments departments={departments} />
-          </Suspense>
-        ),
-        data: departments,
-      };
+      return (
+        <Suspense fallback={<DepartmentTabsSkeleton />}>
+          <NewInDepartments departments={departments} />
+        </Suspense>
+      );
     }
     case 'recently_viewed':
-      return { content: <RecentlyViewed />, data: Promise.resolve() };
+      return <RecentlyViewed />;
     case 'budget_links':
-      return {
-        content: (
-          <BudgetLinks
-            title={section.title}
-            amountsPaise={section.amounts_paise}
-          />
-        ),
-        data: Promise.resolve(),
-      };
+      return (
+        <BudgetLinks
+          title={section.title}
+          amountsPaise={section.amounts_paise}
+        />
+      );
     default:
       // A type that the API already knows and this version of the shop does not.
-      return { content: null, data: Promise.resolve() };
+      return null;
   }
 }
 
