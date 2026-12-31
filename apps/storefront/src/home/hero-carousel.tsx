@@ -180,7 +180,7 @@ function Slide({ slide }: { slide: HeroSlideWithProduct }) {
         slide.isDark ? 'text-white' : 'text-on-stage',
       )}
     >
-      <div className="page-width relative grid h-full min-h-72 grid-cols-[minmax(0,1fr)_40%] items-center gap-x-3 gap-y-2 pt-5 pb-16 md:min-h-84 md:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] md:gap-x-8 md:py-6">
+      <div className="page-width relative grid h-full min-h-72 grid-cols-[minmax(0,1fr)_40%] items-center gap-x-3 gap-y-2 pt-5 pb-16 md:min-h-88 md:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] md:gap-x-8 md:py-6">
         <div className="relative z-1 md:self-end">
           <h2 className="text-6xl text-balance">{slide.title}</h2>
           <p className="mt-2 max-w-md text-lg max-md:text-base">{slide.text}</p>
@@ -202,19 +202,20 @@ function Slide({ slide }: { slide: HeroSlideWithProduct }) {
           <FestivalArt
             art={decoration.art}
             colours={decoration.colours}
-            className="absolute top-0 left-1/2 col-start-2 col-end-3 w-[125%] max-w-none -translate-x-[38%] md:w-104 md:-translate-x-1/2"
+            className="absolute top-0 left-1/2 col-start-2 col-end-3 w-[108%] max-w-none -translate-x-[46%] md:w-85 md:-translate-x-1/2"
           />
         )}
         <div
           aria-hidden="true"
-          // On a phone it moves into the page margin, so the decoration stays off the text.
-          className="relative mx-auto aspect-square w-full max-md:translate-x-[12%] md:row-span-2 md:max-w-72"
+          // Just lower than the slide, so that no decoration is cut off at its edges. The
+          // negative margin lets it use the slide's padding.
+          className="relative mx-auto aspect-square w-full max-md:translate-x-[4%] md:row-span-2 md:-my-6 md:max-w-85"
         >
           {decoration !== null && !isHanging(decoration.art) && (
             <FestivalArt
               art={decoration.art}
               colours={decoration.colours}
-              className="absolute top-1/2 left-1/2 size-[125%] max-w-none -translate-1/2 md:size-[165%]"
+              className="absolute top-1/2 left-1/2 size-[108%] max-w-none -translate-1/2 md:size-full"
             />
           )}
           {product !== null && (
@@ -223,7 +224,10 @@ function Slide({ slide }: { slide: HeroSlideWithProduct }) {
               imageUrl={product.image_url}
               colour={slide.colour}
               isOnStage
-              className="absolute inset-0 m-auto size-[88%]"
+              className={cn(
+                'absolute inset-0 m-auto',
+                decoration === null ? 'size-[76%]' : 'size-[70%] md:size-[60%]',
+              )}
             />
           )}
         </div>
