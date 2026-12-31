@@ -16,6 +16,7 @@ const headingClass = 'font-sans text-base font-medium';
 const SHOPPING_LINKS = [
   { label: 'Cart', href: '/cart' },
   { label: 'Wishlist', href: '/wishlist' },
+  { label: 'Account', href: '/account' },
   { label: 'Offers', href: buildProductsHref({ onSale: true }) },
 ];
 
@@ -81,7 +82,7 @@ export function Footer({ departments }: { departments: Department[] }) {
             >
               Your shopping
             </h2>
-            <ul className="flex gap-x-8 md:block">
+            <ul className="flex flex-wrap gap-x-6 md:block">
               {SHOPPING_LINKS.map((link) => (
                 <li key={link.href}>
                   <Link href={link.href} className={quietLinkClass}>

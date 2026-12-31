@@ -1,6 +1,11 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, input, signal } from '@angular/core';
-import { form, FormField, FormRoot, required } from '@angular/forms/signals';
+import {
+  email,
+  form,
+  FormField,
+  FormRoot,
+  required,
+} from '@angular/forms/signals';
 import { MatButtonModule } from '@angular/material/button';
 import { MatInputModule } from '@angular/material/input';
 import { Router } from '@angular/router';
@@ -13,23 +18,32 @@ import { AuthService } from './auth.service';
   imports: [ErrorNotice, FormField, FormRoot, MatButtonModule, MatInputModule],
   template: `
     <main class="mesh-soft grid min-h-dvh place-items-center px-gutter py-10">
-      <div class="glass-strong w-full max-w-md rounded-xl p-8 sm:p-10">
+      <div class="glass-strong w-full max-w-md rounded-xl p-6 sm:p-8">
         <h1 class="text-4xl">eShop admin</h1>
-        <p class="mt-2 text-foreground-muted">
-          Sign in with the ADMIN_DEV_TOKEN value from the API's .env file. This
-          is a stand-in until a login provider is connected.
+        <p class="mt-1 text-foreground-muted">
+          Sign in with your staff account.
         </p>
 
-        <form [formRoot]="signInForm" class="mt-6 grid gap-4">
+        <form [formRoot]="signInForm" class="mt-5 grid gap-3">
           <mat-form-field>
-            <mat-label>Access token</mat-label>
+            <mat-label>Email address</mat-label>
+            <input
+              matInput
+              type="email"
+              autocomplete="username"
+              [formField]="signInForm.email"
+            />
+            <mat-error>Enter your email address</mat-error>
+          </mat-form-field>
+          <mat-form-field>
+            <mat-label>Password</mat-label>
             <input
               matInput
               type="password"
-              autocomplete="off"
-              [formField]="signInForm.token"
+              autocomplete="current-password"
+              [formField]="signInForm.password"
             />
-            <mat-error>Enter the access token</mat-error>
+            <mat-error>Enter your password</mat-error>
           </mat-form-field>
 
           @if (error(); as message) {
@@ -57,25 +71,25 @@ export class SignInPage {
 
   protected readonly error = signal('');
   protected readonly signInForm = form(
-    signal({ token: '' }),
+    signal({ email: '', password: '' }),
     (path) => {
-      required(path.token);
+      required(path.email);
+      email(path.email);
+      required(path.password);
     },
     { submission: { action: () => this.signIn() } },
   );
 
   private async signIn(): Promise<void> {
     this.error.set('');
+    const values = this.signInForm().value();
     try {
-      await this.auth.signIn(this.signInForm.token().value().trim());
+      await this.auth.signIn({
+        email: values.email.trim(),
+        password: values.password,
+      });
     } catch (error) {
-      if (error instanceof HttpErrorResponse && error.status === 401) {
-        this.error.set(
-          'This token was not accepted. Check that ADMIN_DEV_TOKEN is set and restart the API.',
-        );
-      } else {
-        this.error.set(errorMessage(error));
-      }
+      this.error.set(errorMessage(error));
       return;
     }
     // navigateByUrl only opens pages of this app, never another site.

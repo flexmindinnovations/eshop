@@ -5,6 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app.admin import router as admin_router
+from app.auth.router import router as auth_router
 from app.catalog.media_router import router as media_router
 from app.catalog.router import router as catalog_router
 from app.checkout.router import router as checkout_router
@@ -13,11 +14,15 @@ from app.core.errors import (
     ConflictError,
     FileTooLargeError,
     NotFoundError,
+    NotSignedInError,
+    TooManyAttemptsError,
     UnsupportedFileError,
+    WeakPasswordError,
 )
 from app.delivery.router import router as delivery_router
 from app.health.router import router as health_router
 from app.payments.router import router as payments_router
+from app.users.router import router as account_router
 
 app = FastAPI(title="eShop API", version="0.0.0")
 
@@ -50,7 +55,32 @@ async def handle_unsupported_file(_request: Request, error: UnsupportedFileError
     return JSONResponse({"detail": str(error)}, status.HTTP_415_UNSUPPORTED_MEDIA_TYPE)
 
 
+@app.exception_handler(NotSignedInError)
+async def handle_not_signed_in(_request: Request, error: NotSignedInError) -> JSONResponse:
+    return JSONResponse(
+        {"detail": str(error)},
+        status.HTTP_401_UNAUTHORIZED,
+        headers={"WWW-Authenticate": "Bearer"},
+    )
+
+
+@app.exception_handler(WeakPasswordError)
+async def handle_weak_password(_request: Request, error: WeakPasswordError) -> JSONResponse:
+    return JSONResponse({"detail": str(error)}, status.HTTP_422_UNPROCESSABLE_CONTENT)
+
+
+@app.exception_handler(TooManyAttemptsError)
+async def handle_too_many_attempts(_request: Request, error: TooManyAttemptsError) -> JSONResponse:
+    return JSONResponse(
+        {"detail": str(error)},
+        status.HTTP_429_TOO_MANY_REQUESTS,
+        headers={"Retry-After": str(error.retry_after_seconds)},
+    )
+
+
 app.include_router(health_router)
+app.include_router(auth_router)
+app.include_router(account_router)
 app.include_router(catalog_router)
 app.include_router(media_router)
 app.include_router(delivery_router)

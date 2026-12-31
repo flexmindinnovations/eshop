@@ -1,5 +1,6 @@
 """Imports every model, so that Base.metadata knows all tables. Add new models here."""
 
+from app.auth.models import AccountToken, AuthSession
 from app.cart.models import Cart, CartItem
 from app.catalog.models import Category, InventoryItem, Product, ProductMedia, ProductVariant
 from app.core.base import Base
@@ -9,6 +10,8 @@ from app.payments.models import Payment
 from app.users.models import User
 
 __all__ = [
+    "AccountToken",
+    "AuthSession",
     "Base",
     "Cart",
     "CartItem",

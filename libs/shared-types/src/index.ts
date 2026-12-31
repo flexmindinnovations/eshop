@@ -21,6 +21,22 @@ export type CartVariant = components['schemas']['CartVariant'];
 // Delivery
 export type PincodeDelivery = components['schemas']['PincodeDelivery'];
 
+// Accounts
+export type AccountUser = components['schemas']['AccountUser'];
+export type SignedInResponse = components['schemas']['SignedInResponse'];
+export type RegisterRequest = components['schemas']['RegisterRequest'];
+export type LoginRequest = components['schemas']['LoginRequest'];
+export type ForgotPasswordRequest =
+  components['schemas']['ForgotPasswordRequest'];
+export type ResetPasswordRequest =
+  components['schemas']['ResetPasswordRequest'];
+export type VerifyEmailRequest = components['schemas']['VerifyEmailRequest'];
+export type ChangePasswordRequest =
+  components['schemas']['ChangePasswordRequest'];
+export type ProfileInput = components['schemas']['ProfileInput'];
+export type AccountOrder = components['schemas']['AccountOrder'];
+export type AccountOrderList = components['schemas']['AccountOrderList'];
+
 // Checkout
 export type CheckoutRequest = components['schemas']['CheckoutRequest'];
 export type CheckoutResponse = components['schemas']['CheckoutResponse'];

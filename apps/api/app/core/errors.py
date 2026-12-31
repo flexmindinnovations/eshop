@@ -15,3 +15,19 @@ class UnsupportedFileError(Exception):
 
 class ConflictError(Exception):
     """The change does not fit the current data. Answered with 409. The message is shown."""
+
+
+class NotSignedInError(Exception):
+    """The sign-in failed or has ended. Answered with 401. The message is shown."""
+
+
+class WeakPasswordError(Exception):
+    """The chosen password is too easy to guess. Answered with 422. The message is shown."""
+
+
+class TooManyAttemptsError(Exception):
+    """Somebody tried too often. Answered with 429."""
+
+    def __init__(self, retry_after_seconds: int) -> None:
+        super().__init__("Too many attempts. Please wait a few minutes and try again")
+        self.retry_after_seconds = retry_after_seconds

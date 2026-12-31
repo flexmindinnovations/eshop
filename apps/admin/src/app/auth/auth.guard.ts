@@ -11,17 +11,13 @@ export const authGuard: CanActivateFn = async (_route, state) => {
     return true;
   }
 
-  // After a page reload the token is still there, but it has to be checked again.
-  const token = auth.token();
-  if (token !== null) {
-    try {
-      await auth.signIn(token);
-      return true;
-    } catch {
-      // Fall through to the sign-in page.
-    }
+  // After a page reload the cookie is still there.
+  try {
+    await auth.refresh();
+    return true;
+  } catch {
+    return router.createUrlTree(['/sign-in'], {
+      queryParams: { returnTo: state.url },
+    });
   }
-  return router.createUrlTree(['/sign-in'], {
-    queryParams: { returnTo: state.url },
-  });
 };

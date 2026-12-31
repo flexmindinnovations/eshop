@@ -1,49 +1,94 @@
-import { HttpClient } from '@angular/common/http';
+import {
+  HttpClient,
+  HttpContext,
+  HttpContextToken,
+  HttpErrorResponse,
+} from '@angular/common/http';
 import { computed, inject, Service, signal } from '@angular/core';
-import type { StaffUser } from '@eshop/shared-types';
+import type {
+  LoginRequest,
+  SignedInResponse,
+  StaffUser,
+} from '@eshop/shared-types';
 import { firstValueFrom } from 'rxjs';
 import { API_URL } from '../core/api-url';
 
-const STORAGE_KEY = 'eshop-admin-token';
+/** Marks the requests that sign in and out. The interceptor leaves them alone. */
+export const IS_AUTH_REQUEST = new HttpContextToken<boolean>(() => false);
 
 /**
  * Holds the access token and the signed-in staff user.
  *
- * THE LOGIN PROVIDER PLUGS IN HERE. Today the token is typed in on the sign-in page. With Clerk
- * or our own login, the provider supplies it instead: call signIn() with that token. The
- * interceptor, the guard and every page stay the same.
+ * The token stays in memory. After a reload, refresh() gets a new one for the sign-in cookie,
+ * which scripts cannot read.
  */
 @Service()
 export class AuthService {
   private readonly http = inject(HttpClient);
-  private readonly apiUrl = inject(API_URL);
+  private readonly authUrl = `${inject(API_URL)}/auth/admin`;
 
-  // sessionStorage forgets the token when the browser tab closes.
-  private readonly currentToken = signal(sessionStorage.getItem(STORAGE_KEY));
+  private readonly currentToken = signal<string | null>(null);
   private readonly currentUser = signal<StaffUser | null>(null);
+  private runningRefresh: Promise<string> | null = null;
 
   readonly token = this.currentToken.asReadonly();
   readonly user = this.currentUser.asReadonly();
   // Only hides buttons. The API checks the role again on every request.
   readonly isAdmin = computed(() => this.currentUser()?.role === 'ADMIN');
 
-  /** Checks the token with the API. Throws, and forgets the token, when it is refused. */
-  async signIn(token: string): Promise<void> {
-    this.currentToken.set(token);
+  async signIn(body: LoginRequest): Promise<void> {
+    this.acceptSignIn(await this.post<SignedInResponse>('login', body));
+  }
+
+  /** Gets a new token. Parallel calls share one request. Throws when nobody is signed in. */
+  refresh(): Promise<string> {
+    this.runningRefresh ??= this.requestNewToken().finally(() => {
+      this.runningRefresh = null;
+    });
+    return this.runningRefresh;
+  }
+
+  /** Throws when the API cannot be reached, because the cookie would then still work. */
+  async signOut(): Promise<void> {
+    await this.post<null>('logout', null);
+    this.forgetSignIn();
+  }
+
+  private async requestNewToken(): Promise<string> {
     try {
-      const user = await firstValueFrom(
-        this.http.get<StaffUser>(`${this.apiUrl}/admin/me`),
-      );
-      sessionStorage.setItem(STORAGE_KEY, token);
-      this.currentUser.set(user);
+      const response = await this.post<SignedInResponse>('refresh', null);
+      this.acceptSignIn(response);
+      return response.access_token;
     } catch (error) {
-      this.signOut();
+      if (error instanceof HttpErrorResponse && error.status === 401) {
+        this.forgetSignIn();
+      }
       throw error;
     }
   }
 
-  signOut(): void {
-    sessionStorage.removeItem(STORAGE_KEY);
+  private post<ResponseBody>(
+    action: 'login' | 'refresh' | 'logout',
+    body: LoginRequest | null,
+  ): Promise<ResponseBody> {
+    return firstValueFrom(
+      this.http.post<ResponseBody>(`${this.authUrl}/${action}`, body, {
+        // Sends and accepts the sign-in cookie.
+        withCredentials: true,
+        context: new HttpContext().set(IS_AUTH_REQUEST, true),
+      }),
+    );
+  }
+
+  private acceptSignIn(response: SignedInResponse): void {
+    this.currentToken.set(response.access_token);
+    this.currentUser.set({
+      name: response.user.full_name,
+      role: response.user.role,
+    });
+  }
+
+  private forgetSignIn(): void {
     this.currentToken.set(null);
     this.currentUser.set(null);
   }

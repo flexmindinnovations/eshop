@@ -24,17 +24,24 @@ class Settings(BaseSettings):
     # Browser origins allowed to call the API. Set as a JSON list in the environment.
     api_cors_origins: list[str] = ["http://localhost:3000", "http://localhost:4200"]
 
-    # Opens the admin endpoints for local development, until a login provider is chosen.
-    # Empty means closed. Never set it on a public server.
-    admin_dev_token: SecretStr = SecretStr("")
+    # The storefront's public address, for the links in account emails. When it starts with
+    # https, the sign-in cookie is only sent over https.
+    storefront_url: str = "http://localhost:3000"
 
-    @field_validator("admin_dev_token")
+    # Signs the access tokens. When it is empty, the API makes one up each time it starts. Set it
+    # before running more than one API process, or each would refuse the others' tokens.
+    auth_jwt_secret: SecretStr = SecretStr("")
+
+    @field_validator("auth_jwt_secret")
     @classmethod
-    def check_admin_dev_token(cls, value: SecretStr) -> SecretStr:
+    def check_auth_jwt_secret(cls, value: SecretStr) -> SecretStr:
         length = len(value.get_secret_value())
         if 0 < length < 32:
-            raise ValueError("ADMIN_DEV_TOKEN must be empty or at least 32 characters")
+            raise ValueError("AUTH_JWT_SECRET must be empty or at least 32 characters")
         return value
+
+    # Counts sign-in attempts, to slow down password guessing.
+    redis_url: str = "redis://localhost:6379/0"
 
     # Checkout answers 503 until both keys are set.
     razorpay_key_id: str | None = None
