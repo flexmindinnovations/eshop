@@ -4,6 +4,7 @@ import { Heart } from 'lucide-react';
 import { ProductGrid } from '../catalog/product-card';
 import { cn } from '../core/cn';
 import { useBrowserStore } from '../core/browser-store';
+import { hasSignedInStore } from '../auth/auth-session';
 import { useIsHydrated } from '../core/use-is-hydrated';
 import { Alert } from '../ui/alert';
 import { Button } from '../ui/button';
@@ -44,7 +45,28 @@ export function WishlistView() {
       </Card>
     );
   }
-  return <ProductGrid products={products} className={WISHLIST_COLUMNS} />;
+  return (
+    <>
+      <SignInHint />
+      <ProductGrid products={products} className={WISHLIST_COLUMNS} />
+    </>
+  );
+}
+
+/** Tells guests that their list stays in this browser. */
+function SignInHint() {
+  const hasSignedIn = useBrowserStore(hasSignedInStore);
+  if (hasSignedIn) {
+    return null;
+  }
+  return (
+    <p className="mb-3 text-foreground-muted">
+      <Button asChild variant="link" size="text" className="-ml-2">
+        <Link href="/sign-in?returnTo=/wishlist">Sign in</Link>
+      </Button>
+      to see your wishlist on all your devices.
+    </p>
+  );
 }
 
 /** Grey tiles in the place of the cards, so the page keeps its shape while they load. */

@@ -8,6 +8,7 @@ from app.orders.models import Order, OrderItem
 from app.outbox.models import OutboxEvent
 from app.payments.models import Payment
 from app.users.models import User
+from app.wishlist.models import WishlistItem
 
 __all__ = [
     "AccountToken",
@@ -25,4 +26,5 @@ __all__ = [
     "ProductMedia",
     "ProductVariant",
     "User",
+    "WishlistItem",
 ]
