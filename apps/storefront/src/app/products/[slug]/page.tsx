@@ -16,6 +16,7 @@ import {
   RecentlyViewed,
   RecordProductView,
 } from '../../../saved/recently-viewed';
+import { PageTransition } from '../../../ui/page-transition';
 
 const SIMILAR_PRODUCT_COUNT = 11;
 
@@ -61,19 +62,21 @@ export default async function ProductPage({ params }: ProductPageProps) {
   );
 
   return (
-    <div className="page-width space-y-section pt-4 pb-section">
-      <div>
-        <Breadcrumbs trail={trail} />
-        {/* The key resets the chosen variant when the shopper opens another product. */}
-        <ProductView key={product.slug} product={product} />
+    <PageTransition>
+      <div className="page-width space-y-section pt-4 pb-section">
+        <div>
+          <Breadcrumbs trail={trail} />
+          {/* The key resets the chosen variant when the shopper opens another product. */}
+          <ProductView key={product.slug} product={product} />
+        </div>
+        <ProductShelf
+          title="Similar products"
+          products={similar}
+          href={buildProductsHref({ category: product.category_slug })}
+        />
+        <RecentlyViewed excludedSlug={product.slug} />
+        <RecordProductView slug={product.slug} />
       </div>
-      <ProductShelf
-        title="Similar products"
-        products={similar}
-        href={buildProductsHref({ category: product.category_slug })}
-      />
-      <RecentlyViewed excludedSlug={product.slug} />
-      <RecordProductView slug={product.slug} />
-    </div>
+    </PageTransition>
   );
 }

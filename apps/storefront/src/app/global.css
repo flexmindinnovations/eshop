@@ -18,6 +18,26 @@
   --animate-slide-in-left: slide-from-left 280ms cubic-bezier(0.2, 0, 0, 1) both;
   --animate-slide-out-left: slide-to-left 200ms cubic-bezier(0.3, 0, 1, 1) both;
 
+  --animate-pop: pop 250ms cubic-bezier(0.2, 0, 0, 1);
+  /* Quick to 70%, then slower and slower, because nobody knows when the page will be ready. */
+  --animate-progress: progress 8s cubic-bezier(0, 0.6, 0.2, 1) 120ms both;
+
+  @keyframes pop {
+    from {
+      transform: scale(0.6);
+    }
+    60% {
+      transform: scale(1.15);
+    }
+  }
+  @keyframes progress {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(0.95);
+    }
+  }
   @keyframes fade-in {
     from {
       opacity: 0;
@@ -86,6 +106,8 @@
   html {
     /* Keeps anchors and focused elements clear of the sticky header. */
     scroll-padding-top: 8rem;
+    /* layout/pull-to-refresh.tsx takes the place of the browser's own gesture. */
+    overscroll-behavior-y: contain;
   }
 }
 
@@ -103,4 +125,82 @@
 body:not(:has(> [data-radix-popper-content-wrapper]))
   > :is(header, main, footer) {
   pointer-events: auto;
+}
+
+/*
+ * Splash screen. It holds for a moment, then fades out and lets the page through.
+ * With reduced motion the rules in ui-tokens end it at once.
+ */
+.splash {
+  animation: splash-leave 300ms ease-in 700ms both;
+}
+.splash-name {
+  animation: splash-name-enter 500ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+[data-splash='off'] .splash {
+  display: none;
+}
+@keyframes splash-leave {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+@keyframes splash-name-enter {
+  from {
+    opacity: 0;
+    transform: translateY(1rem) scale(0.94);
+  }
+}
+
+/*
+ * Moving between pages, started by ui/page-transition.tsx. The header stays still, and a
+ * product's picture travels from the list to its page.
+ */
+::view-transition {
+  /* Taps during the animation reach the new page. */
+  pointer-events: none;
+}
+::view-transition-group(site-header) {
+  animation: none;
+  z-index: 10;
+}
+::view-transition-old(site-header) {
+  display: none;
+}
+::view-transition-new(site-header) {
+  animation: none;
+}
+::view-transition-old(.page) {
+  animation: fade-out 120ms ease-in both;
+}
+::view-transition-new(.page) {
+  animation: page-enter 280ms cubic-bezier(0.2, 0, 0, 1) 80ms both;
+}
+::view-transition-group(.picture) {
+  animation-duration: 350ms;
+  animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+  /* The snapshots are square corners outside the picture's own, so round them here. */
+  border-radius: 1.5rem;
+  overflow: clip;
+}
+::view-transition-old(.picture),
+::view-transition-new(.picture) {
+  /* Cards are taller than the picture on the product page. Crop instead of stretching. */
+  height: 100%;
+  object-fit: cover;
+}
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
 }

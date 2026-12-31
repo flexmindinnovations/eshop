@@ -1,5 +1,5 @@
-import Link from 'next/link';
 import type { CategorySummary } from '@eshop/shared-types';
+import { Link } from '../ui/link';
 import { buildProductsHref } from './product-filters';
 
 export interface Breadcrumb {

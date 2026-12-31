@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import type { CartVariant } from '@eshop/shared-types';
 import { fetchCartVariants } from '../catalog/api';
+import { useRefreshCount } from '../core/refresh';
 import { buildCartRows, type CartRow } from './cart-rows';
 import type { CartLine } from './cart-storage';
 
@@ -22,6 +23,8 @@ export function useCartRows(
   const [loadedIds, setLoadedIds] = useState('');
   const [failedIds, setFailedIds] = useState('');
   const [attempt, setAttempt] = useState(0);
+
+  const refreshCount = useRefreshCount();
 
   const ids = lines.map((line) => line.variantId).join(',');
 
@@ -47,7 +50,7 @@ export function useCartRows(
 
     void load();
     return () => request.abort();
-  }, [isShown, ids, attempt]);
+  }, [isShown, ids, attempt, refreshCount]);
 
   return {
     rows: buildCartRows(lines, variants, loadedIds === ids),

@@ -1,14 +1,16 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, ViewTransition } from 'react';
 import type { ProductDetail, VariantDetail } from '@eshop/shared-types';
 import { useCart } from '../cart/cart-provider';
+import { cn } from '../core/cn';
 import { PincodeCheck } from '../delivery/pincode-check';
 import { WishlistButton } from '../saved/wishlist-button';
 import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
+import { getPictureTransitionName } from '../ui/page-transition';
 import { QuantityStepper } from '../ui/quantity-stepper';
-import { ProductGallery } from './product-gallery';
+import { PRODUCT_STAGE_CLASS, ProductGallery } from './product-gallery';
 import { ProductPrice } from './product-price';
 import { ProductVisual } from './product-visual';
 import { VariantPicker } from './variant-picker';
@@ -53,16 +55,31 @@ export function ProductView({ product }: { product: ProductDetail }) {
 
   return (
     <>
-      <div className="mt-4 grid gap-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-16">
-        <div className="relative lg:sticky lg:top-24 lg:self-start">
+      <div className="mt-4 grid gap-x-8 gap-y-10 md:grid-cols-2 lg:grid-cols-[minmax(0,36rem)_minmax(0,1fr)] lg:gap-x-16">
+        <div className="relative md:sticky md:top-24 md:self-start">
           {product.media.length > 0 ? (
-            <ProductGallery productName={product.name} media={product.media} />
-          ) : (
-            <ProductVisual
+            <ProductGallery
               productSlug={product.slug}
-              colour={selected.options.Colour}
-              className="aspect-square w-full rounded-3xl transition-colors duration-slow lg:max-h-[calc(100dvh-8rem)]"
+              productName={product.name}
+              media={product.media}
             />
+          ) : (
+            <ViewTransition
+              name={getPictureTransitionName(product.slug)}
+              share="picture"
+              default="none"
+            >
+              <div>
+                <ProductVisual
+                  productSlug={product.slug}
+                  colour={selected.options.Colour}
+                  className={cn(
+                    PRODUCT_STAGE_CLASS,
+                    'transition-colors duration-slow *:size-auto *:h-[86%]',
+                  )}
+                />
+              </div>
+            </ViewTransition>
           )}
           <WishlistButton
             productSlug={product.slug}
@@ -71,7 +88,7 @@ export function ProductView({ product }: { product: ProductDetail }) {
           />
         </div>
 
-        <div className="space-y-8 lg:max-w-lg lg:pt-6">
+        <div className="space-y-8 lg:max-w-xl">
           <div>
             <p className="text-foreground-muted">{product.brand}</p>
             <h1 className="mt-2 text-4xl">{product.name}</h1>

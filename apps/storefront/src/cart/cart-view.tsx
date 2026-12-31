@@ -33,7 +33,7 @@ export function CartView() {
       <h1
         ref={headingRef}
         tabIndex={-1}
-        className="mb-8 text-5xl focus-visible:shadow-none focus-visible:outline-none"
+        className="mt-4 mb-10 text-5xl focus-visible:shadow-none focus-visible:outline-none"
       >
         Your cart
       </h1>

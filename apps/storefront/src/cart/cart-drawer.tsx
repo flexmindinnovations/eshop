@@ -1,9 +1,9 @@
 'use client';
 
-import Link from 'next/link';
 import { useRef, useState } from 'react';
 import { formatPrice } from '@eshop/utils';
 import { Button } from '../ui/button';
+import { Link } from '../ui/link';
 import { Sheet } from '../ui/sheet';
 import { CartLines } from './cart-line';
 import { CartLoadError, EmptyCart } from './cart-messages';

@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import type { ProductMediaItem } from '@eshop/shared-types';
 import { ProductGallery } from './product-gallery';
 
@@ -40,7 +40,13 @@ afterEach(() => {
 
 describe('ProductGallery', () => {
   it('describes every photo and video, with a fallback when nobody wrote a text', () => {
-    render(<ProductGallery productName="Kurta" media={[photo, video]} />);
+    render(
+      <ProductGallery
+        productSlug="kurta"
+        productName="Kurta"
+        media={[photo, video]}
+      />,
+    );
 
     expect(screen.getByAltText('Kurta, photo 1')).toBeTruthy();
     expect(screen.getByLabelText('The kurta worn on a walk').tagName).toBe(
@@ -56,8 +62,38 @@ describe('ProductGallery', () => {
     ).toBeTruthy();
   });
 
+  it('plays a video from its own button and then shows the controls', () => {
+    const play = vi
+      .spyOn(HTMLMediaElement.prototype, 'play')
+      .mockResolvedValue();
+    render(
+      <ProductGallery
+        productSlug="kurta"
+        productName="Kurta"
+        media={[video]}
+      />,
+    );
+    const player = screen.getByLabelText<HTMLVideoElement>(
+      'The kurta worn on a walk',
+    );
+    expect(player.controls).toBe(false);
+
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Play The kurta worn on a walk' }),
+    );
+    expect(play).toHaveBeenCalledOnce();
+    expect(player.controls).toBe(true);
+    expect(document.activeElement).toBe(player);
+  });
+
   it('has no buttons for a single photo', () => {
-    render(<ProductGallery productName="Kurta" media={[photo]} />);
+    render(
+      <ProductGallery
+        productSlug="kurta"
+        productName="Kurta"
+        media={[photo]}
+      />,
+    );
     expect(screen.queryByRole('button')).toBeNull();
   });
 });

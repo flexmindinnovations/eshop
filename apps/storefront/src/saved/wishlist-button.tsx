@@ -1,6 +1,7 @@
 'use client';
 
 import { Heart } from 'lucide-react';
+import { useState } from 'react';
 import { toast } from 'sonner';
 import { useBrowserStore } from '../core/browser-store';
 import { cn } from '../core/cn';
@@ -20,7 +21,11 @@ export function WishlistButton({
 }: WishlistButtonProps) {
   const isSaved = useBrowserStore(wishlistStore).includes(productSlug);
 
+  // Hearts that were already full when the page opened stay still.
+  const [wasPressed, setWasPressed] = useState(false);
+
   function handleClick() {
+    setWasPressed(true);
     const isNowSaved = toggleWishlist(productSlug);
     toast(
       isNowSaved ? 'Saved to your wishlist' : 'Removed from your wishlist',
@@ -44,7 +49,11 @@ export function WishlistButton({
     >
       <Heart
         aria-hidden="true"
-        className={cn('size-5', isSaved && 'fill-accent text-accent')}
+        className={cn(
+          'size-5',
+          isSaved && 'fill-accent text-accent',
+          isSaved && wasPressed && 'animate-pop',
+        )}
       />
     </Button>
   );

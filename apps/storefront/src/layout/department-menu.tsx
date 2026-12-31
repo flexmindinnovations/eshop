@@ -1,11 +1,11 @@
 'use client';
 
-import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { NavigationMenu } from 'radix-ui';
 import { CategoryVisual } from '../catalog/category-visual';
 import { buildProductsHref } from '../catalog/product-filters';
 import { cn } from '../core/cn';
+import { Link } from '../ui/link';
 import type { Department } from './department';
 
 const itemClass =

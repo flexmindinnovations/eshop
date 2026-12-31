@@ -5,6 +5,9 @@ import { fetchCategories } from '../catalog/api';
 import { groupByDepartment, type Department } from '../layout/department';
 import { Footer } from '../layout/footer';
 import { Header } from '../layout/header';
+import { NavigationProgress } from '../layout/navigation-progress';
+import { PullToRefresh } from '../layout/pull-to-refresh';
+import { SplashScreen } from '../layout/splash-screen';
 import { Providers } from './providers';
 import './global.css';
 
@@ -33,8 +36,10 @@ export default async function RootLayout({
   const departments = await loadDepartments();
 
   return (
-    <html lang="en-IN">
+    // The splash screen adds an attribute here before React starts.
+    <html lang="en-IN" suppressHydrationWarning>
       <body className="flex min-h-dvh flex-col">
+        <SplashScreen />
         <a
           href="#main-content"
           className="sr-only z-50 rounded-lg bg-surface-raised px-4 py-3 font-semibold text-link focus:not-sr-only focus:fixed focus:top-4 focus:left-4"
@@ -42,9 +47,10 @@ export default async function RootLayout({
           Skip to main content
         </a>
         <Providers>
+          <NavigationProgress />
           <Header departments={departments} />
           <main id="main-content" tabIndex={-1} className="outline-none">
-            {children}
+            <PullToRefresh>{children}</PullToRefresh>
           </main>
           <Footer departments={departments} />
         </Providers>

@@ -61,6 +61,9 @@ fetch data and put the pieces together.
 - The look (black and white, colour from the products, one accent) is described in `libs/ui-tokens/README.md`.
 - The products that open the home page are listed in `home/hero-scenes.ts`.
 - The product filters live in the page address, for example `/products?category=clothing&option=Colour:Navy`.
+- Link with `ui/link.tsx`, not `next/link`, and wrap each page in `ui/page-transition.tsx`. They give every page
+  the same transition and progress line. The splash screen and pull to refresh are in `layout/`.
+- Data that the browser loads by itself must load again when `useRefreshCount()` changes (`core/refresh.ts`).
 - The cart, wishlist, recently viewed products and pincode are saved in the browser (`core/browser-store.ts`).
   They hold ids only, and the API supplies names, prices and stock.
 - **Placeholders to replace:** delivery estimates in `apps/api/app/delivery/service.py` are made up, and
@@ -125,6 +128,7 @@ The first one is the main picture in lists, search and the cart.
 
 - Photos: JPEG, PNG, WebP or AVIF, up to 20 MB. The API stores them as WebP in two sizes, without
   hidden data such as the place where they were taken.
+- The product page shows them in a carousel at 6:5. Other shapes fit inside it, with a grey edge.
 - Videos: MP4 or WebM, up to 200 MB. They are stored as they are, so hidden data stays in them.
   Use H.264 for MP4, because not every browser plays H.265. The portal takes a still picture from each video.
 - Files are saved in `uploads/`, which Git ignores. Back it up together with the database.

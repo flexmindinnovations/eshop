@@ -1,6 +1,6 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import Link from 'next/link';
 import { Button } from '../ui/button';
+import { Link } from '../ui/link';
 import { buildProductsHref, type ProductFilters } from './product-filters';
 
 interface PaginationProps {

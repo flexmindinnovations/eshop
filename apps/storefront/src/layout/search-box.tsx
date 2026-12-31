@@ -3,13 +3,20 @@
 import { Command } from 'cmdk';
 import { Search } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { useEffect, useRef, useState, type FocusEvent } from 'react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  useTransition,
+  type FocusEvent,
+} from 'react';
 import type { ProductCard } from '@eshop/shared-types';
 import { fetchSuggestions } from '../catalog/api';
 import { buildProductsHref } from '../catalog/product-filters';
 import { ProductPrice } from '../catalog/product-price';
 import { ProductVisual } from '../catalog/product-visual';
 import { cn } from '../core/cn';
+import { useReportPending } from '../core/pending-navigation';
 import { Button } from '../ui/button';
 import type { Department } from './department';
 
@@ -25,6 +32,9 @@ export function SearchBox({ departments }: { departments: Department[] }) {
   const [text, setText] = useState('');
   const [isListOpen, setIsListOpen] = useState(false);
   const [suggestions, setSuggestions] = useState<ProductCard[]>([]);
+
+  const [isPending, startTransition] = useTransition();
+  useReportPending(isPending);
 
   const search = text.trim();
 
@@ -54,7 +64,7 @@ export function SearchBox({ departments }: { departments: Department[] }) {
   function goTo(href: string) {
     setIsListOpen(false);
     inputRef.current?.blur();
-    router.push(href);
+    startTransition(() => router.push(href));
   }
 
   function searchAll() {

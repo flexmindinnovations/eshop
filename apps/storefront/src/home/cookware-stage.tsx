@@ -1,7 +1,7 @@
-import Link from 'next/link';
 import { buildProductsHref } from '../catalog/product-filters';
 import { ProductVisual } from '../catalog/product-visual';
 import { Button } from '../ui/button';
+import { Link } from '../ui/link';
 
 /** A full-width colour field for one category, to break up the rows of products. */
 export function CookwareStage() {
