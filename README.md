@@ -72,6 +72,7 @@ fetch data and put the pieces together.
   the same transition and progress line. The splash screen and pull to refresh are in `layout/`.
 - Data that the browser loads by itself must load again when `useRefreshCount()` changes (`core/refresh.ts`).
 - The cart, wishlist, recently viewed products and pincode are saved in the browser (`core/browser-store.ts`).
+  The wishlist of a signed-in shopper is also saved in their account (`saved/wishlist-sync.ts`).
   They hold ids only, and the API supplies names, prices and stock.
 - **Placeholders to replace:** delivery estimates in `apps/api/app/delivery/service.py` are made up, and
   `product-illustrations.tsx` draws the products that have no photo, the category tiles and the cookware band on the home page.

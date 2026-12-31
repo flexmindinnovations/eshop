@@ -7,7 +7,7 @@ import type {
   RegisterRequest,
   SignedInResponse,
 } from '@eshop/shared-types';
-import { ApiError, sendRequest } from '../core/api-client';
+import { ApiError, sendRequest, type ApiMethod } from '../core/api-client';
 import { createBrowserStore } from '../core/browser-store';
 
 /**
@@ -146,7 +146,7 @@ export function setSignedInUser(user: AccountUser) {
 
 /** Sends a request as the signed-in shopper. */
 export async function sendAsCustomer<ResponseBody>(
-  method: 'GET' | 'POST' | 'PUT',
+  method: ApiMethod,
   path: string,
   body?: unknown,
   options: { headers?: Record<string, string>; timeoutMs?: number } = {},

@@ -34,6 +34,9 @@ export type VerifyEmailRequest = components['schemas']['VerifyEmailRequest'];
 export type ChangePasswordRequest =
   components['schemas']['ChangePasswordRequest'];
 export type ProfileInput = components['schemas']['ProfileInput'];
+export type Wishlist = components['schemas']['Wishlist'];
+export type WishlistMergeRequest =
+  components['schemas']['WishlistMergeRequest'];
 export type AccountOrder = components['schemas']['AccountOrder'];
 export type AccountOrderList = components['schemas']['AccountOrderList'];
 

@@ -23,6 +23,7 @@ from app.delivery.router import router as delivery_router
 from app.health.router import router as health_router
 from app.payments.router import router as payments_router
 from app.users.router import router as account_router
+from app.wishlist.router import router as wishlist_router
 
 app = FastAPI(title="eShop API", version="0.0.0")
 
@@ -81,6 +82,7 @@ async def handle_too_many_attempts(_request: Request, error: TooManyAttemptsErro
 app.include_router(health_router)
 app.include_router(auth_router)
 app.include_router(account_router)
+app.include_router(wishlist_router)
 app.include_router(catalog_router)
 app.include_router(media_router)
 app.include_router(delivery_router)

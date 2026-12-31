@@ -41,9 +41,9 @@ function star(x: number, y: number, size: number, colour: string): ReactNode {
 const fireworks: Art = ([gold, pink, blue]) => {
   const bursts = [
     { x: 200, y: 200, radius: 170, colour: gold, rays: 28 },
-    { x: 60, y: 90, radius: 58, colour: pink, rays: 16 },
-    { x: 350, y: 80, radius: 46, colour: blue, rays: 14 },
-    { x: 350, y: 320, radius: 52, colour: pink, rays: 16 },
+    { x: 72, y: 90, radius: 58, colour: pink, rays: 16 },
+    { x: 338, y: 80, radius: 46, colour: blue, rays: 14 },
+    { x: 66, y: 320, radius: 52, colour: pink, rays: 16 },
   ];
   return bursts.map((burst) => (
     <g key={`${burst.x}-${burst.y}`}>

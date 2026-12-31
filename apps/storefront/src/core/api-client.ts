@@ -60,8 +60,10 @@ export async function getJson<ResponseBody>(
   return (await response.json()) as ResponseBody;
 }
 
+export type ApiMethod = 'GET' | 'POST' | 'PUT' | 'DELETE';
+
 interface ApiRequest {
-  method: 'GET' | 'POST' | 'PUT';
+  method: ApiMethod;
   body?: unknown;
   accessToken?: string;
   /** Sends and accepts the sign-in cookie. Only the /auth addresses use it. */
