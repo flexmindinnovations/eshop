@@ -44,6 +44,7 @@ pnpm dev
 | `pnpm db:migrate`                         | Brings the database tables up to date                                   |
 | `pnpm db:seed`                            | Runs the migrations, then adds any missing sample products              |
 | `pnpm infra:up` / `:down` / `:logs`       | Controls PostgreSQL, Redis, Meilisearch and Mailpit                     |
+| `pnpm docker:up` / `:seed` / `:down`      | Builds and runs the whole shop in Docker                                |
 
 `pnpm infra:down` keeps your data, which lives in named Docker volumes.
 
@@ -114,6 +115,38 @@ Never set `ADMIN_DEV_TOKEN` on a public server.
 - Add new admin routers to `apps/api/app/admin.py`, not to `main.py`. That file holds the staff check.
 - The portal finds the API through the `api-url` tag in `apps/admin/src/index.html`.
 - Angular Material takes its colours from `libs/ui-tokens`, through `apps/admin/src/material-theme.scss`.
+
+## Docker
+
+`pnpm docker:up` builds the images and starts everything at the usual addresses. Stop `pnpm dev`
+first, because both use ports 3000, 4200 and 8000. Run `pnpm docker:seed` once for the sample products.
+It uses the same database as `pnpm dev`. For other Compose commands, use for example `pnpm docker logs -f api`.
+
+| Image        | Settings                                                                                 |
+| ------------ | ---------------------------------------------------------------------------------------- |
+| `api`        | The API's variables in `.env.example`. The worker and migrations run from this image too |
+| `storefront` | `API_INTERNAL_URL` at start. `NEXT_PUBLIC_API_URL` is fixed when the image is built      |
+| `admin`      | `API_URL` at start                                                                       |
+
+- Run migrations with `alembic upgrade head`, and the worker with `python -m app.outbox.worker`.
+- The Compose files are for your computer and CI. They are not set up for a public server.
+
+## CI/CD
+
+`.github/workflows/ci.yml` runs three checks on every pull request:
+
+| Check                     | What it does                                                                 |
+| ------------------------- | ---------------------------------------------------------------------------- |
+| Lint and format           | Prettier, ESLint, Ruff, and that `libs/shared-types` matches the API         |
+| Test                      | Vitest, and Pytest with a real PostgreSQL                                    |
+| Build and start in Docker | Builds the images, runs the migrations and checks that all three apps answer |
+
+After a merge to `main` the same checks run again. If they pass, the images are published to
+`ghcr.io/flexmindinnovations/eshop/` as `api`, `storefront` and `admin`, tagged with the commit and `latest`.
+
+Before you deploy the storefront image, set the repository variables `NEXT_PUBLIC_API_URL` and
+`NEXT_PUBLIC_RAZORPAY_KEY_ID` in GitHub under Settings > Secrets and variables > Actions > Variables.
+Nothing is deployed to a server yet.
 
 ## Changing the API
 

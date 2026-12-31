@@ -1,0 +1,23 @@
+name: Set up the workspace
+description: Installs pnpm, Node.js, uv, Python and all packages
+
+runs:
+  using: composite
+  steps:
+    # Reads the pnpm version from package.json.
+    - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version: 24
+        cache: pnpm
+    - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      with:
+        # Keep this version in step with apps/api/Dockerfile.
+        version: 0.11.32
+        python-version: '3.12'
+    - run: pnpm install --frozen-lockfile
+      shell: bash
+    # --locked fails when uv.lock is out of date.
+    - run: uv sync --locked
+      shell: bash
+      working-directory: apps/api
