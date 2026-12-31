@@ -12,16 +12,16 @@ import { ProductForm } from './product-form';
   template: `
     <a
       routerLink="/products"
-      class="tap-target inline-flex items-center text-link underline"
+      class="tap-target inline-flex items-center text-foreground-muted hover:text-foreground hover:underline"
       >All products</a
     >
-    <h1 class="text-3xl">New product</h1>
+    <h1 class="text-4xl">New product</h1>
     <p class="mt-2 mb-6 text-foreground-muted">
       After you create it, add its photos, videos and variants with their
       prices.
     </p>
     <div
-      class="max-w-3xl rounded-xl border border-border bg-surface-raised p-6"
+      class="max-w-3xl rounded-3xl border border-border bg-surface-raised p-6"
     >
       <admin-product-form [save]="create" />
     </div>

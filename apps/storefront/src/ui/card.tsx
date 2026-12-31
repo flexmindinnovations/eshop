@@ -1,14 +1,11 @@
 import type { ComponentProps } from 'react';
 import { cn } from '../core/cn';
 
-/** The white panel that every block of a page sits on. */
+/** A quiet grey panel. Most blocks need only space around them, so use it sparingly. */
 export function Card({ className, ...props }: ComponentProps<'div'>) {
   return (
     <div
-      className={cn(
-        'rounded-xl border border-border bg-surface-raised p-4 sm:p-6',
-        className,
-      )}
+      className={cn('rounded-3xl bg-surface-sunken p-5 sm:p-8', className)}
       {...props}
     />
   );

@@ -14,11 +14,14 @@ export function Providers({ children }: { children: ReactNode }) {
         {children}
         <CartDrawer />
         <Toaster
-          position="bottom-center"
+          // At the top, clear of the buttons at the bottom of the drawers and phone screens.
+          position="top-center"
+          offset={88}
+          mobileOffset={16}
           toastOptions={{
             className:
-              'border-border! bg-surface-raised! font-sans! text-foreground! shadow-xl!',
-            descriptionClassName: 'text-foreground-muted!',
+              'rounded-2xl! border-transparent! bg-primary! font-sans! text-on-primary! shadow-xl!',
+            descriptionClassName: 'text-neutral-300!',
           }}
         />
       </CartProvider>

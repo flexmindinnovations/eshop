@@ -15,8 +15,9 @@ const TONE_CLASSES: Record<BadgeTone, string> = {
   selector: 'admin-status-badge',
   template: `
     <span
-      class="inline-block rounded-full border border-current px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap"
+      class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium whitespace-nowrap"
       [class]="toneClasses()"
+      ><span aria-hidden="true" class="size-1.5 rounded-full bg-current"></span
       >{{ label() }}</span
     >
   `,

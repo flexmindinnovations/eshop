@@ -58,11 +58,13 @@ fetch data and put the pieces together.
 - Build every page from the controls in `ui/`. They follow the shadcn/ui pattern: Radix UI for keyboard
   and screen reader behaviour, styled with the tokens from `libs/ui-tokens`. Do not use a native
   `<select>`, checkbox, radio button or slider.
+- The look (black and white, colour from the products, one accent) is described in `libs/ui-tokens/README.md`.
+- The products that open the home page are listed in `home/hero-scenes.ts`.
 - The product filters live in the page address, for example `/products?category=clothing&option=Colour:Navy`.
 - The cart, wishlist, recently viewed products and pincode are saved in the browser (`core/browser-store.ts`).
   They hold ids only, and the API supplies names, prices and stock.
 - **Placeholders to replace:** delivery estimates in `apps/api/app/delivery/service.py` are made up, and
-  `product-illustrations.tsx` draws the products that have no photo, the category tiles and the home banner.
+  `product-illustrations.tsx` draws the products that have no photo, the category tiles and the cookware band on the home page.
 
 ## Payments and background work
 

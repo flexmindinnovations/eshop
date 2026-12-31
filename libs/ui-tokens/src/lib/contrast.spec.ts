@@ -125,6 +125,7 @@ describe.each(THEMES)('%s theme contrast', (theme) => {
     'foreground',
     'foreground-muted',
     'link',
+    'offer',
     'success',
     'warning',
     'info',
@@ -185,16 +186,14 @@ describe.each(THEMES)('%s theme contrast', (theme) => {
     },
   );
 
-  it.each([
-    ['on-mesh', 'mesh-brand'],
-    ['on-mesh-muted', 'mesh-brand'],
-    ['on-mesh', 'mesh-accent'],
-    ['on-mesh-muted', 'mesh-accent'],
-  ])('%s text is readable anywhere on %s', (text, mesh) => {
-    for (const limit of meshLimits(mesh)) {
-      expect(contrast(color(text), limit)).toBeGreaterThanOrEqual(TEXT);
-    }
-  });
+  it.each(['stage-orange', 'stage-pink', 'stage-yellow', 'stage-blue'])(
+    'text and the focus ring are readable on %s',
+    (stage) => {
+      expect(contrast(color('on-stage'), color(stage))).toBeGreaterThanOrEqual(
+        TEXT,
+      );
+    },
+  );
 
   // Black and white are the hardest things that can be behind the glass.
   it.each([

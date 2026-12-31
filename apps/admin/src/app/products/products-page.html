@@ -1,5 +1,5 @@
 <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
-  <h1 class="text-3xl">Products</h1>
+  <h1 class="text-4xl">Products</h1>
   @if (auth.isAdmin()) {
   <a matButton="filled" routerLink="/products/new">New product</a>
   }
@@ -18,17 +18,14 @@
 @if (products.error(); as error) {
 <admin-error-notice [message]="errorMessage(error)" />
 } @else if (list(); as list) {
-<div
-  class="overflow-hidden rounded-xl border border-border bg-surface-raised"
-  [attr.aria-busy]="products.isLoading()"
->
+<div [attr.aria-busy]="products.isLoading()">
   <div class="h-1">
     @if (products.isLoading()) {
     <mat-progress-bar mode="indeterminate" aria-label="Loading products" />
     }
   </div>
   <div
-    class="overflow-x-auto"
+    class="relative overflow-x-auto"
     role="region"
     aria-label="Products table"
     tabindex="0"
@@ -54,7 +51,7 @@
             <div>
               <a
                 [routerLink]="['/products', product.id]"
-                class="tap-target inline-flex items-center font-semibold text-link underline"
+                class="tap-target inline-flex items-center font-medium text-link hover:underline"
                 >{{ product.name }}</a
               >
               <span class="block pb-2 text-foreground-muted"

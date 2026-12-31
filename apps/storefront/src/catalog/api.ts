@@ -34,7 +34,7 @@ export function fetchProducts(
 /** Cards for these products, in the given order. Ones no longer on sale are left out. */
 export async function fetchProductsBySlug(
   slugs: string[],
-  signal: AbortSignal,
+  signal?: AbortSignal,
 ): Promise<ProductCard[]> {
   const query = new URLSearchParams({ page_size: String(MAX_PAGE_SIZE) });
   for (const slug of slugs.slice(0, MAX_PAGE_SIZE)) {
@@ -52,10 +52,9 @@ export async function fetchProductsBySlug(
 /** Matches for the text in the search box, while the shopper is still typing. */
 export async function fetchSuggestions(
   search: string,
-  category: string | null,
   signal: AbortSignal,
 ): Promise<ProductCard[]> {
-  const query = toApiQuery({ ...EMPTY_FILTERS, search, category });
+  const query = toApiQuery({ ...EMPTY_FILTERS, search });
   query.set('page_size', String(SUGGESTION_COUNT));
   const listing = await getJson<ProductListResponse>(
     `/catalog/products?${query}`,

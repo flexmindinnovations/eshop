@@ -22,7 +22,7 @@ export function QuantityStepper({
     <div
       role="group"
       aria-label={`Quantity of ${itemName}`}
-      className="inline-flex items-center rounded-lg border border-border-strong bg-surface-raised"
+      className="inline-flex items-center rounded-full border border-border-strong bg-surface-raised"
     >
       <Button
         variant="ghost"

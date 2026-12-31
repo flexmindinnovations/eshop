@@ -73,14 +73,16 @@ export default async function ProductsPage({
   const pageCount = Math.ceil(listing.total / PAGE_SIZE);
 
   return (
-    <div className="page-width pt-2 pb-6">
+    <div className="page-width pt-4 pb-section">
       <Breadcrumbs trail={getCategoryTrail(categories, filters.category)} />
-      <div className="mt-1 mb-4">
-        <h1 className="text-3xl break-words">
+      <div className="mt-4 mb-10">
+        <h1 className="text-5xl break-words">
           {getHeading(filters, category)}
         </h1>
         {category !== undefined && (
-          <p className="mt-1 text-foreground-muted">{category.description}</p>
+          <p className="mt-3 text-lg text-foreground-muted">
+            {category.description}
+          </p>
         )}
       </div>
       <ProductBrowser

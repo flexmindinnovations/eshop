@@ -4,10 +4,7 @@ import { Component, input } from '@angular/core';
 @Component({
   selector: 'admin-error-notice',
   template: `
-    <p
-      role="alert"
-      class="rounded-lg border border-danger bg-danger-subtle px-4 py-3 text-danger"
-    >
+    <p role="alert" class="rounded-2xl bg-danger-subtle px-4 py-3 text-danger">
       {{ message() }}
     </p>
   `,

@@ -1,4 +1,4 @@
-<h1 class="mb-6 text-3xl">Inventory</h1>
+<h1 class="mb-6 text-4xl">Inventory</h1>
 
 <admin-list-filters
   searchLabel="Search by product or SKU"
@@ -13,17 +13,14 @@
 @if (inventory.error(); as error) {
 <admin-error-notice [message]="errorMessage(error)" />
 } @else if (list(); as list) {
-<div
-  class="overflow-hidden rounded-xl border border-border bg-surface-raised"
-  [attr.aria-busy]="inventory.isLoading()"
->
+<div [attr.aria-busy]="inventory.isLoading()">
   <div class="h-1">
     @if (inventory.isLoading()) {
     <mat-progress-bar mode="indeterminate" aria-label="Loading inventory" />
     }
   </div>
   <div
-    class="overflow-x-auto"
+    class="relative overflow-x-auto"
     role="region"
     aria-label="Inventory table"
     tabindex="0"
@@ -34,7 +31,7 @@
         <td mat-cell *matCellDef="let row">
           <a
             [routerLink]="['/products', row.product_id]"
-            class="tap-target inline-flex items-center font-semibold text-link underline"
+            class="tap-target inline-flex items-center font-medium text-link hover:underline"
             >{{ row.product_name }}</a
           >
           <span class="block pb-2 text-foreground-muted"

@@ -13,8 +13,8 @@ import { AuthService } from './auth.service';
   imports: [ErrorNotice, FormField, FormRoot, MatButtonModule, MatInputModule],
   template: `
     <main class="mesh-soft grid min-h-dvh place-items-center px-gutter py-10">
-      <div class="glass-strong w-full max-w-md rounded-2xl p-8">
-        <h1 class="text-3xl">eShop admin</h1>
+      <div class="glass-strong w-full max-w-md rounded-3xl p-8 sm:p-10">
+        <h1 class="text-4xl">eShop admin</h1>
         <p class="mt-2 text-foreground-muted">
           Sign in with the ADMIN_DEV_TOKEN value from the API's .env file. This
           is a stand-in until a login provider is connected.

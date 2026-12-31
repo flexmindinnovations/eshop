@@ -36,7 +36,10 @@ export function WishlistButton({
       size="icon"
       aria-pressed={isSaved}
       aria-label={`Save ${productName} to wishlist`}
-      className={cn('rounded-full bg-surface-raised shadow-sm', className)}
+      className={cn(
+        'bg-white/85 text-on-stage not-aria-disabled:hover:bg-white',
+        className,
+      )}
       onClick={handleClick}
     >
       <Heart

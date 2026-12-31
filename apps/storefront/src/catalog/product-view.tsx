@@ -1,6 +1,5 @@
 'use client';
 
-import { ShoppingCart, Truck } from 'lucide-react';
 import { useState } from 'react';
 import type { ProductDetail, VariantDetail } from '@eshop/shared-types';
 import { useCart } from '../cart/cart-provider';
@@ -8,7 +7,6 @@ import { PincodeCheck } from '../delivery/pincode-check';
 import { WishlistButton } from '../saved/wishlist-button';
 import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
-import { Card } from '../ui/card';
 import { QuantityStepper } from '../ui/quantity-stepper';
 import { ProductGallery } from './product-gallery';
 import { ProductPrice } from './product-price';
@@ -18,7 +16,7 @@ import { getInitialVariant, getOptionGroups } from './variant-selection';
 
 const LOW_STOCK_LIMIT = 5;
 
-/** The top of a product page: picture, choices, and the box to buy it. */
+/** The top of a product page: a large picture, and everything needed to buy beside it. */
 export function ProductView({ product }: { product: ProductDetail }) {
   const { addToCart, openCart } = useCart();
   const [selected, setSelected] = useState(() =>
@@ -45,89 +43,88 @@ export function ProductView({ product }: { product: ProductDetail }) {
   const addToCartButton = (
     <Button
       size="large"
-      className="w-full"
+      className="w-full sm:flex-1"
       aria-disabled={isSoldOut}
       onClick={handleAddToCart}
     >
-      <ShoppingCart aria-hidden="true" className="size-5" />
       {isSoldOut ? 'Sold out' : 'Add to cart'}
     </Button>
   );
 
   return (
     <>
-      <Card className="grid gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,4fr)] xl:grid-cols-[minmax(0,5fr)_minmax(0,4fr)_20rem]">
-        <div className="relative lg:sticky lg:top-32 lg:self-start xl:row-span-2">
+      <div className="mt-4 grid gap-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-16">
+        <div className="relative lg:sticky lg:top-24 lg:self-start">
           {product.media.length > 0 ? (
             <ProductGallery productName={product.name} media={product.media} />
           ) : (
             <ProductVisual
               productSlug={product.slug}
               colour={selected.options.Colour}
-              className="aspect-square w-full rounded-xl"
+              className="aspect-square w-full rounded-3xl transition-colors duration-slow lg:max-h-[calc(100dvh-8rem)]"
             />
           )}
           <WishlistButton
             productSlug={product.slug}
             productName={product.name}
-            className="absolute top-3 right-3"
+            className="absolute top-4 right-4"
           />
         </div>
 
-        <div className="space-y-6">
+        <div className="space-y-8 lg:max-w-lg lg:pt-6">
           <div>
-            <p className="font-semibold text-link">{product.brand}</p>
-            <h1 className="mt-1 text-3xl">{product.name}</h1>
+            <p className="text-foreground-muted">{product.brand}</p>
+            <h1 className="mt-2 text-4xl">{product.name}</h1>
+            <div className="mt-6">
+              <ProductPrice
+                pricePaise={selected.price_paise}
+                compareAtPricePaise={selected.compare_at_price_paise}
+                size="large"
+              />
+              <p className="mt-1 text-sm text-foreground-muted">
+                Price includes GST
+              </p>
+            </div>
           </div>
-          <div className="border-y border-border py-4">
-            <ProductPrice
-              pricePaise={selected.price_paise}
-              compareAtPricePaise={selected.compare_at_price_paise}
-              size="large"
-            />
-            <p className="mt-1 text-sm text-foreground-muted">
-              Price includes GST
-            </p>
-          </div>
+
           <VariantPicker
             variants={product.variants}
             selected={selected}
             onSelect={handleSelect}
           />
-        </div>
 
-        <div className="space-y-5 lg:col-start-2 xl:col-start-3 xl:row-start-1 xl:self-start xl:rounded-xl xl:border xl:border-border xl:p-5">
-          <div role="status">
-            <StockMessage availableQuantity={selected.available_quantity} />
-          </div>
-          {!isSoldOut && (
-            <div className="flex items-center justify-between gap-3">
-              <span className="font-semibold">Quantity</span>
-              <QuantityStepper
-                itemName={product.name}
-                quantity={quantity}
-                max={selected.available_quantity}
-                onChange={setQuantity}
-              />
+          <div className="space-y-4">
+            <div role="status">
+              <StockMessage availableQuantity={selected.available_quantity} />
             </div>
-          )}
-          {/* On phones this button is in the bar at the bottom of the screen. */}
-          <div className="hidden sm:block">{addToCartButton}</div>
+            <div className="flex items-center gap-3">
+              {!isSoldOut && (
+                <QuantityStepper
+                  itemName={product.name}
+                  quantity={quantity}
+                  max={selected.available_quantity}
+                  onChange={setQuantity}
+                />
+              )}
+              {/* On phones this button is in the bar at the bottom of the screen. */}
+              <div className="hidden flex-1 sm:flex">{addToCartButton}</div>
+            </div>
+          </div>
+
           <section
             aria-labelledby="delivery-heading"
-            className="border-t border-border pt-5"
+            className="border-t border-border pt-6"
           >
             <h2
               id="delivery-heading"
-              className="mb-3 flex items-center gap-2 font-sans text-base font-semibold"
+              className="mb-3 font-sans text-base font-medium"
             >
-              <Truck aria-hidden="true" className="size-5" />
               Delivery
             </h2>
             <PincodeCheck />
           </section>
         </div>
-      </Card>
+      </div>
 
       <ProductDetails product={product} selected={selected} />
 
@@ -178,22 +175,24 @@ function ProductDetails({
   ];
 
   return (
-    <Card className="grid gap-8 md:grid-cols-2">
+    <div className="mt-section grid gap-x-16 gap-y-12 md:grid-cols-2">
       <section aria-labelledby="description-heading">
-        <h2 id="description-heading" className="mb-3 text-xl">
+        <h2 id="description-heading" className="mb-5 text-3xl">
           About this product
         </h2>
-        <p className="max-w-prose">{product.description}</p>
+        <p className="max-w-prose text-lg text-foreground-muted">
+          {product.description}
+        </p>
       </section>
       <section aria-labelledby="specifications-heading">
-        <h2 id="specifications-heading" className="mb-3 text-xl">
+        <h2 id="specifications-heading" className="mb-3 text-3xl">
           Specifications
         </h2>
         <dl className="divide-y divide-border">
           {specifications.map((specification) => (
             <div
               key={specification.name}
-              className="grid grid-cols-[8rem_1fr] gap-4 py-2.5"
+              className="grid grid-cols-[8rem_1fr] gap-4 py-4"
             >
               <dt className="text-foreground-muted">{specification.name}</dt>
               <dd>{specification.value}</dd>
@@ -201,6 +200,6 @@ function ProductDetails({
           ))}
         </dl>
       </section>
-    </Card>
+    </div>
   );
 }

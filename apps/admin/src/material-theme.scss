@@ -5,7 +5,7 @@
 html {
   @include mat.theme(
     (
-      color: mat.$cyan-palette,
+      color: mat.$orange-palette,
       typography: (
         plain-family: var(--es-font-body),
         brand-family: var(--es-font-heading),
@@ -45,6 +45,30 @@ html {
   --mat-sys-outline: var(--es-border-strong);
   --mat-sys-outline-variant: var(--es-border);
 
+  // Material spaces letters out. The storefront's text does not.
+  --mat-sys-body-large-tracking: 0;
+  --mat-sys-body-medium-tracking: 0;
+  --mat-sys-body-small-tracking: 0;
+  --mat-sys-label-large-tracking: 0;
+  --mat-sys-title-small-tracking: 0;
+
+  // Rounder shapes, as in the storefront.
+  @include mat.form-field-overrides(
+    (
+      outlined-container-shape: 1rem,
+    )
+  );
+  @include mat.dialog-overrides(
+    (
+      container-shape: 1.5rem,
+    )
+  );
+  @include mat.snack-bar-overrides(
+    (
+      container-shape: 1rem,
+    )
+  );
+
   // A clearly visible ring when a control is reached with the keyboard.
   @include mat.strong-focus-indicators(
     (
@@ -57,6 +81,14 @@ html {
   @include mat.table-overrides(
     (
       row-item-outline-color: var(--es-border),
+      header-headline-color: var(--es-foreground-muted),
+      background-color: transparent,
+    )
+  );
+
+  @include mat.paginator-overrides(
+    (
+      container-background-color: transparent,
     )
   );
 

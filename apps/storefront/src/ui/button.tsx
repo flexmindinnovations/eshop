@@ -4,25 +4,21 @@ import type { ComponentProps } from 'react';
 import { cn } from '../core/cn';
 
 export const buttonVariants = cva(
-  'tap-target focus-ring inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg text-center font-semibold whitespace-nowrap transition-colors aria-disabled:cursor-not-allowed [&_svg]:shrink-0',
+  'tap-target focus-ring inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full text-center font-medium whitespace-nowrap transition-[color,background-color,border-color,scale] not-aria-disabled:active:scale-97 aria-disabled:cursor-not-allowed [&_svg]:shrink-0',
   {
     variants: {
       variant: {
         primary:
-          'bg-primary text-on-primary not-aria-disabled:hover:bg-primary-hover aria-disabled:bg-surface-sunken aria-disabled:text-foreground-muted',
-        accent:
-          'bg-accent text-on-accent not-aria-disabled:hover:bg-accent-hover aria-disabled:bg-surface-sunken aria-disabled:text-foreground-muted',
+          'bg-primary text-on-primary not-aria-disabled:hover:bg-primary-hover aria-disabled:bg-border aria-disabled:text-foreground-muted',
         outline:
-          'border border-border-strong bg-surface-raised text-foreground not-aria-disabled:hover:bg-surface-sunken aria-disabled:opacity-40',
+          'border border-border-strong bg-surface-raised text-foreground not-aria-disabled:hover:border-primary not-aria-disabled:hover:bg-surface-sunken aria-disabled:opacity-40',
         ghost:
           'text-foreground not-aria-disabled:hover:bg-surface-sunken aria-disabled:opacity-40',
-        link: 'text-link underline-offset-4 hover:underline',
-        /** For bold gradients, in both themes. */
-        onMesh: 'bg-white text-brand-900 hover:bg-brand-100',
+        link: 'text-link underline decoration-border-strong decoration-1 underline-offset-6 hover:decoration-current',
       },
       size: {
         default: 'px-5',
-        large: 'min-h-12 px-7 text-lg',
+        large: 'min-h-14 px-8',
         icon: 'size-11 p-0',
         text: 'px-2',
       },

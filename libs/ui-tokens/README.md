@@ -9,6 +9,17 @@ Design tokens and the Tailwind 4 preset shared by the storefront and the admin p
 | `utilities.css`       | `glass*`, `mesh-*`, `focus-ring`, `tap-target` and `price`             |
 | `tailwind-preset.css` | Loads Tailwind, the fonts and the files above, and names the utilities |
 
+## The look
+
+Minimal, with colour used on purpose:
+
+1. **The interface is black, white and grey.** Buttons, links and selected states are black.
+2. **Products bring the colour.** The tile behind a product is tinted with the product's own colour.
+3. **One bright accent**, vermilion, for offers and counts. Never for ordinary buttons or links.
+4. **One loud moment per screen**, a stage: a flat colour field with one large picture.
+5. **Space instead of boxes.** Separate blocks with `space-y-section` or a hairline, not with bordered cards or shadows.
+6. **Large, tight headings** (`text-4xl` to `text-6xl`) next to small, quiet text.
+
 ## Use it in an app
 
 Import the preset in the app's global stylesheet, then tell Tailwind which folder to scan:
@@ -30,7 +41,9 @@ Nx cannot see CSS imports, so the app's `project.json` also needs
 - **Status badges:** `bg-success-subtle text-success`, and the same for `warning`, `info` and `danger`
 - **Glass:** `glass` (75% opaque) or `glass-strong` (85%). Use `glass-flat` (75%, no blur) for
   anything that moves or repeats, because blur makes animations stutter
-- **Gradients:** `mesh-soft` with normal text. `mesh-brand` and `mesh-accent` with `text-on-mesh` or `text-on-mesh-muted`
+- **Stages:** `bg-stage-orange text-on-stage`, and the same for `pink`, `yellow` and `blue`. One flat colour field behind one large picture
+- **Offers:** `text-offer` for savings, `bg-accent text-on-accent` for counts and badges
+- **Gradient:** `mesh-soft` with normal text
 - **Spacing:** `p-4` and so on, on a 4px grid, plus `px-gutter` and `py-section`
 - **Motion:** `duration-fast`, `duration-base`, `duration-slow`, `ease-standard`, `ease-enter`, `ease-exit`
 

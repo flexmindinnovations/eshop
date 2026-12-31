@@ -142,7 +142,7 @@ describe('CartDrawer', () => {
       await screen.findByRole('link', { name: 'Handloom Cotton Kurta' }),
     ).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Increase quantity' }));
-    expect(screen.getAllByText('₹2,598.00')).toHaveLength(2);
+    expect(screen.getAllByText('₹2,598')).toHaveLength(2);
 
     fireEvent.click(
       screen.getByRole('button', {

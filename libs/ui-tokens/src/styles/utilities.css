@@ -54,19 +54,6 @@
   background-image: var(--es-mesh-soft);
 }
 
-/* Bold backgrounds for heroes and offers. Use text-on-mesh and text-on-mesh-muted. */
-@utility mesh-brand {
-  color: var(--es-on-mesh);
-  background-color: var(--es-mesh-brand-base);
-  background-image: var(--es-mesh-brand);
-}
-
-@utility mesh-accent {
-  color: var(--es-on-mesh);
-  background-color: var(--es-mesh-accent-base);
-  background-image: var(--es-mesh-accent);
-}
-
 /*
  * Every element already gets this ring by default. Add the class to an element
  * that also has a shadow utility, which would otherwise hide the ring's gap.

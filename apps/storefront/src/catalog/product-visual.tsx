@@ -10,6 +10,8 @@ interface ProductVisualProps {
   imageUrl?: string | null;
   /** The chosen colour, for products that come in several. */
   colour?: string;
+  /** For a stage, which already gives the colour behind the product. */
+  isOnStage?: boolean;
   className?: string;
 }
 
@@ -21,36 +23,47 @@ export function ProductVisual({
   productSlug,
   imageUrl,
   colour,
+  isOnStage = false,
   className,
 }: ProductVisualProps) {
   if (imageUrl) {
+    // Fills the tile, so every card looks the same. The product page shows photos whole.
     return (
-      <div
-        className={cn(
-          'flex items-center justify-center overflow-hidden bg-white',
-          className,
-        )}
-      >
-        <ProductImage src={imageUrl} alt="" className="size-full" />
+      <div className={cn('overflow-hidden rounded-3xl bg-tile', className)}>
+        <ProductImage
+          src={imageUrl}
+          alt=""
+          className="size-full object-cover"
+        />
       </div>
     );
   }
 
-  const drawing = drawProduct(productSlug, getSwatchColour(colour ?? 'Grey'));
+  const swatch = getSwatchColour(colour ?? 'Grey');
+  const drawing = drawProduct(productSlug, swatch);
+  // The tile takes a light tint of the product's own colour.
+  const tile =
+    colour === undefined || isOnStage
+      ? undefined
+      : `color-mix(in oklab, ${swatch} 20%, var(--es-tile))`;
 
   return (
     <div
       aria-hidden="true"
+      style={{ backgroundColor: tile }}
       className={cn(
-        // Always light, also in the dark theme, as product photos would be.
-        'flex items-center justify-center overflow-hidden bg-linear-to-b from-slate-50 to-slate-200/70',
+        'flex items-center justify-center overflow-hidden',
+        !isOnStage && 'bg-tile',
         className,
       )}
     >
       {drawing === null ? (
-        <Package className="size-1/3 text-slate-500" strokeWidth={1.25} />
+        <Package className="size-1/3 text-neutral-500" strokeWidth={1.25} />
       ) : (
-        <svg viewBox="0 0 200 200" className="size-[84%]">
+        <svg
+          viewBox="0 0 200 200"
+          className={isOnStage ? 'size-full' : 'size-[78%]'}
+        >
           {drawing}
         </svg>
       )}
