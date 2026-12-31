@@ -10,15 +10,15 @@ export function CookwareStage() {
       aria-labelledby="cookware-heading"
       className="overflow-hidden bg-stage-yellow text-on-stage"
     >
-      <div className="page-width grid items-center gap-x-8 pt-12 md:grid-cols-2 md:py-0">
-        <div className="md:py-24">
+      <div className="page-width grid items-center grid-cols-[minmax(0,1fr)_38%] gap-x-4 py-5 md:grid-cols-2 md:py-0">
+        <div className="md:py-10">
           <h2 id="cookware-heading" className="text-5xl">
             Cookware that lasts
           </h2>
-          <p className="mt-5 max-w-sm text-lg">
+          <p className="mt-1.5 max-w-sm">
             Cast iron and triply steel for gas and induction.
           </p>
-          <Button asChild size="large" className="mt-8">
+          <Button asChild className="mt-4">
             <Link href={buildProductsHref({ category: 'cookware' })}>
               Shop cookware
             </Link>
@@ -27,7 +27,7 @@ export function CookwareStage() {
         <ProductVisual
           productSlug="pre-seasoned-cast-iron-kadhai"
           isOnStage
-          className="aspect-square w-full overflow-visible max-md:-my-6 md:-my-24 md:scale-115"
+          className="mx-auto aspect-square w-full overflow-visible md:-my-8 md:w-72"
         />
       </div>
     </section>

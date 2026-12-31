@@ -15,7 +15,7 @@ import { Sheet } from '../ui/sheet';
 import type { Department } from './department';
 
 const linkClass =
-  'flex min-h-11 items-center rounded-md px-3 transition-colors hover:bg-surface-sunken';
+  'flex min-h-control items-center rounded-md px-3 transition-colors hover:bg-surface-sunken';
 
 /** The departments on small screens, in a drawer from the left. */
 export function MobileMenu({ departments }: { departments: Department[] }) {

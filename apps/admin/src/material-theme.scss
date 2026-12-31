@@ -55,7 +55,10 @@ html {
   // Rounder shapes, as in the storefront.
   @include mat.form-field-overrides(
     (
-      outlined-container-shape: 1rem,
+      outlined-container-shape: 0.75rem,
+      container-height: 3rem,
+      container-vertical-padding: 0.75rem,
+      container-text-size: var(--es-text-base),
     )
   );
   @include mat.dialog-overrides(
@@ -82,6 +85,8 @@ html {
     (
       row-item-outline-color: var(--es-border),
       header-headline-color: var(--es-foreground-muted),
+      header-container-height: 2.5rem,
+      row-item-container-height: 2.75rem,
       background-color: transparent,
     )
   );
@@ -92,7 +97,7 @@ html {
     )
   );
 
-  // 44px touch targets. Material's own buttons are 40px tall.
+  // 44px for fingers and 36px for a mouse. Material's own buttons are always 40px tall.
   @include mat.button-overrides(
     (
       filled-container-height: var(--es-target-min),

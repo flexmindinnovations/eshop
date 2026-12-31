@@ -29,7 +29,7 @@ export function ProductVisual({
   if (imageUrl) {
     // Fills the tile, so every card looks the same. The product page shows photos whole.
     return (
-      <div className={cn('overflow-hidden rounded-3xl bg-tile', className)}>
+      <div className={cn('overflow-hidden rounded-xl bg-tile', className)}>
         <ProductImage
           src={imageUrl}
           alt=""
@@ -62,7 +62,7 @@ export function ProductVisual({
       ) : (
         <svg
           viewBox="0 0 200 200"
-          className={isOnStage ? 'size-full' : 'size-[78%]'}
+          className={isOnStage ? 'size-full' : 'size-[84%]'}
         >
           {drawing}
         </svg>

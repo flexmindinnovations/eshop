@@ -21,7 +21,7 @@ import { ProductForm } from './product-form';
       prices.
     </p>
     <div
-      class="max-w-3xl rounded-3xl border border-border bg-surface-raised p-6"
+      class="max-w-3xl rounded-xl border border-border bg-surface-raised p-5"
     >
       <admin-product-form [save]="create" />
     </div>

@@ -3,7 +3,7 @@ import { buildProductsHref } from '../catalog/product-filters';
 import type { Department } from '../layout/department';
 import { Link } from '../ui/link';
 
-/** Large picture links to every subcategory. */
+/** Picture links to every subcategory, in one row on wide screens. */
 export function CategoryTiles({ departments }: { departments: Department[] }) {
   const subcategories = departments.flatMap(
     (department) => department.subcategories,
@@ -14,23 +14,21 @@ export function CategoryTiles({ departments }: { departments: Department[] }) {
 
   return (
     <nav aria-labelledby="categories-heading">
-      <h2 id="categories-heading" className="mb-8 text-4xl">
+      <h2 id="categories-heading" className="mb-3 text-3xl">
         Shop by category
       </h2>
-      <ul className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+      <ul className="grid grid-cols-4 gap-x-2 gap-y-3 sm:gap-x-4 lg:grid-cols-8">
         {subcategories.map((category) => (
           <li key={category.slug}>
             <Link
               href={buildProductsHref({ category: category.slug })}
-              className="group relative block overflow-hidden rounded-3xl text-on-stage"
+              className="group block rounded-xl text-center text-xs font-medium sm:text-base"
             >
               <CategoryVisual
                 categorySlug={category.slug}
-                className="aspect-[4/5] w-full items-end pb-[6%] *:transition-transform *:duration-slow *:ease-standard group-hover:*:scale-106 sm:aspect-square sm:pb-[2%]"
+                className="mb-1.5 aspect-square w-full rounded-xl *:transition-transform *:duration-slow *:ease-standard group-hover:*:scale-106 sm:aspect-4/3"
               />
-              <span className="absolute top-4 left-4 font-heading text-lg font-semibold tracking-tight [word-spacing:0.06em] sm:top-6 sm:left-6 sm:text-2xl">
-                {category.name}
-              </span>
+              {category.name}
             </Link>
           </li>
         ))}

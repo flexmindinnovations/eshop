@@ -16,8 +16,8 @@ import { Button } from '../../ui/button';
 import { PageTransition } from '../../ui/page-transition';
 import { Link } from '../../ui/link';
 
-// Fills whole rows with two, three or four cards.
-const PAGE_SIZE = 12;
+// Fills whole rows with two, four or five cards.
+const PAGE_SIZE = 20;
 
 interface ProductsPageProps {
   searchParams: Promise<SearchParams>;
@@ -75,16 +75,14 @@ export default async function ProductsPage({
 
   return (
     <PageTransition>
-      <div className="page-width pt-4 pb-section">
+      <div className="page-width pt-2 pb-section">
         <Breadcrumbs trail={getCategoryTrail(categories, filters.category)} />
-        <div className="mt-4 mb-10">
-          <h1 className="text-5xl break-words">
+        <div className="mt-1 mb-4">
+          <h1 className="text-4xl break-words">
             {getHeading(filters, category)}
           </h1>
           {category !== undefined && (
-            <p className="mt-3 text-lg text-foreground-muted">
-              {category.description}
-            </p>
+            <p className="mt-1 text-foreground-muted">{category.description}</p>
           )}
         </div>
         <ProductBrowser
@@ -121,7 +119,7 @@ function NoProducts({
   const isPastLastPage = total > 0;
 
   return (
-    <div className="px-6 py-16 text-center">
+    <div className="px-6 py-12 text-center">
       <h2 className="text-xl">
         {isPastLastPage
           ? 'There are no products on this page'

@@ -2,6 +2,7 @@
 
 import { Heart } from 'lucide-react';
 import { ProductGrid } from '../catalog/product-card';
+import { cn } from '../core/cn';
 import { useBrowserStore } from '../core/browser-store';
 import { useIsHydrated } from '../core/use-is-hydrated';
 import { Alert } from '../ui/alert';
@@ -10,6 +11,9 @@ import { Card } from '../ui/card';
 import { Link } from '../ui/link';
 import { wishlistStore } from './saved-products';
 import { useSavedProducts } from './use-saved-products';
+
+/** No filters sit beside this grid, so it has room for one more column. */
+const WISHLIST_COLUMNS = 'md:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6';
 
 export function WishlistView() {
   const isHydrated = useIsHydrated();
@@ -28,7 +32,7 @@ export function WishlistView() {
   }
   if (products.length === 0) {
     return (
-      <Card className="flex flex-col items-center gap-4 py-16 text-center">
+      <Card className="flex flex-col items-center gap-4 py-12 text-center">
         <Heart aria-hidden="true" className="size-12" strokeWidth={1.25} />
         <h2 className="text-xl">Nothing saved yet</h2>
         <p className="text-foreground-muted">
@@ -40,7 +44,7 @@ export function WishlistView() {
       </Card>
     );
   }
-  return <ProductGrid products={products} />;
+  return <ProductGrid products={products} className={WISHLIST_COLUMNS} />;
 }
 
 /** Grey tiles in the place of the cards, so the page keeps its shape while they load. */
@@ -50,12 +54,15 @@ function WishlistPlaceholder({ count }: { count: number }) {
       <span className="sr-only">Loading your wishlist</span>
       <ul
         aria-hidden="true"
-        className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 sm:gap-y-12 md:grid-cols-3 2xl:grid-cols-4"
+        className={cn(
+          'grid grid-cols-2 gap-x-2 gap-y-5 sm:gap-x-4 sm:gap-y-6',
+          WISHLIST_COLUMNS,
+        )}
       >
         {Array.from({ length: count }, (_, index) => (
           <li
             key={index}
-            className="aspect-[4/5] animate-pulse rounded-3xl bg-surface-sunken"
+            className="aspect-square animate-pulse rounded-xl bg-surface-sunken"
           />
         ))}
       </ul>

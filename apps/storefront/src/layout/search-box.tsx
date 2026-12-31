@@ -23,7 +23,7 @@ import type { Department } from './department';
 const TYPING_PAUSE_MS = 200;
 
 const suggestionClass =
-  'flex min-h-11 cursor-pointer items-center gap-3 rounded-2xl px-3 py-2 data-[selected=true]:bg-primary-subtle data-[selected=true]:text-on-primary-subtle';
+  'flex min-h-control cursor-pointer items-center gap-3 rounded-xl px-3 py-1.5 data-[selected=true]:bg-primary-subtle data-[selected=true]:text-on-primary-subtle';
 
 /** Product search. Suggests products while typing, and searching in one department only. */
 export function SearchBox({ departments }: { departments: Department[] }) {
@@ -106,7 +106,7 @@ export function SearchBox({ departments }: { departments: Department[] }) {
         }
       }}
     >
-      <div className="flex h-11 items-center rounded-full bg-surface-sunken outline-offset-2 has-[input:focus-visible]:outline-2">
+      <div className="flex h-control items-center rounded-full bg-surface-sunken outline-offset-2 has-[input:focus-visible]:outline-2">
         <Button
           variant="ghost"
           size="icon"
@@ -127,14 +127,14 @@ export function SearchBox({ departments }: { departments: Department[] }) {
           enterKeyHint="search"
           aria-expanded={isListVisible}
           placeholder="Search for products and brands"
-          className="h-full min-w-0 flex-1 rounded-full bg-transparent pr-4 pl-1 focus-visible:shadow-none focus-visible:outline-none placeholder:text-foreground-muted"
+          className="h-full min-w-0 flex-1 rounded-full bg-transparent pr-4 pl-1 pointer-coarse:text-lg focus-visible:shadow-none focus-visible:outline-none placeholder:text-foreground-muted"
         />
       </div>
 
       <Command.List
         label="Suggestions"
         hidden={!isListVisible}
-        className="absolute inset-x-0 top-full z-50 mt-2 max-h-[70dvh] overflow-y-auto rounded-3xl border border-border bg-surface-raised p-2 text-foreground shadow-xl"
+        className="absolute inset-x-0 top-full z-50 mt-2 max-h-[70dvh] overflow-y-auto rounded-2xl border border-border bg-surface-raised p-2 text-foreground shadow-xl"
       >
         {/* First, so that Enter searches for the text as typed. */}
         <Command.Item
@@ -156,7 +156,7 @@ export function SearchBox({ departments }: { departments: Department[] }) {
               productSlug={product.slug}
               imageUrl={product.image_url}
               colour={product.colours[0]}
-              className="size-12 shrink-0 rounded-xl"
+              className="size-10 shrink-0 rounded-lg"
             />
             <span className="min-w-0 flex-1 truncate">{product.name}</span>
             <ProductPrice

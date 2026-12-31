@@ -37,17 +37,17 @@ export function HeroStage({ scenes }: { scenes: HeroSceneWithProduct[] }) {
         />
       ))}
 
-      <div className="page-width relative grid gap-y-4 pt-10 pb-8 md:min-h-[min(46rem,calc(100dvh-5rem))] md:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] md:grid-rows-[1fr_auto] md:gap-x-8 md:py-12">
+      <div className="page-width relative grid grid-cols-[minmax(0,1fr)_38%] items-center gap-x-3 gap-y-3 py-5 md:min-h-80 md:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] md:grid-rows-[1fr_auto] md:gap-x-8 md:py-6">
         <div className="self-center">
           <h1 className="text-6xl">Good things for every day</h1>
-          <div className="mt-8 flex flex-wrap items-center gap-x-4 gap-y-2">
+          <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2">
             <Button asChild size="large">
               <Link href="/products">Shop all products</Link>
             </Button>
             <Button
               asChild
               variant="link"
-              className="text-on-stage decoration-current"
+              className="text-on-stage decoration-current max-md:px-0"
             >
               <Link href={buildProductsHref({ onSale: true })}>See offers</Link>
             </Button>
@@ -56,7 +56,7 @@ export function HeroStage({ scenes }: { scenes: HeroSceneWithProduct[] }) {
 
         <div
           aria-hidden="true"
-          className="relative mx-auto aspect-square w-full max-w-xs md:row-span-2 md:max-w-2xl md:self-center"
+          className="relative mx-auto aspect-square w-full md:row-span-2 md:max-w-72 md:self-center"
         >
           {scenes.map((scene, index) => (
             <ProductVisual
@@ -76,7 +76,7 @@ export function HeroStage({ scenes }: { scenes: HeroSceneWithProduct[] }) {
         </div>
 
         {selected !== undefined && (
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-4 self-end">
+          <div className="flex flex-wrap items-center col-span-full gap-x-4 gap-y-2 self-end md:col-span-1">
             <div
               role="group"
               aria-label="Featured products"
@@ -88,7 +88,7 @@ export function HeroStage({ scenes }: { scenes: HeroSceneWithProduct[] }) {
                   type="button"
                   aria-label={`Show ${scene.product.name}`}
                   aria-pressed={index === selectedIndex}
-                  className="size-14 cursor-pointer overflow-hidden rounded-full border-2 border-transparent bg-white/50 transition-colors hover:bg-white/80 aria-pressed:border-on-stage aria-pressed:bg-white/80"
+                  className="size-11 cursor-pointer overflow-hidden rounded-full border-2 border-transparent bg-white/50 transition-colors hover:bg-white/80 aria-pressed:border-on-stage aria-pressed:bg-white/80"
                   onClick={() => setSelectedIndex(index)}
                 >
                   <ProductVisual
@@ -103,7 +103,7 @@ export function HeroStage({ scenes }: { scenes: HeroSceneWithProduct[] }) {
             </div>
             <Link
               href={`/products/${selected.product.slug}`}
-              className="group flex min-h-14 items-center gap-4 rounded-xl"
+              className="group flex min-h-11 items-center gap-3 rounded-lg"
             >
               <span>
                 <span className="block font-medium group-hover:underline">

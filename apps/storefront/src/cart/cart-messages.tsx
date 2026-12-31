@@ -5,7 +5,7 @@ import { Link } from '../ui/link';
 
 export function EmptyCart({ onBrowse }: { onBrowse?: () => void }) {
   return (
-    <div className="flex flex-col items-center gap-4 py-16 text-center">
+    <div className="flex flex-col items-center gap-4 py-12 text-center">
       <ShoppingBag aria-hidden="true" className="size-12" strokeWidth={1.25} />
       <p>Your cart is empty.</p>
       <Button asChild>

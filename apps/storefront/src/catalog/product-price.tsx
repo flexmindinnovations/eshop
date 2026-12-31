@@ -33,7 +33,7 @@ export function ProductPrice({
 
   return (
     <p className="price flex flex-wrap items-baseline gap-x-2">
-      <span className={cn('font-semibold', isLarge ? 'text-3xl' : 'text-base')}>
+      <span className={cn('font-semibold', isLarge ? 'text-4xl' : 'text-lg')}>
         {isLowest && <span className="text-sm font-normal">From </span>}
         {formatPrice(pricePaise)}
       </span>
@@ -41,7 +41,7 @@ export function ProductPrice({
         <span
           className={cn(
             'text-foreground-muted',
-            isLarge ? 'text-base' : 'text-sm',
+            isLarge ? 'text-lg' : 'text-xs',
           )}
         >
           <span className="sr-only">Earlier price </span>
@@ -52,7 +52,7 @@ export function ProductPrice({
         <span
           className={cn(
             'font-medium text-offer',
-            isLarge ? 'text-base' : 'text-sm',
+            isLarge ? 'text-lg' : 'text-xs',
           )}
         >
           {discount}% off

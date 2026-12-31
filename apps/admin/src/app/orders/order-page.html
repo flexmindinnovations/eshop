@@ -9,7 +9,7 @@
 <admin-error-notice [message]="errorMessage(error)" />
 } @else if (order.hasValue()) { @let details = order.value();
 
-<div class="mb-6 flex flex-wrap items-center gap-4">
+<div class="mb-4 flex flex-wrap items-center gap-4">
   <h1 class="text-4xl">Order #{{ details.order_number }}</h1>
   <admin-status-badge
     [label]="statuses[details.status].label"
@@ -56,7 +56,7 @@
 <div class="grid gap-6 lg:grid-cols-3">
   <section
     aria-labelledby="items-heading"
-    class="rounded-3xl border border-border bg-surface-raised p-6 lg:col-span-2"
+    class="rounded-xl border border-border bg-surface-raised p-5 lg:col-span-2"
   >
     <h2 id="items-heading" class="mb-4 text-xl">Items</h2>
     <ul class="divide-y divide-border">
@@ -107,7 +107,7 @@
   <div class="grid content-start gap-6">
     <section
       aria-labelledby="customer-heading"
-      class="rounded-3xl border border-border bg-surface-raised p-6"
+      class="rounded-xl border border-border bg-surface-raised p-5"
     >
       <h2 id="customer-heading" class="mb-4 text-xl">Customer</h2>
       <p class="break-words">{{ details.customer_email }}</p>
@@ -127,7 +127,7 @@
 
     <section
       aria-labelledby="payments-heading"
-      class="rounded-3xl border border-border bg-surface-raised p-6"
+      class="rounded-xl border border-border bg-surface-raised p-5"
     >
       <h2 id="payments-heading" class="mb-4 text-xl">Payments</h2>
       <ul class="grid gap-4">

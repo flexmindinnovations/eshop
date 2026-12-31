@@ -17,7 +17,7 @@ interface HeaderProps {
 export function Header({ departments }: HeaderProps) {
   return (
     <header className="[view-transition-name:site-header] glass-strong sticky top-0 z-40 border-x-0 border-t-0 border-b-border shadow-none">
-      <div className="page-width flex flex-wrap items-center gap-x-2 py-3 md:flex-nowrap lg:gap-x-6">
+      <div className="page-width flex flex-wrap items-center gap-x-2 py-2 md:flex-nowrap lg:gap-x-5">
         <div className="-ml-3 lg:hidden">
           <MobileMenu departments={departments} />
         </div>
@@ -32,7 +32,7 @@ export function Header({ departments }: HeaderProps) {
             <DepartmentMenu departments={departments} />
           </div>
         )}
-        <div className="order-last mt-2 w-full min-w-0 md:order-none md:mt-0 md:ml-auto md:max-w-md md:flex-1">
+        <div className="order-last mt-1 w-full min-w-0 md:order-none md:mt-0 md:ml-auto md:max-w-2xl md:flex-1">
           <SearchBox departments={departments} />
         </div>
         <div className="-mr-3 ml-auto flex items-center md:ml-0">

@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: 'Your cart' };
 export default function CartPage() {
   return (
     <PageTransition>
-      <div className="page-width space-y-section pt-4 pb-section">
+      <div className="page-width space-y-section pt-2 pb-section">
         <div>
           <Breadcrumbs
             trail={[

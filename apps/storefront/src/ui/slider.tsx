@@ -22,7 +22,7 @@ export function Slider({
     <SliderPrimitive.Root
       value={value}
       className={cn(
-        'relative flex h-11 w-full touch-none items-center select-none',
+        'relative flex h-control w-full touch-none items-center select-none',
         className,
       )}
       {...props}

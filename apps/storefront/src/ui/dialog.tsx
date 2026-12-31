@@ -40,7 +40,7 @@ export function Dialog({
         <div className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center p-4">
           <DialogPrimitive.Content
             {...focusHandlers}
-            className="popover-motion pointer-events-auto relative max-h-full w-full max-w-md overflow-y-auto rounded-3xl bg-surface-raised p-6 sm:p-8 text-foreground shadow-2xl"
+            className="popover-motion pointer-events-auto relative max-h-full w-full max-w-md overflow-y-auto rounded-2xl bg-surface-raised p-5 sm:p-6 text-foreground shadow-2xl"
           >
             <DialogPrimitive.Title
               ref={titleRef}

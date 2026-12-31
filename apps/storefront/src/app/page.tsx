@@ -17,7 +17,7 @@ import { PageTransition } from '../ui/page-transition';
 
 const OFFER_COUNT = 12;
 // One row on a wide screen.
-const DEPARTMENT_PRODUCT_COUNT = 4;
+const DEPARTMENT_PRODUCT_COUNT = 6;
 
 export default async function HomePage() {
   const departments = groupByDepartment(await fetchCategories());
@@ -42,7 +42,7 @@ export default async function HomePage() {
   return (
     <PageTransition>
       <HeroStage scenes={matchScenesToProducts(HERO_SCENES, heroProducts)} />
-      <div className="page-width space-y-section py-section">
+      <div className="page-width space-y-section pt-5 pb-section">
         <CategoryTiles departments={departments} />
         <ProductShelf
           title="On offer now"

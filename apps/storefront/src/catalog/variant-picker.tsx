@@ -32,7 +32,7 @@ export function VariantPicker({
   onSelect,
 }: VariantPickerProps) {
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {getOptionGroups(variants).map((group) => (
         <OptionRadios
           key={group.name}
@@ -57,7 +57,7 @@ function OptionRadios({
 
   return (
     <div>
-      <p className="mb-3 text-foreground-muted">
+      <p className="mb-1.5 text-foreground-muted">
         <span id={labelId} className="font-medium text-foreground">
           {group.name}
         </span>{' '}
@@ -88,10 +88,10 @@ function OptionRadios({
                 value={value}
                 aria-label={label}
                 title={value}
-                className="flex size-12 cursor-pointer items-center justify-center rounded-full border-2 border-transparent transition-colors data-[state=checked]:border-primary"
+                className="flex size-11 cursor-pointer items-center justify-center rounded-full border-2 border-transparent transition-colors data-[state=checked]:border-primary"
               >
                 <span
-                  className="relative size-9 overflow-hidden rounded-full border border-border-strong"
+                  className="relative size-8 overflow-hidden rounded-full border border-border-strong"
                   style={{ backgroundColor: getSwatchColour(value) }}
                 >
                   {!canBuy && <StrikeLine />}

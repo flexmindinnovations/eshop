@@ -87,10 +87,10 @@
   --text-xl--line-height: var(--es-leading-snug);
   --text-2xl: var(--es-text-2xl);
   --text-2xl--line-height: var(--es-leading-snug);
-  --text-2xl--letter-spacing: -0.02em;
+  --text-2xl--letter-spacing: -0.015em;
   --text-3xl: var(--es-text-3xl);
   --text-3xl--line-height: var(--es-leading-snug);
-  --text-3xl--letter-spacing: -0.025em;
+  --text-3xl--letter-spacing: -0.02em;
   --text-4xl: var(--es-text-4xl);
   --text-4xl--line-height: var(--es-leading-tight);
   --text-4xl--letter-spacing: var(--es-tracking-heading);
@@ -104,6 +104,7 @@
   /* Spacing: p-4, gap-6, px-gutter, py-section */
   --spacing: var(--es-space-unit);
   --spacing-gutter: var(--es-space-gutter);
+  --spacing-control: var(--es-target-min);
   --spacing-section: var(--es-space-section);
 
   /* Motion: duration-fast, ease-standard */

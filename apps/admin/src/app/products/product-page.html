@@ -9,7 +9,7 @@
 <admin-error-notice [message]="errorMessage(error)" />
 } @else if (product.hasValue()) { @let details = product.value();
 
-<div class="mb-6 flex flex-wrap items-center gap-4">
+<div class="mb-4 flex flex-wrap items-center gap-4">
   <h1 class="text-4xl">{{ details.name }}</h1>
   <admin-status-badge
     [label]="statuses[details.status].label"
@@ -35,9 +35,9 @@
 
   <section
     aria-labelledby="variants-heading"
-    class="overflow-hidden rounded-3xl border border-border bg-surface-raised"
+    class="overflow-hidden rounded-xl border border-border bg-surface-raised"
   >
-    <div class="flex flex-wrap items-center justify-between gap-4 p-6">
+    <div class="flex flex-wrap items-center justify-between gap-4 p-5">
       <h2 id="variants-heading" class="text-xl">Variants</h2>
       @if (auth.isAdmin()) {
       <button matButton="outlined" type="button" (click)="editVariant(null)">
@@ -137,7 +137,7 @@
 
   <section
     aria-labelledby="details-heading"
-    class="rounded-3xl border border-border bg-surface-raised p-6"
+    class="rounded-xl border border-border bg-surface-raised p-5"
   >
     <h2 id="details-heading" class="mb-6 text-xl">Details</h2>
     <admin-product-form
