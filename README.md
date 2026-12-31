@@ -41,6 +41,7 @@ pnpm dev
 | `pnpm test`                               | Vitest for TypeScript, Pytest for Python                                |
 | `pnpm openapi-types`                      | Exports the API schema and regenerates the types in `libs/shared-types` |
 | `pnpm format` / `format:check`            | Prettier                                                                |
+| `pnpm check:images`                       | Fails when a picture in the repository is not WebP                      |
 | `pnpm db:migrate`                         | Brings the database tables up to date                                   |
 | `pnpm db:seed`                            | Runs the migrations, then adds any missing sample products              |
 | `pnpm infra:up` / `:down` / `:logs`       | Controls PostgreSQL, Redis, Meilisearch and Mailpit                     |
@@ -133,7 +134,8 @@ Open a product in the admin portal to upload, describe, sort and delete them. A 
 The first one is the main picture in lists, search and the cart.
 
 - Photos: JPEG, PNG, WebP or AVIF, up to 20 MB. The API stores them as WebP in two sizes, without
-  hidden data such as the place where they were taken.
+  hidden data such as the place where they were taken. Shoppers only ever get WebP.
+- Pictures added to the code must be WebP too. CI checks it. Drawings can be SVG.
 - The product page shows them in a carousel at 6:5. Other shapes fit inside it, with a grey edge.
 - Videos: MP4 or WebM, up to 200 MB. They are stored as they are, so hidden data stays in them.
   Use H.264 for MP4, because not every browser plays H.265. The portal takes a still picture from each video.
