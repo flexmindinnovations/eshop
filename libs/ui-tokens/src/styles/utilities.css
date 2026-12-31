@@ -1,0 +1,92 @@
+/* Custom Tailwind utilities. They work with variants, such as md:glass. */
+
+/*
+ * Frosted glass, 75% opaque. It resets the text colours inside it to ones that
+ * stay readable over any photo or gradient.
+ */
+@utility glass {
+  --es-foreground: var(--es-glass-foreground);
+  --es-foreground-muted: var(--es-glass-foreground-muted);
+  --es-link: var(--es-glass-link);
+  --es-border-strong: var(--es-glass-border-strong);
+
+  color: var(--es-glass-foreground);
+  background-color: var(--es-glass-surface);
+  border: 1px solid var(--es-glass-border);
+  box-shadow: var(--es-glass-shadow);
+  backdrop-filter: blur(var(--es-glass-blur));
+}
+
+/* The same glass at 85%, for sticky headers, menus and dense text. */
+@utility glass-strong {
+  --es-foreground: var(--es-glass-foreground);
+  --es-foreground-muted: var(--es-glass-foreground-muted);
+  --es-link: var(--es-glass-link);
+  --es-border-strong: var(--es-glass-border-strong);
+
+  color: var(--es-glass-foreground);
+  background-color: var(--es-glass-surface-strong);
+  border: 1px solid var(--es-glass-border);
+  box-shadow: var(--es-glass-shadow);
+  backdrop-filter: blur(var(--es-glass-blur));
+}
+
+/*
+ * The look of glass without the blur. Use it for anything that moves or repeats, such as
+ * cards, and over plain gradients, where a blur cannot be seen. Blur is costly: the browser
+ * works it out again for each frame in which something behind it changes.
+ */
+@utility glass-flat {
+  --es-foreground: var(--es-glass-foreground);
+  --es-foreground-muted: var(--es-glass-foreground-muted);
+  --es-link: var(--es-glass-link);
+  --es-border-strong: var(--es-glass-border-strong);
+
+  color: var(--es-glass-foreground);
+  background-color: var(--es-glass-surface);
+  border: 1px solid var(--es-glass-border);
+  box-shadow: var(--es-glass-shadow);
+}
+
+/* Soft page background. Use the normal text colours on it. */
+@utility mesh-soft {
+  background-color: var(--es-mesh-soft-base);
+  background-image: var(--es-mesh-soft);
+}
+
+/* Bold backgrounds for heroes and offers. Use text-on-mesh and text-on-mesh-muted. */
+@utility mesh-brand {
+  color: var(--es-on-mesh);
+  background-color: var(--es-mesh-brand-base);
+  background-image: var(--es-mesh-brand);
+}
+
+@utility mesh-accent {
+  color: var(--es-on-mesh);
+  background-color: var(--es-mesh-accent-base);
+  background-image: var(--es-mesh-accent);
+}
+
+/*
+ * Every element already gets this ring by default. Add the class to an element
+ * that also has a shadow utility, which would otherwise hide the ring's gap.
+ */
+@utility focus-ring {
+  &:focus-visible {
+    outline: var(--es-focus-width) solid var(--es-focus);
+    outline-offset: var(--es-focus-offset);
+    box-shadow: 0 0 0 var(--es-focus-offset) var(--es-focus-gap);
+  }
+}
+
+/* At least 44 x 44px, for buttons, icon buttons and inputs. */
+@utility tap-target {
+  min-width: var(--es-target-min);
+  min-height: var(--es-target-min);
+}
+
+/* Prices and totals: digits of equal width, so columns line up. */
+@utility price {
+  font-family: var(--es-font-body);
+  font-variant-numeric: tabular-nums lining-nums;
+}

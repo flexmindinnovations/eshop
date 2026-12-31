@@ -4,6 +4,7 @@
   "sourceRoot": "apps/storefront/src",
   "projectType": "application",
   "tags": ["scope:storefront", "type:app"],
+  "implicitDependencies": ["ui-tokens"],
   "// targets": "to see all targets run: nx show project storefront --web",
   "targets": {}
 }

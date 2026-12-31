@@ -1,0 +1,126 @@
+<h1 class="mb-6 text-3xl">Inventory</h1>
+
+<admin-list-filters
+  searchLabel="Search by product or SKU"
+  [searchText]="q()"
+  filterLabel="Stock level"
+  filterName="level"
+  [filterValue]="level()"
+  [filterOptions]="levelOptions"
+  (changed)="applyFilters($event)"
+/>
+
+@if (inventory.error(); as error) {
+<admin-error-notice [message]="errorMessage(error)" />
+} @else if (list(); as list) {
+<div
+  class="overflow-hidden rounded-xl border border-border bg-surface-raised"
+  [attr.aria-busy]="inventory.isLoading()"
+>
+  <div class="h-1">
+    @if (inventory.isLoading()) {
+    <mat-progress-bar mode="indeterminate" aria-label="Loading inventory" />
+    }
+  </div>
+  <div
+    class="overflow-x-auto"
+    role="region"
+    aria-label="Inventory table"
+    tabindex="0"
+  >
+    <table mat-table [dataSource]="list.items" class="w-full min-w-4xl!">
+      <ng-container matColumnDef="product">
+        <th mat-header-cell *matHeaderCellDef>Product</th>
+        <td mat-cell *matCellDef="let row">
+          <a
+            [routerLink]="['/products', row.product_id]"
+            class="tap-target inline-flex items-center font-semibold text-link underline"
+            >{{ row.product_name }}</a
+          >
+          <span class="block pb-2 text-foreground-muted"
+            >{{ row.variant_name }}</span
+          >
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="sku">
+        <th mat-header-cell *matHeaderCellDef>SKU</th>
+        <td mat-cell *matCellDef="let row">{{ row.sku }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="level">
+        <th mat-header-cell *matHeaderCellDef>Level</th>
+        <td mat-cell *matCellDef="let row">
+          @switch (row.level) { @case ('out') {
+          <admin-status-badge label="Out of stock" tone="danger" />
+          } @case ('low') {
+          <admin-status-badge label="Low" tone="warning" />
+          } @default {
+          <admin-status-badge label="In stock" tone="success" />
+          } }
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="onHand">
+        <th mat-header-cell *matHeaderCellDef class="text-right!">
+          In warehouse
+        </th>
+        <td mat-cell *matCellDef="let row" class="text-right!">
+          {{ row.quantity_on_hand }}
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="reserved">
+        <th mat-header-cell *matHeaderCellDef class="text-right!">
+          Held for orders
+        </th>
+        <td mat-cell *matCellDef="let row" class="text-right!">
+          {{ row.quantity_reserved }}
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="available">
+        <th mat-header-cell *matHeaderCellDef class="text-right!">Available</th>
+        <td mat-cell *matCellDef="let row" class="text-right! font-bold!">
+          {{ row.available_quantity }}
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef>
+          <span class="sr-only">Actions</span>
+        </th>
+        <td mat-cell *matCellDef="let row" class="text-right!">
+          <button
+            matButton
+            type="button"
+            [attr.aria-label]="'Adjust stock of ' + row.sku"
+            (click)="adjustStock(row)"
+          >
+            Adjust
+          </button>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="columns"></tr>
+      <tr mat-row *matRowDef="let row; columns: columns"></tr>
+      <tr *matNoDataRow>
+        <td [attr.colspan]="columns.length" class="p-8 text-center">
+          Nothing found.
+        </td>
+      </tr>
+    </table>
+  </div>
+
+  <mat-paginator
+    aria-label="Pages of inventory"
+    [length]="list.total"
+    [pageIndex]="list.page - 1"
+    [pageSize]="pageSize"
+    [hidePageSize]="true"
+    (page)="changePage($event)"
+  />
+</div>
+} @else {
+<mat-progress-bar mode="indeterminate" aria-label="Loading inventory" />
+}

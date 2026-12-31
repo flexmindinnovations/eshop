@@ -4,14 +4,18 @@ version = "0.0.0"
 description = "eShop backend API"
 requires-python = ">=3.12"
 dependencies = [
+  "alembic>=1.20.1",
+  "asyncpg>=0.32.0",
   "fastapi",
+  "httpx2>=2.18.4",
+  "pydantic[email]",
   "pydantic-settings",
+  "sqlalchemy[asyncio]>=2.0.40,<2.1",
   "uvicorn[standard]",
 ]
 
 [dependency-groups]
 dev = [
-  "httpx2>=2.18.4",
   "pytest",
   "ruff",
 ]
@@ -32,3 +36,7 @@ target-version = "py312"
 [tool.ruff.lint]
 # pycodestyle, pyflakes, import sorting, pyupgrade, common bugs, blocking calls in async code
 select = ["E", "F", "I", "UP", "B", "ASYNC"]
+
+[tool.ruff.lint.per-file-ignores]
+# Alembic writes long SQL strings on one line, which the formatter cannot wrap.
+"migrations/versions/*" = ["E501"]

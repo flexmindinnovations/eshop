@@ -13,6 +13,14 @@
         "command": "uv run uvicorn app.main:app --reload --host 127.0.0.1 --port 8000"
       }
     },
+    "worker": {
+      "executor": "nx:run-commands",
+      "continuous": true,
+      "options": {
+        "cwd": "apps/api",
+        "command": "uv run python -m app.outbox.worker"
+      }
+    },
     "lint": {
       "executor": "nx:run-commands",
       "cache": true,
@@ -25,11 +33,25 @@
     },
     "test": {
       "executor": "nx:run-commands",
-      "cache": true,
-      "inputs": ["default"],
+      "cache": false,
       "options": {
         "cwd": "apps/api",
         "command": "uv run pytest"
+      }
+    },
+    "db-migrate": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "apps/api",
+        "command": "uv run alembic upgrade head"
+      }
+    },
+    "db-seed": {
+      "executor": "nx:run-commands",
+      "dependsOn": ["db-migrate"],
+      "options": {
+        "cwd": "apps/api",
+        "command": "uv run python -m scripts.seed"
       }
     },
     "openapi": {

@@ -1,1 +1,4 @@
-/* You can add global styles to this file, and also import other style files */
+@import '../../../libs/ui-tokens/src/styles/tailwind-preset.css';
+
+/* Folder that Tailwind scans for class names: apps/admin/src */
+@source '.';

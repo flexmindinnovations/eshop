@@ -1,0 +1,72 @@
+'use client';
+
+import Link from 'next/link';
+import { useRef, useState } from 'react';
+import { formatPrice } from '@eshop/utils';
+import { Button } from '../ui/button';
+import { Sheet } from '../ui/sheet';
+import { CartLines } from './cart-line';
+import { CartLoadError, EmptyCart } from './cart-messages';
+import { useCart } from './cart-provider';
+import { getCartTotals } from './cart-rows';
+import { useCartRows } from './use-cart-rows';
+
+export function CartDrawer() {
+  const { lines, isOpen, closeCart, removeFromCart } = useCart();
+  const { rows, hasFailed, retry } = useCartRows(lines, isOpen);
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  const [announcement, setAnnouncement] = useState('');
+
+  const isLoading = rows.some((row) => row.status === 'loading');
+
+  function handleRemove(variantId: string, name: string) {
+    removeFromCart(variantId);
+    setAnnouncement(`${name} removed from your cart`);
+    // The pressed button is gone, so give focus a new place.
+    titleRef.current?.focus();
+  }
+
+  return (
+    <Sheet
+      isOpen={isOpen}
+      onClose={closeCart}
+      title="Your cart"
+      side="right"
+      titleRef={titleRef}
+      footer={
+        rows.length > 0 ? (
+          <>
+            <div className="flex items-baseline justify-between">
+              <span className="font-semibold">Subtotal</span>
+              <span className="price text-xl font-bold">
+                {isLoading
+                  ? '…'
+                  : formatPrice(getCartTotals(rows).subtotalPaise)}
+              </span>
+            </div>
+            <p className="mt-1 mb-3 text-sm text-foreground-muted">
+              Includes GST
+            </p>
+            <Button asChild size="large" className="w-full">
+              <Link href="/cart" onClick={closeCart}>
+                View cart
+              </Link>
+            </Button>
+          </>
+        ) : undefined
+      }
+    >
+      <p role="status" className="sr-only">
+        {announcement}
+      </p>
+      {hasFailed && <CartLoadError onRetry={retry} />}
+      {rows.length === 0 && <EmptyCart onBrowse={closeCart} />}
+      <CartLines
+        rows={rows}
+        hasFailed={hasFailed}
+        onRemove={handleRemove}
+        onNavigate={closeCart}
+      />
+    </Sheet>
+  );
+}

@@ -1,1 +1,110 @@
-/* Global storefront styles. */
+@import '../../../../libs/ui-tokens/src/styles/tailwind-preset.css';
+
+/* Folder that Tailwind scans for class names: apps/storefront/src */
+@source '..';
+
+/*
+ * Entrances and exits for the components in src/ui. Only transform and opacity move.
+ * Exits need keyframes with their own name: Radix keeps a closing panel on the page only
+ * when it sees the animation name change.
+ */
+@theme {
+  --animate-fade-in: fade-in 200ms ease-out both;
+  --animate-fade-out: fade-out 200ms ease-in both;
+  --animate-slide-in-right: slide-from-right 280ms cubic-bezier(0.2, 0, 0, 1)
+    both;
+  --animate-slide-out-right: slide-to-right 200ms cubic-bezier(0.3, 0, 1, 1)
+    both;
+  --animate-slide-in-left: slide-from-left 280ms cubic-bezier(0.2, 0, 0, 1) both;
+  --animate-slide-out-left: slide-to-left 200ms cubic-bezier(0.3, 0, 1, 1) both;
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes fade-out {
+    to {
+      opacity: 0;
+    }
+  }
+  @keyframes slide-from-right {
+    from {
+      transform: translateX(100%);
+    }
+  }
+  @keyframes slide-to-right {
+    to {
+      transform: translateX(100%);
+    }
+  }
+  @keyframes slide-to-left {
+    to {
+      transform: translateX(-100%);
+    }
+  }
+  @keyframes slide-from-left {
+    from {
+      transform: translateX(-100%);
+    }
+  }
+}
+
+@keyframes popover-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+}
+
+@keyframes popover-out {
+  to {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+}
+
+/* Menus, lists and dialogs: a short fade with a slight rise. */
+@utility popover-motion {
+  &[data-state='open'] {
+    animation: popover-in 150ms ease-out both;
+  }
+  &[data-state='closed'] {
+    animation: popover-out 100ms ease-in both;
+  }
+}
+
+/* The same width and side padding for every page. */
+@utility page-width {
+  width: 100%;
+  max-width: 90rem;
+  margin-inline: auto;
+  padding-inline: var(--es-space-gutter);
+}
+
+@layer base {
+  html {
+    /* Keeps anchors and focused elements clear of the sticky header. */
+    scroll-padding-top: 9rem;
+  }
+
+  body {
+    background-color: var(--es-surface-sunken);
+  }
+}
+
+/*
+ * Opening a drawer or dialog makes Radix change two inherited values on <body>, and the
+ * browser then restyles every element on the page before the drawer can move. These two
+ * rules stop both values at <body>. The overlay still blocks clicks on the page.
+ */
+@property --removed-body-scroll-bar-size {
+  syntax: '*';
+  inherits: false;
+}
+
+/* Not while a select list is open: it has no overlay, so the page must ignore clicks. */
+body:not(:has(> [data-radix-popper-content-wrapper]))
+  > :is(header, main, footer) {
+  pointer-events: auto;
+}

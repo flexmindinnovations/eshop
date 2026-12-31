@@ -5,3 +5,43 @@ import type { components } from './lib/api.generated';
 export type { components, operations, paths } from './lib/api.generated';
 
 export type HealthResponse = components['schemas']['HealthResponse'];
+
+// Catalog
+export type CategorySummary = components['schemas']['CategorySummary'];
+export type ProductCard = components['schemas']['ProductCard'];
+export type ProductFacets = components['schemas']['ProductFacets'];
+export type ProductListResponse = components['schemas']['ProductListResponse'];
+export type ProductSort = components['schemas']['ProductSort'];
+export type ProductDetail = components['schemas']['ProductDetail'];
+export type VariantDetail = components['schemas']['VariantDetail'];
+export type CartVariant = components['schemas']['CartVariant'];
+
+// Delivery
+export type PincodeDelivery = components['schemas']['PincodeDelivery'];
+
+// Checkout
+export type CheckoutRequest = components['schemas']['CheckoutRequest'];
+export type CheckoutResponse = components['schemas']['CheckoutResponse'];
+export type CheckoutProblem = components['schemas']['CheckoutProblem'];
+export type CheckoutProblemCode = components['schemas']['CheckoutProblemCode'];
+export type OrderPaymentStatus = components['schemas']['OrderPaymentStatus'];
+
+// Admin portal
+export type StaffUser = components['schemas']['StaffUser'];
+export type ProductStatus = components['schemas']['ProductStatus'];
+export type AdminCategory = components['schemas']['AdminCategory'];
+export type AdminProductList = components['schemas']['AdminProductList'];
+export type AdminProductRow = components['schemas']['AdminProductRow'];
+export type AdminProduct = components['schemas']['AdminProduct'];
+export type AdminVariant = components['schemas']['AdminVariant'];
+export type ProductInput = components['schemas']['ProductInput'];
+export type VariantInput = components['schemas']['VariantInput'];
+export type StockLevel = components['schemas']['StockLevel'];
+export type InventoryList = components['schemas']['InventoryList'];
+export type InventoryRow = components['schemas']['InventoryRow'];
+export type StockAdjustment = components['schemas']['StockAdjustment'];
+export type OrderStatus = components['schemas']['OrderStatus'];
+export type PaymentStatus = components['schemas']['PaymentStatus'];
+export type AdminOrderList = components['schemas']['AdminOrderList'];
+export type AdminOrderRow = components['schemas']['AdminOrderRow'];
+export type AdminOrder = components['schemas']['AdminOrder'];
