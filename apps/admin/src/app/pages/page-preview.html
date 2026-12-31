@@ -37,13 +37,15 @@
   class="h-[70dvh] overflow-hidden rounded-xl border border-border bg-surface-sunken xl:h-[calc(100dvh-11rem)]"
 >
   @if (scale() > 0) {
+  <!-- A new frame for each screen, so that it opens at the changed section again. -->
+  @for (width of [screenWidth()]; track width) {
   <iframe
     title="Preview of the home page"
     class="mx-auto block origin-top-left"
     [src]="frameUrl()"
-    [style.width.px]="screenWidth()"
+    [style.width.px]="width"
     [style.height.%]="100 / scale()"
     [style.transform]="'scale(' + scale() + ')'"
   ></iframe>
-  }
+  } }
 </div>

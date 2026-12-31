@@ -111,10 +111,11 @@
     >
       @for (row of rows(); track row.section.id; let index = $index, isFirst =
       $first, isLast = $last) {
+      <!-- Angular strips the border and background of the card that is being dragged. -->
       <li
         cdkDrag
         cdkDragLockAxis="y"
-        class="rounded-xl border border-border bg-surface-raised"
+        class="rounded-xl border border-border bg-surface-raised [&.cdk-drag-preview]:border! [&.cdk-drag-preview]:border-border! [&.cdk-drag-preview]:bg-surface-raised! [&.cdk-drag-preview]:shadow-lg"
       >
         <div class="flex items-center gap-3 px-3 pt-3">
           @if (auth.isAdmin()) {

@@ -15,7 +15,7 @@ const COLOUR_CLASSES: Record<StageColour, string> = {
   blue: 'bg-stage-blue',
 };
 
-/** The photo of the band's product, or null when it has none or is no longer on sale. */
+/** The picture of the band's product, or null when it has none or is no longer on sale. */
 export async function loadPromoPicture(
   section: PromoBandSection,
 ): Promise<PromoPicture | null> {
@@ -26,7 +26,11 @@ export async function loadPromoPicture(
     const [product] = await fetchProductsBySlug([section.product_slug]);
     return product === undefined
       ? null
-      : { productSlug: product.slug, imageUrl: product.image_url };
+      : {
+          productSlug: product.slug,
+          imageUrl: product.image_url,
+          colour: product.colours[0],
+        };
   } catch (error) {
     // The band also works without its picture.
     console.error('Could not load the product of a promotion', error);
@@ -37,6 +41,8 @@ export async function loadPromoPicture(
 export interface PromoPicture {
   productSlug: string;
   imageUrl: string | null;
+  /** Undefined when the product has no colours. */
+  colour: string | undefined;
 }
 
 interface PromoBandProps {
@@ -80,6 +86,7 @@ export function PromoBand({ section, picture }: PromoBandProps) {
           <ProductVisual
             productSlug={picture.productSlug}
             imageUrl={picture.imageUrl}
+            colour={picture.colour}
             isOnStage
             className={cn(
               'mx-auto aspect-square w-full md:w-72',
