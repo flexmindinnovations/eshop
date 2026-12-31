@@ -2,6 +2,7 @@
 
 import { useId, useState, type FormEvent, type ReactNode } from 'react';
 import type { ProductFacets } from '@eshop/shared-types';
+import { cn } from '../core/cn';
 import {
   Accordion,
   AccordionContent,
@@ -175,7 +176,9 @@ function ResultCount({ count }: { count: number }) {
 }
 
 const rowClass =
-  'flex min-h-control cursor-pointer items-center gap-3 rounded-md transition-colors hover:text-foreground-muted';
+  'flex min-h-control cursor-pointer items-center gap-3 rounded-md transition-[color,opacity] hover:text-foreground-muted';
+// A filter without products stays in its place, so the column does not jump.
+const emptyRowClass = 'cursor-default opacity-50 hover:text-foreground';
 
 function FilterCheckbox({
   label,
@@ -190,9 +193,16 @@ function FilterCheckbox({
   onToggle: () => void;
   swatchColour?: string;
 }) {
+  // A picked filter can always be cleared.
+  const isEmpty = count === 0 && !isChecked;
+
   return (
-    <label className={rowClass}>
-      <Checkbox checked={isChecked} onCheckedChange={onToggle} />
+    <label className={cn(rowClass, isEmpty && emptyRowClass)}>
+      <Checkbox
+        checked={isChecked}
+        disabled={isEmpty}
+        onCheckedChange={onToggle}
+      />
       {swatchColour !== undefined && (
         <span
           aria-hidden="true"
@@ -240,6 +250,7 @@ function CategoryFilter({ filters, facets, onChange }: FilterPanelProps) {
         <div key={department.slug}>
           <CategoryRadio
             value={department.slug}
+            isSelected={department.slug === filters.category}
             label={department.name}
             count={department.count}
           />
@@ -251,6 +262,7 @@ function CategoryFilter({ filters, facets, onChange }: FilterPanelProps) {
                   <CategoryRadio
                     key={category.slug}
                     value={category.slug}
+                    isSelected={category.slug === filters.category}
                     label={category.name}
                     count={category.count}
                   />
@@ -267,14 +279,18 @@ function CategoryRadio({
   value,
   label,
   count,
+  isSelected = false,
 }: {
   value: string;
   label: string;
   count?: number;
+  isSelected?: boolean;
 }) {
+  const isEmpty = count === 0 && !isSelected;
+
   return (
-    <label className={rowClass}>
-      <RadioGroupItem value={value} />
+    <label className={cn(rowClass, isEmpty && emptyRowClass)}>
+      <RadioGroupItem value={value} disabled={isEmpty} />
       <span className="flex-1">{label}</span>
       {count !== undefined && <ResultCount count={count} />}
     </label>

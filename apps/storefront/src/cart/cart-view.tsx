@@ -18,7 +18,7 @@ import { useCartRows } from './use-cart-rows';
 export function CartView() {
   const isHydrated = useIsHydrated();
   const { lines, removeFromCart } = useCart();
-  const { rows, hasFailed, retry } = useCartRows(lines, true);
+  const { rows, hasFailed, retry } = useCartRows(lines, true, true);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const [announcement, setAnnouncement] = useState('');
 
@@ -65,7 +65,7 @@ export function CartView() {
               onRemove={handleRemove}
             />
           </div>
-          <div className="space-y-3 lg:sticky lg:top-28">
+          <div className="space-y-3 lg:sticky lg:top-below-header">
             <PriceSummary
               totals={isLoading ? null : getCartTotals(rows)}
               hasFailed={hasFailed}

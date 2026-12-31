@@ -17,6 +17,7 @@ import { cn } from '../core/cn';
 import { getActiveFestival } from '../festivals/festivals';
 import { groupByDepartment, type Department } from '../layout/department';
 import { RecentlyViewed } from '../saved/recently-viewed';
+import { PageSkeleton } from '../ui/page-skeleton';
 import { BudgetLinks } from './budget-links';
 import { CategoryTiles } from './category-tiles';
 import { DepartmentTabs, type DepartmentProducts } from './department-tabs';
@@ -87,7 +88,13 @@ function prepareSection(section: PageSection, isFirst: boolean): ReactNode {
     case 'category_tiles': {
       const departments = loadDepartments();
       return (
-        <Suspense fallback={<CategoryTilesSkeleton title={section.title} />}>
+        <Suspense
+          fallback={
+            <PageSkeleton>
+              <CategoryTilesSkeleton title={section.title} />
+            </PageSkeleton>
+          }
+        >
           <Categories title={section.title} departments={departments} />
         </Suspense>
       );
@@ -95,7 +102,13 @@ function prepareSection(section: PageSection, isFirst: boolean): ReactNode {
     case 'product_row': {
       const products = loadRowProducts(section);
       return (
-        <Suspense fallback={<ProductShelfSkeleton title={section.title} />}>
+        <Suspense
+          fallback={
+            <PageSkeleton>
+              <ProductShelfSkeleton title={section.title} />
+            </PageSkeleton>
+          }
+        >
           <ProductRow section={section} products={products} />
         </Suspense>
       );
@@ -111,7 +124,13 @@ function prepareSection(section: PageSection, isFirst: boolean): ReactNode {
     case 'department_tabs': {
       const departments = loadDepartmentProducts();
       return (
-        <Suspense fallback={<DepartmentTabsSkeleton />}>
+        <Suspense
+          fallback={
+            <PageSkeleton>
+              <DepartmentTabsSkeleton />
+            </PageSkeleton>
+          }
+        >
           <NewInDepartments departments={departments} />
         </Suspense>
       );

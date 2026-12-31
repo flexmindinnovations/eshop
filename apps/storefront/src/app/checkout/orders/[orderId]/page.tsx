@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 import { OrderStatusView } from '../../../../checkout/order-status-view';
-import { PageTransition } from '../../../../ui/page-transition';
 
 export const metadata: Metadata = {
   title: 'Your order',
@@ -14,12 +13,10 @@ export default async function OrderPage({
 }) {
   const { orderId } = await params;
   return (
-    <PageTransition>
-      <div className="page-width py-section">
-        <div className="mx-auto max-w-3xl">
-          <OrderStatusView orderId={orderId} />
-        </div>
+    <div className="page-width py-section">
+      <div className="mx-auto max-w-3xl">
+        <OrderStatusView orderId={orderId} />
       </div>
-    </PageTransition>
+    </div>
   );
 }

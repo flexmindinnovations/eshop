@@ -56,7 +56,7 @@ export function ProductView({ product }: { product: ProductDetail }) {
   return (
     <>
       <div className={PRODUCT_COLUMNS_CLASS}>
-        <div className="relative md:sticky md:top-18 lg:top-28 md:self-start">
+        <div className="relative md:sticky md:top-18 lg:top-below-header md:self-start">
           {product.media.length > 0 ? (
             <ProductGallery
               productSlug={product.slug}

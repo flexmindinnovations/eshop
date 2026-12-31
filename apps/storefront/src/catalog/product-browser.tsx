@@ -4,7 +4,10 @@ import { SlidersHorizontal, X } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import {
   useDeferredValue,
+  useEffect,
+  useEffectEvent,
   useId,
+  useLayoutEffect,
   useOptimistic,
   useRef,
   useState,
@@ -14,8 +17,10 @@ import {
 import type { ProductFacets, ProductSort } from '@eshop/shared-types';
 import { formatPrice } from '@eshop/utils';
 import { cn } from '../core/cn';
+import { onLeavingPage } from '../core/leaving-page';
 import { keepPlaceFor } from '../core/kept-places';
 import { useReportPending } from '../core/pending-navigation';
+import { useFitWindow } from '../core/use-fit-window';
 import { useIsWideScreen } from '../core/use-is-wide-screen';
 import { Button } from '../ui/button';
 import {
@@ -42,6 +47,9 @@ interface ProductBrowserProps {
   /** The product grid, rendered on the server. */
   children: ReactNode;
 }
+
+// Long enough to tick a few boxes in a row, short enough to feel like an answer.
+const APPLY_DELAY_MS = 600;
 
 interface ActiveFilter {
   label: string;
@@ -103,19 +111,80 @@ export function ProductBrowser({
   const router = useRouter();
   const sortLabelId = useId();
   const resultCountRef = useRef<HTMLParagraphElement>(null);
+  const filtersRef = useRef<HTMLElement>(null);
+  useFitWindow(filtersRef);
   const [isPanelOpen, setIsPanelOpen] = useState(false);
   const [isLoading, startTransition] = useTransition();
   useReportPending(isLoading);
   const isWideScreen = useIsWideScreen();
   // Checkboxes react at once, while the products for the new address are still loading.
-  const [filters, setOptimisticFilters] = useOptimistic(loadedFilters);
+  const [requestedFilters, setOptimisticFilters] = useOptimistic(loadedFilters);
+  // Picked in the last moment, and not asked for yet. Null when there is nothing to ask for.
+  const [draft, setDraft] = useState<ProductFilters | null>(null);
+  const filters = draft ?? requestedFilters;
+  const isUpdating = isLoading || draft !== null;
+
+  const startRef = useRef<HTMLDivElement>(null);
+  const loadedHref = buildProductsHref(loadedFilters);
+  const [shownHref, setShownHref] = useState(loadedHref);
+  const [requestedHref, setRequestedHref] = useState(loadedHref);
+  if (shownHref !== loadedHref) {
+    setShownHref(loadedHref);
+    if (loadedHref !== requestedHref) {
+      // The shopper went to another list, so the last picks no longer belong here.
+      setDraft(null);
+    }
+  }
+
+  const applyDraft = useEffectEvent(() => {
+    if (draft !== null) {
+      applyNow(draft);
+    }
+  });
+  useEffect(() => {
+    // Every new pick starts the wait again, so several picks make one request.
+    const timer = setTimeout(applyDraft, APPLY_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [draft]);
+
+  // A pick that still waits must not bring the shopper back from the page they asked for.
+  useEffect(() => onLeavingPage(() => setDraft(null)), []);
+
+  const isOwnRequest = loadedHref === requestedHref;
+  const lastHref = useRef(loadedHref);
+  useLayoutEffect(() => {
+    if (lastHref.current === loadedHref) {
+      return;
+    }
+    lastHref.current = loadedHref;
+    const start = startRef.current;
+    if (!isOwnRequest || start === null) {
+      return;
+    }
+    // Show new results from the first one. Shoppers who still see the start keep their place.
+    const visibleFrom = parseFloat(getComputedStyle(start).scrollMarginTop);
+    if (start.getBoundingClientRect().top < visibleFrom) {
+      start.scrollIntoView({ behavior: 'instant' });
+    }
+  }, [loadedHref, isOwnRequest]);
 
   const activeFilters = getActiveFilters(filters);
   const resultText = `${total} ${total === 1 ? 'product' : 'products'}`;
 
-  function applyFilters(changed: ProductFilters) {
+  /** For the filter column, where shoppers often pick several things in a row. */
+  function applySoon(changed: ProductFilters) {
+    setDraft({ ...changed, page: 1 });
+  }
+
+  function applyNow(changed: ProductFilters) {
     const next: ProductFilters = { ...changed, page: 1 };
     const href = buildProductsHref(next);
+    setDraft(null);
+    if (href === buildProductsHref(requestedFilters)) {
+      // Ticked and cleared again.
+      return;
+    }
+    setRequestedHref(href);
     keepPlaceFor(href);
     startTransition(() => {
       setOptimisticFilters(next);
@@ -123,8 +192,15 @@ export function ProductBrowser({
     });
   }
 
+  function closePanel() {
+    setIsPanelOpen(false);
+    if (draft !== null) {
+      applyNow(draft);
+    }
+  }
+
   function removeFilter(remaining: ProductFilters) {
-    applyFilters(remaining);
+    applyNow(remaining);
     // The pressed button is about to disappear, so give focus a new place.
     resultCountRef.current?.focus();
   }
@@ -139,22 +215,29 @@ export function ProductBrowser({
   }
 
   return (
-    <div className="gap-8 lg:grid lg:grid-cols-[14rem_minmax(0,1fr)] lg:items-start">
-      {/* Stays on screen and scrolls by itself. The padding leaves room for focus outlines. */}
-      <aside
-        aria-label="Filters"
-        className="-m-1 hidden p-1 lg:sticky lg:top-28 lg:block lg:max-h-[calc(100dvh-8rem)] lg:overflow-y-auto lg:overscroll-contain"
-      >
-        <h2 className="sr-only">Filters</h2>
-        {/* Phones only have the drawer, so they do not work on a hidden second panel. */}
-        {isWideScreen && (
-          <FilterPanel
-            filters={filters}
-            facets={facets}
-            onChange={applyFilters}
-          />
-        )}
-      </aside>
+    <div
+      ref={startRef}
+      className="scroll-mt-below-header gap-8 lg:grid lg:grid-cols-[14rem_minmax(0,1fr)] lg:items-start"
+    >
+      {/* The height keeps the page as long as it is while the filters grow, see useFitWindow. */}
+      <div className="hidden lg:block lg:min-h-[calc(100dvh-8rem)] lg:self-stretch">
+        {/* Stays on screen and scrolls by itself. The padding leaves room for focus outlines. */}
+        <aside
+          ref={filtersRef}
+          aria-label="Filters"
+          className="sticky top-below-header -my-1 -ml-1 overflow-y-auto overscroll-contain py-1 pr-2 pl-1"
+        >
+          <h2 className="sr-only">Filters</h2>
+          {/* Phones only have the drawer, so they do not work on a hidden second panel. */}
+          {isWideScreen && (
+            <FilterPanel
+              filters={filters}
+              facets={facets}
+              onChange={applySoon}
+            />
+          )}
+        </aside>
+      </div>
 
       <div>
         <div className="mb-3 flex flex-wrap items-center gap-3">
@@ -164,7 +247,7 @@ export function ProductBrowser({
             tabIndex={-1}
             className="mr-auto w-full rounded-md text-foreground-muted sm:w-auto"
           >
-            {isLoading ? 'Updating products…' : resultText}
+            {isUpdating ? 'Updating products…' : resultText}
           </p>
           <Button
             variant="outline"
@@ -191,7 +274,7 @@ export function ProductBrowser({
             <Select
               value={filters.sort}
               onValueChange={(sort) =>
-                applyFilters({ ...filters, sort: sort as ProductSort })
+                applyNow({ ...filters, sort: sort as ProductSort })
               }
             >
               <SelectTrigger
@@ -247,21 +330,17 @@ export function ProductBrowser({
 
       <Sheet
         isOpen={isPanelOpen}
-        onClose={() => setIsPanelOpen(false)}
+        onClose={closePanel}
         title="Filters"
         side="left"
         footer={
-          <Button className="w-full" onClick={() => setIsPanelOpen(false)}>
-            {isLoading ? 'Updating products…' : `Show ${resultText}`}
+          <Button className="w-full" onClick={closePanel}>
+            {isUpdating ? 'Updating products…' : `Show ${resultText}`}
           </Button>
         }
       >
         <AfterFirstPaint>
-          <FilterPanel
-            filters={filters}
-            facets={facets}
-            onChange={applyFilters}
-          />
+          <FilterPanel filters={filters} facets={facets} onChange={applySoon} />
         </AfterFirstPaint>
       </Sheet>
     </div>

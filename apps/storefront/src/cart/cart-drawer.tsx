@@ -14,7 +14,7 @@ import { useCartRows } from './use-cart-rows';
 
 export function CartDrawer() {
   const { lines, isOpen, closeCart, removeFromCart } = useCart();
-  const { rows, hasFailed, retry } = useCartRows(lines, isOpen);
+  const { rows, hasFailed, retry } = useCartRows(lines, isOpen, true);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const [announcement, setAnnouncement] = useState('');
 

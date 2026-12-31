@@ -7,8 +7,9 @@ Meilisearch can take over later without changing the storefront.
 import re
 import uuid
 from collections import defaultdict
+from collections.abc import Iterable
 
-from sqlalchemy import ColumnElement, Subquery, func, or_, select
+from sqlalchemy import ColumnElement, Subquery, func, or_, select, true
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -186,6 +187,15 @@ def matching_variants(query: ProductListQuery, *, ignore: str | None = None) -> 
     )
 
 
+def variants_in_scope(query: ProductListQuery) -> Subquery:
+    """What the shopper is looking through: the search and the category, without other filters.
+
+    It decides which filters are offered. So picking one changes the counts, but never makes
+    another one disappear.
+    """
+    return matching_variants(ProductListQuery(q=query.q, category=query.category, slug=query.slug))
+
+
 async def list_categories(session: AsyncSession) -> list[CategorySummary]:
     categories = list(
         await session.scalars(
@@ -212,10 +222,16 @@ async def list_categories(session: AsyncSession) -> list[CategorySummary]:
 async def load_category_facet(
     session: AsyncSession, query: ProductListQuery
 ) -> list[CategoryFacet]:
-    matches = matching_variants(query, ignore="category")
+    # The shop clears the brands and options when a shopper picks another category, because they
+    # rarely carry over. So they do not count here either.
+    kept_filters = query.model_copy(update={"brand": [], "option": []})
+    matches = matching_variants(kept_filters, ignore="category")
+    # Every category of the search is listed, also when the price or stock leaves it empty.
+    scope = matching_variants(ProductListQuery(q=query.q, slug=query.slug))
     rows = await session.execute(
         select(Category.slug, func.count(matches.c.product_id.distinct()))
-        .join(matches, matches.c.category_id == Category.id)
+        .join(scope, scope.c.category_id == Category.id)
+        .outerjoin(matches, matches.c.variant_id == scope.c.variant_id)
         .group_by(Category.slug)
     )
     own_counts = {slug: count for slug, count in rows}
@@ -238,17 +254,17 @@ async def load_category_facet(
             slug=category.slug,
             name=category.name,
             parent_slug=category.parent_slug,
-            count=total_counts[category.slug],
+            count=total_counts.get(category.slug, 0),
         )
         for category in categories
-        if total_counts[category.slug] > 0 or category.slug == query.category
+        if category.slug in total_counts or category.slug == query.category
     ]
 
 
-def with_selected_values(counts: dict[str, int], selected: list[str]) -> dict[str, int]:
-    """Keep picked values that no longer match anything, so the shopper can clear them."""
+def with_empty_values(counts: dict[str, int], values: Iterable[str]) -> dict[str, int]:
+    """Add the values that match nothing at the moment, with a count of 0."""
     result = dict(counts)
-    for value in selected:
+    for value in values:
         result.setdefault(value, 0)
     return result
 
@@ -260,7 +276,10 @@ async def load_brand_facet(session: AsyncSession, query: ProductListQuery) -> li
             matches.c.brand
         )
     )
-    counts = with_selected_values({brand: count for brand, count in rows}, query.brand)
+    scope = variants_in_scope(query)
+    offered = await session.scalars(select(scope.c.brand).distinct())
+    # Picked values always stay, so the shopper can clear them.
+    counts = with_empty_values({brand: count for brand, count in rows}, [*offered, *query.brand])
     return [FacetValue(value=brand, count=counts[brand]) for brand in sorted(counts)]
 
 
@@ -268,9 +287,14 @@ async def load_option_facets(session: AsyncSession, query: ProductListQuery) -> 
     selected_options = group_option_filters(query.option)
 
     # Offer only the options found in this search and category: no "Waist" among the cookware.
-    scope = matching_variants(ProductListQuery(q=query.q, category=query.category))
-    found_names = await session.scalars(select(func.jsonb_object_keys(scope.c.options).distinct()))
-    names = sorted(set(found_names) | set(selected_options), key=option_name_order)
+    scope = variants_in_scope(query)
+    option = func.jsonb_each_text(scope.c.options).table_valued("key", "value")
+    offered: dict[str, set[str]] = defaultdict(set)
+    for name, value in await session.execute(
+        select(option.c.key, option.c.value).select_from(scope).join(option, true()).distinct()
+    ):
+        offered[name].add(value)
+    names = sorted(set(offered) | set(selected_options), key=option_name_order)
 
     facets = []
     for name in names:
@@ -282,7 +306,10 @@ async def load_option_facets(session: AsyncSession, query: ProductListQuery) -> 
             .where(matches.c.options.has_key(name))
             .group_by(value_column)
         )
-        counts = with_selected_values({value: count for value, count in rows}, selected_values)
+        counts = with_empty_values(
+            {value: count for value, count in rows},
+            [*offered.get(name, set()), *selected_values],
+        )
 
         # A filter with a single value does not narrow anything.
         if len(counts) < 2 and not selected_values:
@@ -297,11 +324,10 @@ async def load_option_facets(session: AsyncSession, query: ProductListQuery) -> 
 
 
 async def load_price_range(session: AsyncSession, query: ProductListQuery) -> PriceRange | None:
-    matches = matching_variants(query, ignore="price")
+    # The ends of the price slider stay put while the shopper picks other filters.
+    scope = variants_in_scope(query)
     row = (
-        await session.execute(
-            select(func.min(matches.c.price_paise), func.max(matches.c.price_paise))
-        )
+        await session.execute(select(func.min(scope.c.price_paise), func.max(scope.c.price_paise)))
     ).one()
     if row[0] is None:
         return None

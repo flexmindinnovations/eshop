@@ -144,6 +144,14 @@ body:not(:has(> [data-radix-popper-content-wrapper]))
   pointer-events: auto;
 }
 
+/* For what stays on screen below the two rows of the header. The rows are taller on a touch screen. */
+@utility top-below-header {
+  top: calc(2 * var(--es-target-min) + 2.5rem);
+}
+@utility scroll-mt-below-header {
+  scroll-margin-top: calc(2 * var(--es-target-min) + 2.5rem);
+}
+
 /*
  * Splash screen. It holds for a moment, then fades out and lets the page through.
  * With reduced motion the rules in ui-tokens end it at once.
@@ -167,15 +175,5 @@ body:not(:has(> [data-radix-popper-content-wrapper]))
   from {
     opacity: 0;
     transform: translateY(1rem) scale(0.94);
-  }
-}
-
-/* A new page fades in. See ui/page-transition.tsx. */
-.page-enter {
-  animation: fade-in 160ms ease-out;
-}
-@media (prefers-reduced-motion: reduce) {
-  .page-enter {
-    animation: none;
   }
 }

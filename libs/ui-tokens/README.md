@@ -2,12 +2,12 @@
 
 Design tokens and the Tailwind 4 preset shared by the storefront and the admin portal.
 
-| File in `src/styles`  | What it holds                                                          |
-| --------------------- | ---------------------------------------------------------------------- |
-| `tokens.css`          | Every value, as `--es-*` CSS custom properties. Change values here.    |
-| `base.css`            | Page defaults: body text, headings, focus ring, reduced motion         |
-| `utilities.css`       | `glass*`, `mesh-*`, `focus-ring`, `tap-target` and `price`             |
-| `tailwind-preset.css` | Loads Tailwind, the fonts and the files above, and names the utilities |
+| File in `src/styles`  | What it holds                                                              |
+| --------------------- | -------------------------------------------------------------------------- |
+| `tokens.css`          | Every value, as `--es-*` CSS custom properties. Change values here.        |
+| `base.css`            | Page defaults: body text, headings, focus ring, scrollbars, reduced motion |
+| `utilities.css`       | `glass*`, `mesh-*`, `focus-ring`, `tap-target` and `price`                 |
+| `tailwind-preset.css` | Loads Tailwind, the fonts and the files above, and names the utilities     |
 
 ## The look
 

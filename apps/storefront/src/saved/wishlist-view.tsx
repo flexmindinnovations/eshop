@@ -72,7 +72,7 @@ function SignInHint() {
     <p className="mb-3 text-foreground-muted">
       <Button asChild variant="link" size="text" className="-ml-2">
         <Link href="/sign-in?returnTo=/wishlist">Sign in</Link>
-      </Button>
+      </Button>{' '}
       to see your wishlist on all your devices.
     </p>
   );

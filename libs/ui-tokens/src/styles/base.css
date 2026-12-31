@@ -44,6 +44,57 @@
     box-shadow: 0 0 0 var(--es-focus-offset) var(--es-focus-gap);
   }
 
+  /*
+   * Thin scrollbars in the colours of the theme. Only with a mouse, because phones show none
+   * until you scroll. The thumb is 4px wide and grows to 8px under the pointer: the clear
+   * border keeps the area to press 10px wide.
+   */
+  @media (hover: hover) and (pointer: fine) {
+    ::-webkit-scrollbar {
+      width: 0.625rem;
+      height: 0.625rem;
+    }
+
+    /* The arrows that Windows draws at both ends. */
+    ::-webkit-scrollbar-button {
+      display: none;
+    }
+
+    ::-webkit-scrollbar-track,
+    ::-webkit-scrollbar-corner {
+      background-color: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      min-width: 2.5rem;
+      min-height: 2.5rem;
+      border: 3px solid transparent;
+      border-radius: 999px;
+      background-color: var(--es-border-strong);
+      background-clip: padding-box;
+    }
+
+    ::-webkit-scrollbar-thumb:hover,
+    ::-webkit-scrollbar-thumb:active {
+      border-width: 1px;
+      background-color: var(--es-primary);
+    }
+
+    /* Firefox. Browsers that know the rules above would ignore them after these. */
+    @supports not selector(::-webkit-scrollbar) {
+      * {
+        scrollbar-width: thin;
+        scrollbar-color: var(--es-border-strong) transparent;
+      }
+    }
+  }
+
+  @media (forced-colors: active) {
+    ::-webkit-scrollbar-thumb {
+      background-color: ButtonText;
+    }
+  }
+
   /* !important, so that it also stops animations set by utilities and libraries. */
   @media (prefers-reduced-motion: reduce) {
     *,

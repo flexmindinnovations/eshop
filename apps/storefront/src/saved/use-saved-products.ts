@@ -10,9 +10,23 @@ interface SavedProductsResult {
   status: 'loading' | 'ready' | 'failed';
 }
 
-/** Loads the cards for a list of slugs that was saved in the browser. */
+// The last card of each product, so that a page that opens again shows its products at once.
+const lastCards = new Map<string, ProductCard>();
+
+function getLastCards(slugs: string[]): ProductCard[] {
+  return slugs
+    .map((slug) => lastCards.get(slug))
+    .filter((card) => card !== undefined);
+}
+
+/**
+ * Loads the cards for a list of slugs that was saved in the browser. Cards that were loaded
+ * before show until the new ones are there.
+ */
 export function useSavedProducts(slugs: string[]): SavedProductsResult {
-  const [products, setProducts] = useState<ProductCard[]>([]);
+  const [products, setProducts] = useState<ProductCard[]>(() =>
+    getLastCards(slugs),
+  );
   // Which slugs the last answer was for. Null until the first answer.
   const [answeredKey, setAnsweredKey] = useState<string | null>(null);
   const [hasFailed, setHasFailed] = useState(false);
@@ -27,7 +41,14 @@ export function useSavedProducts(slugs: string[]): SavedProductsResult {
 
     async function load() {
       try {
-        setProducts(await fetchProductsBySlug(key.split(','), request.signal));
+        const loaded = await fetchProductsBySlug(
+          key.split(','),
+          request.signal,
+        );
+        for (const card of loaded) {
+          lastCards.set(card.slug, card);
+        }
+        setProducts(loaded);
         setHasFailed(false);
         setAnsweredKey(key);
       } catch (error) {

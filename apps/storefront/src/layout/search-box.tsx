@@ -18,6 +18,7 @@ import { buildProductsHref } from '../catalog/product-filters';
 import { ProductPrice } from '../catalog/product-price';
 import { ProductVisual } from '../catalog/product-visual';
 import { cn } from '../core/cn';
+import { reportLeavingPage } from '../core/leaving-page';
 import { useReportPending } from '../core/pending-navigation';
 import { Button } from '../ui/button';
 import type { Department } from './department';
@@ -70,6 +71,7 @@ export function SearchBox({
   function goTo(href: string) {
     setIsListOpen(false);
     inputRef.current?.blur();
+    reportLeavingPage();
     startTransition(() => router.push(href));
   }
 
