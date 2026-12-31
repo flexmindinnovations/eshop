@@ -70,13 +70,15 @@ fetch data and put the pieces together.
 - Staff arrange the home page in the admin portal, see [Home page sections](#home-page-sections). The products in
   its banner are listed in `home/hero-slides.ts`.
 - The product filters live in the page address, for example `/products?category=clothing&option=Colour:Navy`.
-- Link with `ui/link.tsx`, not `next/link`, and wrap each page in `ui/page-transition.tsx`. They give every page
-  the same transition and progress line. The splash screen and pull to refresh are in `layout/`.
+- Link with `ui/link.tsx`, not `next/link`. It shows the progress line, and lets a quick page replace the old one
+  directly. Do not fade pages in: the page would be blank for a moment, which looks like a flicker.
+  The splash screen and pull to refresh are in `layout/`.
 - The page shows before its data. Load data in a component of its own inside `<Suspense>`, with a skeleton
   from `catalog/catalog-skeletons.tsx` or one built from `ui/skeleton.tsx` as the fallback. A page that
   must wait for its data has a `loading.tsx`. Give a skeleton the size of the real thing, so nothing jumps.
-- A skeleton does not make data arrive sooner, and React keeps one on the screen for at least 300ms. So a first
-  load waits up to 150ms for quick data before it shows one: see `core/page-data.tsx`.
+- Put the skeleton of a `loading.tsx` or `<Suspense>` inside `ui/page-skeleton.tsx`. React keeps a skeleton on the
+  screen for at least 300ms, so after a press on a link it shows only when the page takes longer than 250ms.
+  The first page of a visit shows its skeletons at once.
 - For products without filters use `fetchProductCards`. It is about four times as quick as `fetchProducts`.
 - Categories are cached for 5 minutes, because they carry no prices. Never cache anything with a price or stock.
 - Data that the browser loads by itself must load again when `useRefreshCount()` changes (`core/refresh.ts`).

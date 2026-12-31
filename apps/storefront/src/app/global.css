@@ -169,13 +169,3 @@ body:not(:has(> [data-radix-popper-content-wrapper]))
     transform: translateY(1rem) scale(0.94);
   }
 }
-
-/* A new page fades in. See ui/page-transition.tsx. */
-.page-enter {
-  animation: fade-in 160ms ease-out;
-}
-@media (prefers-reduced-motion: reduce) {
-  .page-enter {
-    animation: none;
-  }
-}

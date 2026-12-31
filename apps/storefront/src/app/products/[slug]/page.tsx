@@ -19,7 +19,7 @@ import {
   RecentlyViewed,
   RecordProductView,
 } from '../../../saved/recently-viewed';
-import { PageTransition } from '../../../ui/page-transition';
+import { PageSkeleton } from '../../../ui/page-skeleton';
 
 const SIMILAR_PRODUCT_COUNT = 11;
 const SIMILAR_TITLE = 'Similar products';
@@ -58,20 +58,24 @@ export default async function ProductPage({ params }: ProductPageProps) {
   ];
 
   return (
-    <PageTransition>
-      <div className="page-width space-y-section pt-2 pb-section">
-        <div>
-          <Breadcrumbs trail={trail} />
-          {/* The key resets the chosen variant when the shopper opens another product. */}
-          <ProductView key={product.slug} product={product} />
-        </div>
-        <Suspense fallback={<ProductShelfSkeleton title={SIMILAR_TITLE} />}>
-          <SimilarProducts product={product} />
-        </Suspense>
-        <RecentlyViewed excludedSlug={product.slug} />
-        <RecordProductView slug={product.slug} />
+    <div className="page-width space-y-section pt-2 pb-section">
+      <div>
+        <Breadcrumbs trail={trail} />
+        {/* The key resets the chosen variant when the shopper opens another product. */}
+        <ProductView key={product.slug} product={product} />
       </div>
-    </PageTransition>
+      <Suspense
+        fallback={
+          <PageSkeleton>
+            <ProductShelfSkeleton title={SIMILAR_TITLE} />
+          </PageSkeleton>
+        }
+      >
+        <SimilarProducts product={product} />
+      </Suspense>
+      <RecentlyViewed excludedSlug={product.slug} />
+      <RecordProductView slug={product.slug} />
+    </div>
   );
 }
 
