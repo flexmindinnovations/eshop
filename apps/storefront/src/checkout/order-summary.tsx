@@ -71,7 +71,11 @@ export function OrderSummary({
         <div className="flex justify-between">
           <dt>Price</dt>
           <dd>
-            {isLoading ? <PriceSkeleton /> : formatPrice(totals.fullPricePaise)}
+            {isLoading ? (
+              <PriceSkeleton hasFailed={hasFailed} />
+            ) : (
+              formatPrice(totals.fullPricePaise)
+            )}
           </dd>
         </div>
         {savings > 0 && (
@@ -86,7 +90,13 @@ export function OrderSummary({
         </div>
         <div className="flex justify-between border-t border-border pt-3 text-lg font-semibold">
           <dt>Total</dt>
-          <dd>{isLoading ? <PriceSkeleton /> : formatPrice(totalPaise)}</dd>
+          <dd>
+            {isLoading ? (
+              <PriceSkeleton hasFailed={hasFailed} />
+            ) : (
+              formatPrice(totalPaise)
+            )}
+          </dd>
         </div>
       </dl>
       <p className="mt-1 mb-4 text-sm text-foreground-muted">Includes GST</p>

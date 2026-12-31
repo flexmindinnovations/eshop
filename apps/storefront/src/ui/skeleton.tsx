@@ -29,8 +29,11 @@ export function LoadingArea({
   );
 }
 
-/** Stands in for a total, as tall as the text around it. */
-export function PriceSkeleton() {
+/** Stands in for a total, as tall as the text around it. A dash when it could not be loaded. */
+export function PriceSkeleton({ hasFailed }: { hasFailed: boolean }) {
+  if (hasFailed) {
+    return '–';
+  }
   return (
     <span
       aria-hidden="true"

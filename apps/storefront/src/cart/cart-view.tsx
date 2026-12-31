@@ -66,7 +66,10 @@ export function CartView() {
             />
           </div>
           <div className="space-y-3 lg:sticky lg:top-28">
-            <PriceSummary totals={isLoading ? null : getCartTotals(rows)} />
+            <PriceSummary
+              totals={isLoading ? null : getCartTotals(rows)}
+              hasFailed={hasFailed}
+            />
             <Card>
               <h2 className="mb-2 text-xl">Delivery</h2>
               <PincodeCheck />
@@ -79,7 +82,13 @@ export function CartView() {
 }
 
 /** `totals` is null while prices are loading. */
-function PriceSummary({ totals }: { totals: CartTotals | null }) {
+function PriceSummary({
+  totals,
+  hasFailed,
+}: {
+  totals: CartTotals | null;
+  hasFailed: boolean;
+}) {
   const savings =
     totals === null ? 0 : totals.fullPricePaise - totals.subtotalPaise;
 
@@ -95,7 +104,7 @@ function PriceSummary({ totals }: { totals: CartTotals | null }) {
           </dt>
           <dd>
             {totals === null ? (
-              <PriceSkeleton />
+              <PriceSkeleton hasFailed={hasFailed} />
             ) : (
               formatPrice(totals.fullPricePaise)
             )}
@@ -111,7 +120,7 @@ function PriceSummary({ totals }: { totals: CartTotals | null }) {
           <dt>Subtotal</dt>
           <dd>
             {totals === null ? (
-              <PriceSkeleton />
+              <PriceSkeleton hasFailed={hasFailed} />
             ) : (
               formatPrice(totals.subtotalPaise)
             )}

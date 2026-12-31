@@ -41,7 +41,7 @@ export function CartDrawer() {
               <span className="font-semibold">Subtotal</span>
               <span className="price text-xl font-bold">
                 {isLoading ? (
-                  <PriceSkeleton />
+                  <PriceSkeleton hasFailed={hasFailed} />
                 ) : (
                   formatPrice(getCartTotals(rows).subtotalPaise)
                 )}
