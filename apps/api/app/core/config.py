@@ -39,8 +39,8 @@ class Settings(BaseSettings):
         "http://localhost:4200",
     ]
 
-    # The public path of the API, such as "/api", which the sign-in cookie needs. vercel.json
-    # removes it before a request reaches the app. Empty when the API has its own address.
+    # The public path of the API, such as "/api", which the sign-in cookie needs. It is
+    # removed from a request before the routes see it. Empty when the API has its own address.
     api_root_path: str = "/api" if ON_VERCEL else ""
 
     # The storefront's public address, for the links in account emails. When it starts with
