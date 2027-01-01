@@ -19,6 +19,7 @@ from app.core.errors import (
     UnsupportedFileError,
     WeakPasswordError,
 )
+from app.core.path_prefix import StripPathPrefix
 from app.delivery.router import router as delivery_router
 from app.health.router import router as health_router
 from app.pages.router import router as pages_router
@@ -35,6 +36,8 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+# Added last, so it runs first. The prefix is empty except where the API is under a path.
+app.add_middleware(StripPathPrefix, prefix=settings.api_root_path)
 
 
 @app.exception_handler(NotFoundError)

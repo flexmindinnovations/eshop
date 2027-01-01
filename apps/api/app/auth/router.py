@@ -33,7 +33,8 @@ LimiterDependency = Annotated[RateLimiter, Depends(get_rate_limiter)]
 
 def cookie_path(client: AuthClient) -> str:
     # Each app has its own cookie, so signing in to one does not sign you out of the other.
-    return f"/auth/{client.value}"
+    # The browser sends the cookie by the public path, which includes the API's prefix.
+    return f"{settings.api_root_path}/auth/{client.value}"
 
 
 def ip_address(request: Request) -> str:

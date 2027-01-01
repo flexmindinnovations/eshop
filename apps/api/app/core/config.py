@@ -1,14 +1,24 @@
 """Application settings, read from environment variables and the root .env file."""
 
+import os
 from pathlib import Path
 from typing import Self
 
 from pydantic import SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-# apps/api/app/core/config.py -> repository root
-REPOSITORY_ROOT = Path(__file__).resolve().parents[4]
+# apps/api/app/core/config.py -> repository root. A host that deploys only apps/api, such as
+# Vercel, has fewer folders above this file, so the search stops at the top.
+_FOLDERS_ABOVE = Path(__file__).resolve().parents
+REPOSITORY_ROOT = _FOLDERS_ABOVE[min(4, len(_FOLDERS_ABOVE) - 1)]
 RAZORPAY_API_URL = "https://api.razorpay.com/v1"
+
+# On Vercel the shop, the admin portal and the API share one domain, and the API is under /api.
+# These defaults apply there only. A variable of the same name still wins.
+ON_VERCEL = os.getenv("VERCEL") == "1"
+VERCEL_DOMAIN = os.getenv("VERCEL_PROJECT_PRODUCTION_URL")
+VERCEL_DEPLOYMENT = os.getenv("VERCEL_URL")
+VERCEL_ORIGINS = [f"https://{host}" for host in (VERCEL_DOMAIN, VERCEL_DEPLOYMENT) if host]
 
 
 class Settings(BaseSettings):
@@ -24,11 +34,18 @@ class Settings(BaseSettings):
     database_url: str = "postgresql+asyncpg://eshop:eshop_local_password@localhost:5432/eshop"
 
     # Browser origins allowed to call the API. Set as a JSON list in the environment.
-    api_cors_origins: list[str] = ["http://localhost:3000", "http://localhost:4200"]
+    api_cors_origins: list[str] = VERCEL_ORIGINS or [
+        "http://localhost:3000",
+        "http://localhost:4200",
+    ]
+
+    # The public path of the API, such as "/api", which the sign-in cookie needs. It is
+    # removed from a request before the routes see it. Empty when the API has its own address.
+    api_root_path: str = "/api" if ON_VERCEL else ""
 
     # The storefront's public address, for the links in account emails. When it starts with
     # https, the sign-in cookie is only sent over https.
-    storefront_url: str = "http://localhost:3000"
+    storefront_url: str = f"https://{VERCEL_DOMAIN}" if VERCEL_DOMAIN else "http://localhost:3000"
 
     # Signs the access tokens. When it is empty, the API makes one up each time it starts. Set it
     # before running more than one API process, or each would refuse the others' tokens.
@@ -60,7 +77,7 @@ class Settings(BaseSettings):
     # cloud store means copying this folder, changing MEDIA_URL and replacing app/core/storage.py.
     media_dir: Path = REPOSITORY_ROOT / "uploads"
     # The public address of that folder, as the shopper's browser sees it.
-    media_url: str = "http://localhost:8000/media"
+    media_url: str = "/api/media" if ON_VERCEL else "http://localhost:8000/media"
 
     meili_url: str = "http://localhost:7700"
     meili_master_key: SecretStr = SecretStr("eshop_local_meili_master_key")
