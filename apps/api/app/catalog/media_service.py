@@ -1,5 +1,6 @@
 """Photos and videos of products, for the admin portal."""
 
+import re
 import uuid
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -8,18 +9,23 @@ from fastapi import Request
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.catalog.admin_schemas import UploadRequest, UploadTicket
 from app.catalog.media_files import (
+    IMAGE_TYPES,
     MAX_IMAGE_BYTES,
     MAX_VIDEO_BYTES,
+    SIGNATURE_BYTES,
+    VIDEO_TYPES,
     find_video_extension,
+    match_video_extension,
     process_image,
     receive_file,
 )
 from app.catalog.models import MediaKind, Product, ProductMedia
 from app.catalog.schemas import ProductMediaItem
 from app.catalog.service import build_media_items
-from app.core.errors import ConflictError, NotFoundError
-from app.core.storage import storage
+from app.core.errors import ConflictError, NotFoundError, UnsupportedFileError
+from app.core.storage import BlobStorage, storage
 from app.outbox.service import add_event
 
 MAX_MEDIA_PER_PRODUCT = 20
@@ -86,35 +92,46 @@ async def add_media(session: AsyncSession, media: ProductMedia) -> ProductMediaI
     return build_media_items([media])[0]
 
 
-async def add_image(
-    session: AsyncSession, product_id: uuid.UUID, request: Request
+async def add_saved_media(
+    session: AsyncSession, media: ProductMedia, keys: list[str]
+) -> ProductMediaItem:
+    """Add media whose files are stored already. They are removed again if that fails."""
+    try:
+        return await add_media(session, media)
+    except Exception:
+        await delete_files(keys)
+        raise
+
+
+async def add_image_file(
+    session: AsyncSession, product_id: uuid.UUID, upload: Path
 ) -> ProductMediaItem:
     file_key = new_key(product_id, "webp")
     thumbnail_key = new_key(product_id, "webp")
-
-    # The database is not used until the file is here, so a slow upload does not hold a connection.
     with TemporaryDirectory() as folder:
-        upload = Path(folder, "upload")
         large = Path(folder, "large.webp")
         thumbnail = Path(folder, "thumbnail.webp")
-        await receive_file(request, upload, MAX_IMAGE_BYTES)
         await process_image(upload, large, thumbnail)
         await storage.save(large, file_key)
         await storage.save(thumbnail, thumbnail_key)
 
-    try:
-        return await add_media(
-            session,
-            ProductMedia(
-                product_id=product_id,
-                kind=MediaKind.IMAGE,
-                file_key=file_key,
-                thumbnail_key=thumbnail_key,
-            ),
-        )
-    except Exception:
-        await delete_files([file_key, thumbnail_key])
-        raise
+    media = ProductMedia(
+        product_id=product_id,
+        kind=MediaKind.IMAGE,
+        file_key=file_key,
+        thumbnail_key=thumbnail_key,
+    )
+    return await add_saved_media(session, media, [file_key, thumbnail_key])
+
+
+async def add_image(
+    session: AsyncSession, product_id: uuid.UUID, request: Request
+) -> ProductMediaItem:
+    # The database is not used until the file is here, so a slow upload does not hold a connection.
+    with TemporaryDirectory() as folder:
+        upload = Path(folder, "upload")
+        await receive_file(request, upload, MAX_IMAGE_BYTES)
+        return await add_image_file(session, product_id, upload)
 
 
 async def add_video(
@@ -127,14 +144,53 @@ async def add_video(
         file_key = new_key(product_id, extension)
         await storage.save(upload, file_key)
 
+    media = ProductMedia(product_id=product_id, kind=MediaKind.VIDEO, file_key=file_key)
+    return await add_saved_media(session, media, [file_key])
+
+
+async def start_upload(
+    session: AsyncSession, product_id: uuid.UUID, data: UploadRequest
+) -> UploadTicket:
+    """Where the browser may send one file. Empty when the file has to come through the API."""
+    if await session.get(Product, product_id) is None:
+        raise NotFoundError("Product not found")
+    if not isinstance(storage, BlobStorage):
+        return UploadTicket(pathname=None, token=None)
+
+    is_image = data.content_type in IMAGE_TYPES
+    if not is_image and data.content_type not in VIDEO_TYPES:
+        raise UnsupportedFileError("Use a JPEG, PNG, WebP or AVIF photo, or an MP4 or WebM video")
+    pathname = f"incoming/{product_id}/{uuid.uuid4()}"
+    max_bytes = MAX_IMAGE_BYTES if is_image else MAX_VIDEO_BYTES
+    token = storage.upload_token(pathname, data.content_type, max_bytes)
+    return UploadTicket(pathname=pathname, token=token)
+
+
+async def finish_upload(
+    session: AsyncSession, product_id: uuid.UUID, pathname: str
+) -> ProductMediaItem:
+    """Check a file that the browser sent to the store, and add it to the product."""
+    # Only a name that start_upload made for this product, never another stored file.
+    own_upload = re.fullmatch(rf"incoming/{product_id}/[0-9a-f-]{{36}}", pathname)
+    if not isinstance(storage, BlobStorage) or own_upload is None:
+        raise NotFoundError("The uploaded file was not found. Upload it again.")
+
+    extension = match_video_extension(await storage.read_start(pathname, SIGNATURE_BYTES))
     try:
-        return await add_media(
-            session,
-            ProductMedia(product_id=product_id, kind=MediaKind.VIDEO, file_key=file_key),
-        )
-    except Exception:
-        await delete_files([file_key])
-        raise
+        # What the file really is decides. The browser's content type is only a claim.
+        if extension is None:
+            with TemporaryDirectory() as folder:
+                upload = Path(folder, "upload")
+                await storage.download(pathname, upload, MAX_IMAGE_BYTES)
+                return await add_image_file(session, product_id, upload)
+
+        # A video is copied inside the store, so it is never downloaded here.
+        file_key = new_key(product_id, extension)
+        await storage.copy(pathname, file_key)
+        media = ProductMedia(product_id=product_id, kind=MediaKind.VIDEO, file_key=file_key)
+        return await add_saved_media(session, media, [file_key])
+    finally:
+        await storage.delete(pathname)
 
 
 async def set_poster(

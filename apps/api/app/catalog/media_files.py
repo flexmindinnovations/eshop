@@ -19,6 +19,10 @@ MAX_VIDEO_BYTES = 200 * MEGABYTE
 MAX_IMAGE_PIXELS = 51_000_000
 
 IMAGE_FORMATS = ["JPEG", "PNG", "WEBP", "AVIF"]
+IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/avif"]
+VIDEO_TYPES = ["video/mp4", "video/webm"]
+# As many first bytes as it takes to tell what a video is.
+SIGNATURE_BYTES = 64
 # The longest side in pixels.
 LARGE_SIZE = 1600
 THUMBNAIL_SIZE = 640
@@ -80,14 +84,20 @@ async def process_image(source: Path, large_target: Path, thumbnail_target: Path
     await asyncio.to_thread(convert_image, source, large_target, thumbnail_target)
 
 
-async def find_video_extension(path: Path) -> str:
-    """ "mp4" or "webm", from the first bytes of the file. Other files are refused."""
-    async with await anyio.open_file(path, "rb") as file:
-        start = await file.read(64)
-
+def match_video_extension(start: bytes) -> str | None:
+    """ "mp4" or "webm", from the first bytes of a file. None for any other file."""
     # MP4 names its brand after "ftyp". The brands left out here are QuickTime, and pictures.
     if start[4:8] == b"ftyp" and start[8:12] not in (b"qt  ", b"avif", b"avis", b"heic", b"mif1"):
         return "mp4"
     if start.startswith(b"\x1a\x45\xdf\xa3") and b"webm" in start:
         return "webm"
-    raise UnsupportedFileError("Use an MP4 or WebM video")
+    return None
+
+
+async def find_video_extension(path: Path) -> str:
+    """The extension of a video file. Other files are refused."""
+    async with await anyio.open_file(path, "rb") as file:
+        extension = match_video_extension(await file.read(SIGNATURE_BYTES))
+    if extension is None:
+        raise UnsupportedFileError("Use an MP4 or WebM video")
+    return extension

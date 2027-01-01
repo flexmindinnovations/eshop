@@ -79,6 +79,9 @@ class Settings(BaseSettings):
     # The public address of that folder, as the shopper's browser sees it.
     media_url: str = "/api/media" if ON_VERCEL else "http://localhost:8000/media"
 
+    # Vercel sets this for a project with a Blob store. Uploads then go there, not to media_dir.
+    blob_read_write_token: SecretStr | None = None
+
     meili_url: str = "http://localhost:7700"
     meili_master_key: SecretStr = SecretStr("eshop_local_meili_master_key")
 
