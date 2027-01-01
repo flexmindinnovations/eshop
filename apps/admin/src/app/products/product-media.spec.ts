@@ -8,6 +8,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import type { ProductMediaItem } from '@eshop/shared-types';
 import { AuthService } from '../auth/auth.service';
 import { API_URL } from '../core/api-url';
+import { BlobUpload } from './blob-upload';
 import { ProductMedia } from './product-media';
 
 const PRODUCT_URL = 'http://api.test/admin/products/p1';
@@ -73,9 +74,19 @@ describe('ProductMedia', () => {
       new File(['4'], 'three.png', { type: 'image/png' }),
     ]);
 
+    /** The API keeps files in a folder, so it takes them itself. */
+    async function askWhere(): Promise<void> {
+      backend
+        .expectOne(`${PRODUCT_URL}/uploads`)
+        .flush({ pathname: null, token: null });
+      await settle();
+    }
+
     // expectOne also proves that only one upload runs at a time.
+    await askWhere();
     backend.expectOne(`${PRODUCT_URL}/images`).flush(photo('one'));
     await settle();
+    await askWhere();
     backend
       .expectOne(`${PRODUCT_URL}/images`)
       .flush(
@@ -83,6 +94,7 @@ describe('ProductMedia', () => {
         { status: 415, statusText: 'Unsupported Media Type' },
       );
     await settle();
+    await askWhere();
     backend.expectOne(`${PRODUCT_URL}/images`).flush(photo('three'));
     await settle();
 
@@ -91,6 +103,31 @@ describe('ProductMedia', () => {
     expect(alerts).toHaveLength(2);
     expect(alerts[0].textContent).toContain('damaged');
     expect(alerts[1].textContent).toContain('MP4');
+  });
+
+  it('sends a file to cloud storage and then tells the API', async () => {
+    const send = vi
+      .spyOn(TestBed.inject(BlobUpload), 'send')
+      .mockResolvedValue();
+    const file = new File(['1'], 'one.png', { type: 'image/png' });
+
+    choose([file]);
+    backend
+      .expectOne(`${PRODUCT_URL}/uploads`)
+      .flush({ pathname: 'incoming/p1/x', token: 'one-file-only' });
+    await settle();
+
+    expect(send).toHaveBeenCalledWith(
+      file,
+      'incoming/p1/x',
+      'one-file-only',
+      expect.any(Function),
+    );
+    const request = backend.expectOne(`${PRODUCT_URL}/uploads/finish`);
+    expect(request.request.body).toEqual({ pathname: 'incoming/p1/x' });
+    request.flush(photo('one'));
+    await settle();
+    expect(changes.at(-1)).toEqual(['a', 'b', 'one']);
   });
 
   it('puts the order back when the API refuses it', async () => {

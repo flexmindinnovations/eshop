@@ -2500,6 +2500,157 @@
         }
       }
     },
+    "/admin/products/{product_id}/uploads": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Start Upload",
+        "description": "Ask where to send a file. With cloud storage the browser sends it there directly.",
+        "operationId": "adminStartUpload",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "product_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Product Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UploadRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UploadTicket"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "The role does not allow this"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "413": {
+            "description": "The file is too large"
+          },
+          "415": {
+            "description": "Not a supported file"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/products/{product_id}/uploads/finish": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Finish Upload",
+        "description": "Add a file that was sent to cloud storage, after the existing ones.",
+        "operationId": "adminFinishUpload",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "product_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Product Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FinishUpload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductMediaItem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "The role does not allow this"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "The change does not fit the current data"
+          },
+          "413": {
+            "description": "The file is too large"
+          },
+          "415": {
+            "description": "Not a supported file"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/admin/products/{product_id}/media/order": {
       "put": {
         "tags": [
@@ -4738,6 +4889,20 @@
         ],
         "title": "FacetValue"
       },
+      "FinishUpload": {
+        "properties": {
+          "pathname": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "Pathname"
+          }
+        },
+        "type": "object",
+        "required": [
+          "pathname"
+        ],
+        "title": "FinishUpload"
+      },
       "ForgotPasswordRequest": {
         "properties": {
           "email": {
@@ -6068,6 +6233,53 @@
           "out"
         ],
         "title": "StockLevel"
+      },
+      "UploadRequest": {
+        "properties": {
+          "content_type": {
+            "type": "string",
+            "maxLength": 100,
+            "title": "Content Type"
+          }
+        },
+        "type": "object",
+        "required": [
+          "content_type"
+        ],
+        "title": "UploadRequest"
+      },
+      "UploadTicket": {
+        "properties": {
+          "pathname": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pathname"
+          },
+          "token": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Token"
+          }
+        },
+        "type": "object",
+        "required": [
+          "pathname",
+          "token"
+        ],
+        "title": "UploadTicket",
+        "description": "Where to send a file. Both are null when it goes to the images or videos endpoint."
       },
       "UserRole": {
         "type": "string",

@@ -29,9 +29,12 @@ import {
   LucideX,
 } from '@lucide/angular';
 import type {
+  FinishUpload,
   MediaInput,
   MediaOrder,
   ProductMediaItem,
+  UploadRequest,
+  UploadTicket,
 } from '@eshop/shared-types';
 import { firstValueFrom, lastValueFrom, tap } from 'rxjs';
 import { AuthService } from '../auth/auth.service';
@@ -40,6 +43,7 @@ import { errorMessage } from '../core/error-message';
 import { ConfirmDialog, ConfirmDialogData } from '../ui/confirm-dialog';
 import { ErrorNotice } from '../ui/error-notice';
 import { StatusBadge } from '../ui/status-badge';
+import { BlobUpload } from './blob-upload';
 import {
   ACCEPTED_TYPES,
   findFileProblem,
@@ -82,6 +86,7 @@ export class ProductMedia {
   private readonly http = inject(HttpClient);
   private readonly apiUrl = inject(API_URL);
   private readonly dialog = inject(MatDialog);
+  private readonly blobUpload = inject(BlobUpload);
   private readonly snackBar = inject(MatSnackBar);
   protected readonly auth = inject(AuthService);
 
@@ -191,8 +196,9 @@ export class ProductMedia {
 
   private async uploadFile(id: number, file: File): Promise<ProductMediaItem> {
     const productUrl = `${this.apiUrl}/admin/products/${this.productId()}`;
-    if (getMediaKind(file) === 'IMAGE') {
-      return this.sendFile(id, `${productUrl}/images`, file);
+    const isImage = getMediaKind(file) === 'IMAGE';
+    if (isImage) {
+      return this.storeFile(id, productUrl, 'images', file);
     }
 
     // Before the upload, so that a video nobody can play is not sent at all.
@@ -200,7 +206,7 @@ export class ProductMedia {
     if (poster === null) {
       throw new UnplayableVideoError();
     }
-    const video = await this.sendFile(id, `${productUrl}/videos`, file);
+    const video = await this.storeFile(id, productUrl, 'videos', file);
     try {
       return await firstValueFrom(
         this.http.put<ProductMediaItem>(
@@ -212,6 +218,29 @@ export class ProductMedia {
       // The video itself is saved and works without its still picture.
       return video;
     }
+  }
+
+  /** Straight to cloud storage where there is one, otherwise through the API. */
+  private async storeFile(
+    id: number,
+    productUrl: string,
+    endpoint: 'images' | 'videos',
+    file: File,
+  ): Promise<ProductMediaItem> {
+    const wanted: UploadRequest = { content_type: file.type };
+    const { pathname, token } = await firstValueFrom(
+      this.http.post<UploadTicket>(`${productUrl}/uploads`, wanted),
+    );
+    if (pathname === null || token === null) {
+      return this.sendFile(id, `${productUrl}/${endpoint}`, file);
+    }
+    await this.blobUpload.send(file, pathname, token, (progress) =>
+      this.changeUpload(id, { progress }),
+    );
+    const sent: FinishUpload = { pathname };
+    return firstValueFrom(
+      this.http.post<ProductMediaItem>(`${productUrl}/uploads/finish`, sent),
+    );
   }
 
   private async sendFile(

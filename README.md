@@ -259,8 +259,10 @@ Set these in the Vercel project:
 
 Run `uv run alembic upgrade head` against the database from your own computer. A deployment does not do it.
 
-**Not working on Vercel yet:** photo and video uploads. The files have nowhere to stay, and a request is
-limited to 4.5 MB. `app/core/storage.py` needs a cloud store first.
+**Photo and video uploads** need a public Vercel Blob store connected to the project, which sets
+`BLOB_READ_WRITE_TOKEN`. The admin portal then sends each file straight to Blob, because a request
+through the API is limited to 4.5 MB. Without the token, files are kept in a folder as on a developer's
+computer.
 
 ## Changing the API
 

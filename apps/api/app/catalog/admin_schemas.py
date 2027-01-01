@@ -135,6 +135,21 @@ class MediaInput(BaseModel):
     alt_text: AltText
 
 
+class UploadRequest(BaseModel):
+    content_type: str = Field(max_length=100)
+
+
+class UploadTicket(BaseModel):
+    """Where to send a file. Both are null when it goes to the images or videos endpoint."""
+
+    pathname: str | None
+    token: str | None
+
+
+class FinishUpload(BaseModel):
+    pathname: str = Field(max_length=200)
+
+
 class MediaOrder(BaseModel):
     """Every photo and video of the product, in the new order."""
 

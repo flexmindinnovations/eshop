@@ -12,7 +12,13 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth.dependencies import require_admin
 from app.catalog import media_service
-from app.catalog.admin_schemas import MediaInput, MediaOrder
+from app.catalog.admin_schemas import (
+    FinishUpload,
+    MediaInput,
+    MediaOrder,
+    UploadRequest,
+    UploadTicket,
+)
 from app.catalog.schemas import ProductMediaItem
 from app.core.database import get_session
 
@@ -62,6 +68,31 @@ async def upload_video(
 ) -> ProductMediaItem:
     """Add an MP4 or WebM video of up to 200 MB, after the existing ones."""
     return await media_service.add_video(session, product_id, request)
+
+
+@router.post(
+    "/products/{product_id}/uploads",
+    operation_id="adminStartUpload",
+    responses=NOT_FOUND | FILE_REFUSED,
+)
+async def start_upload(
+    product_id: uuid.UUID, data: UploadRequest, session: SessionDependency
+) -> UploadTicket:
+    """Ask where to send a file. With cloud storage the browser sends it there directly."""
+    return await media_service.start_upload(session, product_id, data)
+
+
+@router.post(
+    "/products/{product_id}/uploads/finish",
+    operation_id="adminFinishUpload",
+    status_code=status.HTTP_201_CREATED,
+    responses=NOT_FOUND | CONFLICT | FILE_REFUSED,
+)
+async def finish_upload(
+    product_id: uuid.UUID, data: FinishUpload, session: SessionDependency
+) -> ProductMediaItem:
+    """Add a file that was sent to cloud storage, after the existing ones."""
+    return await media_service.finish_upload(session, product_id, data.pathname)
 
 
 @router.put(
