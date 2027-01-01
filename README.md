@@ -252,6 +252,8 @@ The storefront's server calls the API through a binding, which sets `API_INTERNA
 Set these in the Vercel project:
 
 - `DATABASE_URL` (`postgresql+asyncpg://...`) and `REDIS_URL`, from hosted services.
+- If `DATABASE_URL` points at Supabase's pooler (`*.pooler.supabase.com`), the API uses its
+  transaction mode on port 6543. Session mode allows too few clients for serverless functions.
 - `AUTH_JWT_SECRET`, at least 32 random characters.
 - `STOREFRONT_URL` and `API_CORS_ORIGINS`, the shop's public address. The worker needs the first one.
 - `MEILI_URL`, `MEILI_MASTER_KEY`, the `SMTP_` settings and the `RAZORPAY_` keys.
